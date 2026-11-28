@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { TreeNode } from '../types'
-import { fileType } from '../fileTypes'
+import FileIcon from './FileIcon.vue'
 
 const props = defineProps<{ node: TreeNode; depth: number; expanded: Set<TreeNode>; selectedFile: TreeNode | null }>()
 const emit = defineEmits<{ toggleFolder: [node: TreeNode]; selectFile: [node: TreeNode] }>()
 const open = computed(() => props.expanded.has(props.node))
-const icon = computed(() => fileType(props.node.name))
 </script>
 
 <template>
@@ -28,19 +27,7 @@ const icon = computed(() => fileType(props.node.name))
       :aria-current="selectedFile === node ? 'true' : undefined"
       @click="emit('selectFile', node)"
     >
-      <svg
-        v-if="icon.symbol"
-        class="file-icon"
-        :class="'file-icon--' + icon.icon"
-        :style="{ color: icon.color }"
-        viewBox="0 0 16 16"
-        width="16"
-        height="16"
-        aria-hidden="true"
-      >
-        <path :d="icon.symbol" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
-      </svg>
-      <span v-else class="file-icon" :style="{ color: icon.color }" aria-hidden="true">{{ icon.icon }}</span>
+      <FileIcon :name="node.name" />
       <span class="name">{{ node.name }}</span>
     </button>
     <ul v-if="node.children && open">
@@ -74,7 +61,6 @@ ul { list-style: none; margin: 0; padding: 0; }
 .row:hover, .row[aria-current] { background: var(--bg-hover); }
 .chevron { flex: 0 0 14px; text-align: center; }
 .chevron.open { transform: rotate(90deg); }
-.file-icon { flex: 0 0 16px; text-align: center; font: bold 8px/1 monospace; }
 .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row:focus-visible, .row:hover { outline-offset: -2px; }
 @media (max-width: 767px) { .row { min-height: 40px; } }

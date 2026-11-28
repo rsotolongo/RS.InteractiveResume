@@ -9,7 +9,57 @@
   --fg: #cccccc;
   --fg-dim: #8b8b8b;
   --accent: #0078d4;
+  --fg-strong: #fff;
+  --editor-surface: #151515;
+  --editor-strip: #202020;
+  --editor-tab: #191919;
+  --editor-secondary: #aaa;
+  --scroll-thumb: #666;
+  --control-border: #777;
+  --picker-selection: #303b45;
+  --focus-ring: #78b7ff;
+  --terminal-prompt: #9bcf98;
+  --terminal-error: #ffaeae;
+  --color-shade: 0%;
+  color-scheme: dark;
 }
+
+.app[data-theme='light'] {
+  --bg: #fff;
+  --bg-side: #f6f7f9;
+  --bg-bar: #eef0f3;
+  --bg-panel: #f8f9fb;
+  --bg-hover: #e1e7ef;
+  --bg-menu: #fff;
+  --border: #c8d0db;
+  --fg: #252b33;
+  --fg-dim: #556373;
+  --accent: #005ea8;
+  --fg-strong: #161f2c;
+  --editor-surface: #fff;
+  --editor-strip: #e7ebf1;
+  --editor-tab: #eef1f5;
+  --editor-secondary: #526070;
+  --scroll-thumb: #798698;
+  --control-border: #77859a;
+  --picker-selection: #dcecff;
+  --focus-ring: #005ea8;
+  --terminal-prompt: #296630;
+  --terminal-error: #9e2330;
+  --color-shade: 45%;
+  color-scheme: light;
+}
+
+[data-theme='light'] .file-scroll :is(.hljs-keyword, .hljs-literal, .hljs-symbol, .hljs-name, .hljs-link) { color: #174c9b; }
+[data-theme='light'] .file-scroll :is(.hljs-built_in, .hljs-type, .hljs-number, .hljs-class) { color: #086655; }
+[data-theme='light'] .file-scroll :is(.hljs-string, .hljs-regexp, .hljs-template-tag) { color: #982c1e; }
+[data-theme='light'] .file-scroll :is(.hljs-subst, .hljs-function, .hljs-title, .hljs-params, .hljs-formula) { color: var(--fg); }
+[data-theme='light'] .file-scroll :is(.hljs-comment, .hljs-quote, .hljs-doctag) { color: #426a36; }
+[data-theme='light'] .file-scroll :is(.hljs-meta, .hljs-tag) { color: #535f6e; }
+[data-theme='light'] .file-scroll :is(.hljs-variable, .hljs-template-variable, .hljs-attr, .hljs-attribute) { color: #79418c; }
+[data-theme='light'] .file-scroll :is(.hljs-section, .hljs-bullet, .hljs-selector-tag, .hljs-selector-id, .hljs-selector-class, .hljs-selector-attr, .hljs-selector-pseudo) { color: #79540a; }
+[data-theme='light'] .file-scroll .hljs-addition { background-color: #dcf2dc; }
+[data-theme='light'] .file-scroll .hljs-deletion { background-color: #f8dddd; }
 
 * { box-sizing: border-box; }
 

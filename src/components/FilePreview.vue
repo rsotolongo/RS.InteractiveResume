@@ -1,0 +1,73 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import hljs from 'highlight.js/lib/core'
+import csharp from 'highlight.js/lib/languages/csharp'
+import css from 'highlight.js/lib/languages/css'
+import ini from 'highlight.js/lib/languages/ini'
+import javascript from 'highlight.js/lib/languages/javascript'
+import json from 'highlight.js/lib/languages/json'
+import markdown from 'highlight.js/lib/languages/markdown'
+import php from 'highlight.js/lib/languages/php'
+import xml from 'highlight.js/lib/languages/xml'
+import 'highlight.js/styles/vs2015.css'
+import type { TreeNode } from '../types'
+import { fileType } from '../fileTypes'
+
+for (const [name, grammar] of Object.entries({ csharp, css, ini, javascript, json, markdown, php, xml })) {
+  hljs.registerLanguage(name, grammar)
+}
+
+const props = defineProps<{ file: TreeNode }>()
+const content = ref<string | null>(null)
+const loadFailed = ref(false)
+
+watch(() => props.file, async (file, _previous, onCleanup) => {
+  let current = true
+  onCleanup(() => { current = false })
+  content.value = null
+  loadFailed.value = false
+
+  if (file.readContent) {
+    try {
+      const source = await file.readContent()
+      if (current) content.value = source
+    } catch (error) {
+      if (current) {
+        console.error('Unable to load file content', error)
+        loadFailed.value = true
+      }
+    }
+  }
+}, { immediate: true })
+
+const lineCount = computed(() => content.value?.split('\n').length ?? 0)
+
+const highlighted = computed(() => {
+  const language = fileType(props.file.name).language
+  // Highlight.js escapes source text before adding its syntax spans.
+  return content.value !== null && language ? hljs.highlight(content.value, { language }).value : null
+})
+</script>
+
+<template>
+  <p v-if="loadFailed" role="alert">Could not load this file.</p>
+  <p v-else-if="content === null" role="status">Loading file…</p>
+  <div v-else class="file-scroll" tabindex="0" :aria-label="file.name">
+    <div class="source">
+      <div class="line-numbers" aria-hidden="true">
+        <div v-for="number in lineCount" :key="number">{{ number }}</div>
+      </div>
+      <pre><code v-if="highlighted !== null" v-html="highlighted"></code><code v-else>{{ content }}</code></pre>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+p { margin: 12px; }
+.file-scroll { flex: 1; min-height: 0; overflow: auto; scrollbar-color: var(--scroll-thumb) var(--bg); scrollbar-width: thin; }
+.file-scroll:focus-visible { outline-offset: -2px; }
+.source { display: flex; min-width: 100%; width: max-content; font: 13px/1.5 Consolas, monospace; }
+.line-numbers { position: sticky; left: 0; flex: none; min-width: 4ch; padding: 6px 10px 6px 12px; background: var(--editor-surface); color: var(--editor-secondary); text-align: right; user-select: none; }
+pre { margin: 0; padding: 6px 12px 6px 4px; tab-size: 4; font: inherit; }
+code { font: inherit; }
+</style>

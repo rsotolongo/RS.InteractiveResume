@@ -1,17 +1,23 @@
 const types: Record<string, readonly [icon: string, language: string, color: string]> = {
   cs: ['csharp', 'csharp', '#61b3d3'],
   php: ['PHP', 'php', '#b9a8ff'],
-  js: ['JS', 'javascript', '#f6d66f'],
-  vue: ['Vue', 'xml', '#72d6ae'],
-  html: ['<>', 'xml', '#ffad8a'],
+  js: ['JS', 'javascript', '#e5d763'],
+  'test.js': ['JS', 'javascript', '#ff945e'],
+  'eslint.config.js': ['eslint', 'javascript', '#c291ef'],
+  'vite.config.js': ['vite', 'javascript', '#d6db5f'],
+  'tsconfig.json': ['tsconfig', 'json', '#6ab6e5'],
+  vue: ['vue', 'xml', '#8bc657'],
+  html: ['html', 'xml', '#fb8a52'],
   xml: ['XML', 'xml', '#ffad8a'],
   csproj: ['project', 'xml', '#fa8a4c'],
   props: ['project', 'xml', '#fa8a4c'],
   slnx: ['project', 'xml', '#fa8a4c'],
   json: ['json', 'json', '#d4dd62'],
   lock: ['json', 'json', '#d4dd62'],
-  md: ['MD', 'markdown', '#84caff'],
+  md: ['markdown', 'markdown', '#70b8da'],
   editorconfig: ['settings', 'ini', '#839ca7'],
+  caddyfile: ['caddy', '', '#63b6d5'],
+  prettierignore: ['git', '', '#839ca7'],
   gitignore: ['git', '', '#839ca7'],
   gitattributes: ['git', '', '#839ca7'],
   yml: ['workflow', '', '#a8b7be'],
@@ -21,6 +27,13 @@ const types: Record<string, readonly [icon: string, language: string, color: str
 }
 
 const symbols: Partial<Record<string, string>> = {
+  vue: 'M1 2.8h4l3 5.1 3-5.1h4L8 14.7z M5.7 2.8h1.5L8 4.2l.8-1.4h1.5L8 6.7z',
+  html: 'M5.4 4.5 2 8l3.4 3.5 M10.6 4.5 14 8l-3.4 3.5',
+  markdown: 'M8 1.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4z M8 7v4 M8 4.7h.1',
+  caddy: 'M1.8 11.5 5 5l2.2 4.1L10 3.6l4.2 7.9z M5 5l1.1 2.1H4 M10 3.6l1.3 2.5H8.7',
+  eslint: 'M8 1.8 13.3 4.9v6.2L8 14.2l-5.3-3.1V4.9z M8 5l2.6 1.5v3L8 11l-2.6-1.5v-3z',
+  vite: 'M7.1 1.4h6.2l-3.5 5.4h3L5.3 15l1.8-5.9H3.6z',
+  tsconfig: 'M2.1 2.1h11.8v11.8H2.1z M4.2 7.3h3.5 M6 7.3v4.4 M11.8 7.3h-1.5a1.1 1.1 0 1 0 0 2.2h.5a1.1 1.1 0 1 1 0 2.2H9.2',
   csharp: 'M9.5 4.5a4 4 0 1 0 0 7 M12 6.5l-1 3.5 M14 6.5l-1 3.5 M10 7.6h5 M9.5 9h5',
   json: 'M5.8 2.8H5c-1 0-1.4.6-1.4 1.5v2c0 1-.6 1.7-1.4 1.7.8 0 1.4.7 1.4 1.7v2c0 .9.4 1.5 1.4 1.5h.8 M10.2 2.8h.8c1 0 1.4.6 1.4 1.5v2c0 1 .6 1.7 1.4 1.7-.8 0-1.4.7-1.4 1.7v2c0 .9-.4 1.5-1.4 1.5h-.8',
   project: 'M4 11.8h.1 M4 8.5a3.3 3.3 0 0 1 3.3 3.3 M4 5.2a6.6 6.6 0 0 1 6.6 6.6',
@@ -30,9 +43,13 @@ const symbols: Partial<Record<string, string>> = {
 }
 
 export function fileType(name: string) {
-  const extension = (name.split('.').pop() ?? '').toLowerCase()
-  const [icon, language, color] = Object.hasOwn(types, extension)
-    ? types[extension]
+  const normalized = name.toLowerCase()
+  const extension = normalized.split('.').pop() ?? ''
+  const kind = Object.hasOwn(types, normalized)
+    ? normalized
+    : /\.(?:spec|test)\.js$/.test(normalized) ? 'test.js' : extension
+  const [icon, language, color] = Object.hasOwn(types, kind)
+    ? types[kind]
     : ['≡', '', '#c0c7cc']
   return { icon, language, color, symbol: symbols[icon] }
 }

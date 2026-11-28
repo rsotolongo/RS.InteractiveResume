@@ -84,25 +84,78 @@ describe('App', () => {
         expect(code.find('.hljs-keyword').exists()).toBe(true)
       })
 
+      await json.trigger('click')
+      const editor = wrapper.get('main')
+      expect(editor.findAll('[role=tab] .tab-name').map(name => name.text())).toEqual(['ContentController.php', 'composer.json'])
+      expect(editor.findAll('[role=tab] .file-icon')).toHaveLength(2)
+      await editor.get('[role=tab]:first-of-type[aria-selected=false]').trigger('click')
+      const activePanel = editor.get('[role=tabpanel]:not([hidden])')
+      expect(activePanel.get('code').text()).toContain('class ContentController')
+      expect(activePanel.get('.breadcrumb').text()).toContain('Controllers')
+      expect(activePanel.get('.line-numbers').attributes('aria-hidden')).toBe('true')
+      await editor.get('button[aria-label="Close ContentController.php"]').trigger('click')
+      expect(editor.get('[role=tab][aria-selected=true] .tab-name').text()).toBe('composer.json')
+
       await showPicker()
       await wrapper.get('dialog button[type=button]').trigger('click')
-      expect(wrapper.find('dialog').exists()).toBe(false)
+      expect(wrapper.find('dialog[aria-labelledby=open-folder-title]').exists()).toBe(false)
       expect(explorer.text()).toContain('ContentController.php')
 
       await showPicker()
-      await wrapper.get('dialog').trigger('click', { clientX: 0, clientY: 0 })
+      await wrapper.get('dialog[aria-labelledby=open-folder-title]').trigger('click', { clientX: 0, clientY: 0 })
       expect(wrapper.find('dialog[open]').exists()).toBe(true)
-      await wrapper.get('dialog').trigger('click', { clientX: 10, clientY: 10 })
-      expect(wrapper.find('dialog').exists()).toBe(false)
+      await wrapper.get('dialog[aria-labelledby=open-folder-title]').trigger('click', { clientX: 10, clientY: 10 })
+      expect(wrapper.find('dialog[aria-labelledby=open-folder-title]').exists()).toBe(false)
 
       await showPicker()
       await wrapper.get('dialog input[value="1"]').setValue(true)
-      await wrapper.get('dialog form').trigger('submit')
+      await wrapper.get('dialog[aria-labelledby=open-folder-title] form').trigger('submit')
       expect(explorer.text()).toContain('BusinessCard.vue')
       expect(explorer.text()).not.toContain('ContentController.php')
       expect(wrapper.find('main code').exists()).toBe(false)
+      expect(wrapper.get('section[aria-label=Terminal] form').text()).toContain('BusinessCard>')
+      expect(wrapper.get('input[aria-label="Terminal command for BusinessCard"]').attributes('list')).toBeUndefined()
     } finally {
       wrapper.unmount()
+      Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
+      Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
+    }
+  })
+
+  it('preferences_appliesAndRemembersTheSelectedTheme', async () => {
+    Object.assign(HTMLDialogElement.prototype, {
+      showModal(this: HTMLDialogElement) { this.open = true },
+      close(this: HTMLDialogElement) {
+        this.open = false
+        this.dispatchEvent(new Event('close'))
+      },
+    })
+    localStorage.removeItem('theme')
+    const wrapper = mount(App)
+    try {
+      const openPreferences = async () => {
+        await wrapper.get('button.top').trigger('click')
+        await wrapper.findAll('[role=menuitem]').find(item => item.text() === 'Preferences')!.trigger('click')
+        return wrapper.get('dialog[aria-labelledby=preferences-title][open]')
+      }
+      expect(wrapper.get('.app').attributes('data-theme')).toBe('dark')
+      let dialog = await openPreferences()
+      expect(dialog.findAll('option').map(option => option.text())).toEqual(['Dark', 'Light'])
+      await dialog.get('select').setValue('light')
+      await dialog.get('button[type=button]').trigger('click')
+      expect(wrapper.get('.app').attributes('data-theme')).toBe('dark')
+
+      dialog = await openPreferences()
+      await dialog.get('select').setValue('light')
+      await dialog.get('form').trigger('submit')
+      expect(wrapper.get('.app').attributes('data-theme')).toBe('light')
+      expect(wrapper.find('dialog[aria-labelledby=preferences-title]').exists()).toBe(false)
+      const reloaded = mount(App)
+      expect(reloaded.get('.app').attributes('data-theme')).toBe('light')
+      reloaded.unmount()
+    } finally {
+      wrapper.unmount()
+      localStorage.removeItem('theme')
       Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
       Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
     }
@@ -115,9 +168,11 @@ describe('App', () => {
     expect(wrapper.find('[role=dialog]').exists()).toBe(true)
   })
 
-  it('bottomPanel_hasOnlyOutputAndTerminalTabs', () => {
+  it('bottomPanel_showsOnlyTerminal', () => {
     const wrapper = mount(App)
-    expect(wrapper.findAll('[role=tab]').map(t => t.text())).toEqual(['Output', 'Terminal'])
+    const terminal = wrapper.get('section[aria-label=Terminal]')
+    expect(terminal.get('button').text()).toBe('Terminal')
+    expect(terminal.text()).not.toContain('Output')
   })
 })
 
@@ -131,6 +186,14 @@ describe('Explorer file icons', () => {
     ['.editorconfig', 'settings'],
     ['.gitignore', 'git'],
     ['apps-content.yml', 'workflow'],
+    ['App.vue', 'vue'],
+    ['component.html', 'html'],
+    ['README.md', 'markdown'],
+    ['.prettierignore', 'git'],
+    ['Caddyfile', 'caddy'],
+    ['eslint.config.js', 'eslint'],
+    ['vite.config.js', 'vite'],
+    ['tsconfig.json', 'tsconfig'],
   ])('renders %s with a %s symbol', (name, icon) => {
     const wrapper = mount(ExplorerNode, {
       props: { node: { name }, depth: 1, expanded: new Set<TreeNode>(), selectedFile: null },

@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import profile from '../images/profile.jpg'
 
-const emit = defineEmits<{ openFolder: []; about: [] }>()
+const emit = defineEmits<{ openFolder: []; preferences: []; about: [] }>()
 
 const open = ref<'file' | 'help' | null>(null)
 const root = ref<HTMLElement>()
@@ -14,9 +14,9 @@ const run = (action: () => void) => {
   action()
 }
 
-const openFolder = () => {
+const runFile = (action: () => void) => {
   fileButton.value?.focus()
-  run(() => emit('openFolder'))
+  run(action)
 }
 
 const onDocPointer = (e: PointerEvent) => {
@@ -42,7 +42,8 @@ onBeforeUnmount(() => {
     <div class="menu">
       <button ref="fileButton" class="top" :class="{ active: open === 'file' }" aria-haspopup="true" :aria-expanded="open === 'file'" @click="toggle('file')">File</button>
       <ul v-if="open === 'file'" class="dropdown" role="menu">
-        <li><button role="menuitem" @click="openFolder">Open Folder</button></li>
+        <li><button role="menuitem" @click="runFile(() => emit('openFolder'))">Open Folder</button></li>
+        <li><button role="menuitem" @click="runFile(() => emit('preferences'))">Preferences</button></li>
       </ul>
     </div>
 
@@ -70,7 +71,7 @@ onBeforeUnmount(() => {
 .menu { position: relative; }
 button { background: none; border: 0; cursor: pointer; }
 .top { height: 100%; padding: 0 12px; }
-.top:hover, .top.active { background: #2a2d2e; }
+.top:hover, .top.active { background: var(--bg-hover); }
 .dropdown {
   position: absolute;
   top: 100%;

@@ -8,13 +8,14 @@ const foldersId = 'virtual:application-folders'
 const contentPrefix = 'virtual:application-file/'
 const contents: string[] = []
 
-function folderModule(folder: ApplicationFolder): string {
+function folderModule(folder: ApplicationFolder, path = ''): string {
   const children = folder.folder_content.map(child => {
     if (child.type === 'folder') {
-      return folderModule(child)
+      return folderModule(child, path + child.name + '/')
     }
     const index = contents.push(child.file_content.join('\n')) - 1
     return '{ name: ' + JSON.stringify(child.name) +
+      ', path: ' + JSON.stringify(path + child.name) +
       ', readContent: () => import("' + contentPrefix + index + '").then(module => module.default) }'
   })
   return '{ name: ' + JSON.stringify(folder.name) + ', children: [' + children.join(',') + '] }'
@@ -38,6 +39,9 @@ export default defineConfig({
     vue(),
     {
       name: 'application-folders',
+      transform(code, id) {
+        return id.endsWith('/src/data/interactions.js') ? code + '\nexport { interactions }' : undefined
+      },
       resolveId(id) {
         return id === foldersId || id.startsWith(contentPrefix) ? '\0' + id : undefined
       },

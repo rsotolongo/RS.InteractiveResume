@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { applications } from 'virtual:application-folders'
-import type { TreeNode } from './types'
+import type { Theme, TreeNode } from './types'
 import { useStoredSize } from './composables/useResizable'
 import ActivityBar from './components/ActivityBar.vue'
 import MenuBar from './components/MenuBar.vue'
@@ -11,14 +11,27 @@ import BottomPanel from './components/BottomPanel.vue'
 import Splitter from './components/Splitter.vue'
 import AboutDialog from './components/AboutDialog.vue'
 import OpenFolderDialog from './components/OpenFolderDialog.vue'
+import PreferencesDialog from './components/PreferencesDialog.vue'
 
 const MOBILE_QUERY = '(max-width: 767px)'
 const applicationNames = applications.map(application => application.name)
 
 const folder = ref<TreeNode | null>(null)
+const openFiles = ref<TreeNode[]>([])
 const selectedFile = ref<TreeNode | null>(null)
 const showFolderPicker = ref(false)
 const showAbout = ref(false)
+const showPreferences = ref(false)
+const theme = ref<Theme>('dark')
+
+try {
+  if (localStorage.getItem('theme') === 'light') theme.value = 'light'
+} catch {}
+
+function setTheme(value: Theme) {
+  theme.value = value
+  try { localStorage.setItem('theme', value) } catch {}
+}
 const explorerOpen = ref(false)
 const isMobile = ref(false)
 
@@ -36,19 +49,29 @@ onBeforeUnmount(() => media.removeEventListener('change', syncMobile))
 
 const openFolder = (index: number) => {
   folder.value = { ...applications[index].folder }
+  openFiles.value = []
   selectedFile.value = null
   explorerOpen.value = true
 }
 
 const openFile = (file: TreeNode) => {
+  if (!openFiles.value.includes(file)) openFiles.value.push(file)
   selectedFile.value = file
   if (isMobile.value) explorerOpen.value = false
+}
+
+const closeFile = (file: TreeNode) => {
+  const index = openFiles.value.indexOf(file)
+  openFiles.value.splice(index, 1)
+  if (selectedFile.value === file) {
+    selectedFile.value = openFiles.value[index] ?? openFiles.value[index - 1] ?? null
+  }
 }
 </script>
 
 <template>
-  <div class="app">
-    <MenuBar @open-folder="showFolderPicker = true" @about="showAbout = true" />
+  <div class="app" :data-theme="theme">
+    <MenuBar @open-folder="showFolderPicker = true" @preferences="showPreferences = true" @about="showAbout = true" />
 
     <div class="workspace">
       <ActivityBar :explorer-open="explorerOpen" @toggle-explorer="explorerOpen = !explorerOpen" />
@@ -67,7 +90,7 @@ const openFile = (file: TreeNode) => {
       />
 
       <div class="right">
-        <div class="main"><EditorArea :file="selectedFile" /></div>
+        <div class="main"><EditorArea :application="folder?.name ?? null" :files="openFiles" :file="selectedFile" @select="selectedFile = $event" @close="closeFile" /></div>
         <Splitter
           orientation="horizontal"
           :size="bottomHeight"
@@ -76,7 +99,7 @@ const openFile = (file: TreeNode) => {
           invert
           @resize="setBottomHeight"
         />
-        <div class="bottom" :style="{ height: `${bottomHeight}px` }"><BottomPanel /></div>
+        <div class="bottom" :style="{ height: `${bottomHeight}px` }"><BottomPanel :application="folder?.name ?? null" /></div>
       </div>
     </div>
 
@@ -86,12 +109,18 @@ const openFile = (file: TreeNode) => {
       @select="openFolder"
       @close="showFolderPicker = false"
     />
+    <PreferencesDialog
+      v-if="showPreferences"
+      :theme="theme"
+      @apply="setTheme"
+      @close="showPreferences = false"
+    />
     <AboutDialog v-if="showAbout" @close="showAbout = false" />
   </div>
 </template>
 
 <style scoped>
-.app { display: flex; flex-direction: column; height: 100%; }
+.app { display: flex; flex-direction: column; height: 100%; color: var(--fg); background: var(--bg); }
 .workspace { flex: 1; min-height: 0; display: flex; position: relative; padding: 0 0 6px; background: var(--bg-bar); }
 .side { flex: none; min-width: 0; }
 .right { flex: 1; min-width: 0; display: flex; flex-direction: column; }

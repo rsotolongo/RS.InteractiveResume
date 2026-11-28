@@ -35,6 +35,6 @@ defineEmits<{ toggleExplorer: [] }>()
   display: grid;
   place-items: center;
 }
-.item:hover, .item.active { color: #fff; }
-.item.active { border-left-color: #fff; }
+.item:hover, .item.active { color: var(--fg-strong); }
+.item.active { border-left-color: var(--fg-strong); }
 </style>

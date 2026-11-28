@@ -54,20 +54,21 @@ dialog {
   padding: 20px;
   color: var(--fg);
   background: var(--bg-panel);
-  border: 1px solid #666;
+  border: 1px solid var(--control-border);
   border-radius: 8px;
 }
 dialog::backdrop { background: rgb(0 0 0 / 60%); }
 h2 { margin: 0 0 12px; font-size: 18px; }
-fieldset { min-width: 0; margin: 0; padding: 6px; border: 1px solid #666; border-radius: 4px; }
+fieldset { min-width: 0; margin: 0; padding: 6px; border: 1px solid var(--control-border); border-radius: 4px; }
 legend { padding: 0 6px; }
 label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; border-radius: 4px; cursor: pointer; }
-label:hover, label:has(:checked) { background: #303b45; }
+label:hover, label:has(:checked) { background: var(--picker-selection); }
+label:has(:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .folder-icon { flex: none; color: #f5c85c; }
 label span { overflow-wrap: anywhere; }
-input { margin: 0; accent-color: var(--accent); }
+input { position: absolute; width: 1px; height: 1px; margin: 0; clip-path: inset(50%); }
 .actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-button { min-height: 44px; padding: 0 12px; background: var(--bg-hover); border: 1px solid #777; border-radius: 4px; cursor: pointer; }
-button[type='submit']:enabled { color: #fff; background: #006bb8; }
+button { min-height: 44px; padding: 0 12px; background: var(--bg-hover); border: 1px solid var(--control-border); border-radius: 4px; cursor: pointer; }
+button[type='submit']:enabled { color: #fff; background: var(--accent); }
 button:disabled { opacity: 0.55; cursor: default; }
 </style>
