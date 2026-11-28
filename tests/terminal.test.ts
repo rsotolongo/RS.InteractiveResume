@@ -1,11 +1,25 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
+import { toPng } from 'html-to-image'
 import TerminalPanel from '../src/components/TerminalPanel.vue'
 
+vi.mock('html-to-image', () => ({
+  toPng: vi.fn().mockResolvedValue('data:image/png;base64,Y2FyZA=='),
+}))
+vi.mock('qrcode', () => ({
+  toDataURL: vi.fn().mockResolvedValue('data:image/png;base64,cXI='),
+}))
+
 describe('TerminalPanel', () => {
-  beforeEach(() => vi.useFakeTimers())
-  afterEach(() => vi.useRealTimers())
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.stubEnv('VITE_PROFILE_API_BASE_URL', '')
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllEnvs()
+  })
 
   it('accepts only the open application commands and streams each line', async () => {
     const wrapper = mount(TerminalPanel, { attachTo: document.body, props: { application: 'BusinessCard' } })
@@ -45,15 +59,37 @@ describe('TerminalPanel', () => {
   it('opens the configured result dialog after the output finishes', async () => {
     const wrapper = mount(TerminalPanel, { props: { application: 'BusinessCard' } })
     const show = vi.fn()
-    wrapper.get('dialog').element.showModal = show
+    const dialog = wrapper.get('dialog')
+    dialog.element.showModal = show
+    const close = vi.fn()
+    dialog.element.close = close
     await wrapper.get('input').setValue('npm run dev')
     await wrapper.get('form').trigger('submit')
     expect(show).not.toHaveBeenCalled()
     await vi.runAllTimersAsync()
     await nextTick()
     expect(show).toHaveBeenCalledOnce()
-    expect(wrapper.get('dialog').text()).toMatch(/http:\/\/localhost:\d+\//)
-    expect(wrapper.find('dialog [data-color=cyan]').exists()).toBe(true)
+    const card = dialog.get('article')
+    expect(card.attributes('aria-label')).toBe('Ricardo Sotolongo')
+    expect(dialog.get('button[autofocus]').text()).toBe('Close')
+
+    await dialog.trigger('click', { clientX: 0, clientY: 0 })
+    expect(close).not.toHaveBeenCalled()
+
+    const link = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    try {
+      const download = dialog.get('button[type=button]')
+      await vi.waitFor(() => expect(download.attributes('disabled')).toBeUndefined())
+      await download.trigger('click')
+      await vi.waitFor(() => expect(link).toHaveBeenCalledOnce())
+      expect(vi.mocked(toPng).mock.calls[0][0]).toBe(card.element)
+    } finally {
+      link.mockRestore()
+    }
+
+    await dialog.trigger('click', { clientX: 10, clientY: 10 })
+    expect(close).toHaveBeenCalledOnce()
+    expect(wrapper.get('[role=log]').text()).toMatch(/http:\/\/localhost:\d+\//)
     wrapper.unmount()
   })
 

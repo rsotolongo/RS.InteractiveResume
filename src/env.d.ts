@@ -7,3 +7,7 @@ declare module '*.vue' {
 declare module 'virtual:application-folders' {
   export const applications: { name: string; folder: import('./types').TreeNode }[]
 }
+
+interface ImportMetaEnv {
+  readonly VITE_PROFILE_API_BASE_URL?: string
+}

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config'
+import { loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
@@ -34,13 +35,28 @@ const foldersModule = applications.map(application =>
   '{ name: ' + JSON.stringify(application.name) + ', folder: ' + folderModule(application.folder_content) + ' }',
 )
 
-export default defineConfig({
+function profileApiProxy(mode: string) {
+  const { PROFILE_API_PROXY_TARGET: target } = loadEnv(mode, process.cwd(), 'PROFILE_API_PROXY_TARGET')
+  const loopback = target && ['localhost', '127.0.0.1', '[::1]'].includes(new URL(target).hostname)
+
+  return target ? {
+    '/v1/profile/': { target, changeOrigin: true, secure: !loopback },
+  } : undefined
+}
+
+export default defineConfig(({ mode }) => ({
+  server: { proxy: profileApiProxy(mode) },
   plugins: [
     vue(),
     {
       name: 'application-folders',
       transform(code, id) {
-        return id.endsWith('/src/data/interactions.js') ? code + '\nexport { interactions }' : undefined
+        const dataExports = {
+          '/src/data/interactions.js': 'interactions',
+          '/src/data/profileResponse.js': 'profileResponse',
+        }
+        const entry = Object.entries(dataExports).find(([path]) => id.endsWith(path))
+        return entry ? code + '\nexport { ' + entry[1] + ' }' : undefined
       },
       resolveId(id) {
         return id === foldersId || id.startsWith(contentPrefix) ? '\0' + id : undefined
@@ -58,4 +74,4 @@ export default defineConfig({
     },
   ],
   test: { environment: 'jsdom' },
-})
+}))

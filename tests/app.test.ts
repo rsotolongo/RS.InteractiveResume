@@ -37,6 +37,7 @@ describe('App', () => {
       },
     }
     Object.assign(HTMLDialogElement.prototype, dialogMethods)
+    localStorage.removeItem('lastApplication')
     const wrapper = mount(App, { attachTo: document.body })
     const showPicker = async () => {
       await wrapper.findAll('button.top')[0].trigger('click')
@@ -115,8 +116,18 @@ describe('App', () => {
       expect(wrapper.find('main code').exists()).toBe(false)
       expect(wrapper.get('section[aria-label=Terminal] form').text()).toContain('BusinessCard>')
       expect(wrapper.get('input[aria-label="Terminal command for BusinessCard"]').attributes('list')).toBeUndefined()
+
+      const reloaded = mount(App)
+      try {
+        expect(reloaded.get('.root-name').text()).toBe('BusinessCard')
+        expect(reloaded.get('section[aria-label=Terminal] form').text()).toContain('BusinessCard>')
+        expect(reloaded.get('.folder-action').attributes('aria-label')).toBe('Expand Folders in Explorer')
+      } finally {
+        reloaded.unmount()
+      }
     } finally {
       wrapper.unmount()
+      localStorage.removeItem('lastApplication')
       Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
       Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
     }

@@ -136,9 +136,8 @@ const interactions = [
                         { text: " RUN ", bold: true, color: "black", background: "cyan" },
                         { text: " " },
                         { text: "v5.1.2 ", color: "cyan" },
-                        { text: "C:/Projects/RS.ResumeApps/BusinessCard", color: "muted" },
+                        { text: "BusinessCard", color: "muted" },
                     ],
-                    "",
                     "",
                     [
                         { text: " Test Files ", dim: true },
@@ -151,10 +150,6 @@ const interactions = [
                         { text: " " },
                         { text: "9 passed", bold: true, color: "green" },
                         { text: " (9)", color: "muted" },
-                    ],
-                    [
-                        { text: "   Start at ", dim: true },
-                        { text: " 12:22:46" },
                     ],
                     [
                         { text: "   Duration ", dim: true },

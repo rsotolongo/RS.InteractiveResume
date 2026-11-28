@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch, watchPostEffect } from 'vue'
 import { interactions, type TerminalCommand, type TerminalOutputLine } from '../data/interactions.js'
+import BusinessCard from './BusinessCard.vue'
 import TerminalOutputLineView from './TerminalOutputLine.vue'
 
 const props = defineProps<{ application: string | null }>()
@@ -19,6 +20,9 @@ const busy = ref(false)
 const session = ref<HTMLDivElement>()
 const resultDialog = ref<HTMLDialogElement>()
 const result = ref<TerminalCommand>()
+const businessCard = ref<InstanceType<typeof BusinessCard>>()
+const downloading = ref(false)
+const downloadError = ref(false)
 let timer: number | undefined
 
 watch([() => lines.value.length, busy], async ([, running], [, wasRunning]) => {
@@ -33,6 +37,42 @@ watch([() => lines.value.length, busy], async ([, running], [, wasRunning]) => {
 
 function focusPrompt() {
   commandInput.value?.focus({ preventScroll: true })
+}
+
+function closeResult() {
+  result.value = undefined
+  downloadError.value = false
+  focusPrompt()
+}
+
+function dismissResultBackdrop(event: MouseEvent) {
+  const dialog = resultDialog.value
+  const bounds = dialog?.getBoundingClientRect()
+  if (bounds && (event.clientX < bounds.left || event.clientX > bounds.right ||
+    event.clientY < bounds.top || event.clientY > bounds.bottom)) {
+    dialog?.close()
+  }
+}
+
+async function downloadCard() {
+  const card = businessCard.value?.downloadTarget
+  if (card && !downloading.value) {
+    downloadError.value = false
+    downloading.value = true
+    try {
+      const { toPng } = await import('html-to-image')
+      const image = await toPng(card, { pixelRatio: 2, skipFonts: true })
+      const link = document.createElement('a')
+      link.href = image
+      link.download = 'ricardo-sotolongo-business-card.png'
+      link.click()
+    } catch (error) {
+      console.error('Business card PNG export failed', error)
+      downloadError.value = true
+    } finally {
+      downloading.value = false
+    }
+  }
 }
 
 watchPostEffect(focusPrompt)
@@ -111,11 +151,19 @@ function submit() {
     <p v-else>Open an application to use the terminal.</p>
   </div>
 
-  <dialog ref="resultDialog" aria-labelledby="terminal-result-title" @close="focusPrompt">
-    <h2 id="terminal-result-title">{{ application }} simulated result</h2>
-    <pre v-if="result"><template v-for="(line, index) in result.output" :key="index"><TerminalOutputLineView :line="line" />{{ index < result.output.length - 1 ? '\n' : '' }}</template></pre>
-    <form method="dialog">
-      <button autofocus>Close</button>
+  <dialog ref="resultDialog" :class="{ 'business-card-result': application === 'BusinessCard' }" aria-labelledby="terminal-result-title" @click.self="dismissResultBackdrop" @close="closeResult">
+    <h2 id="terminal-result-title">{{ application === 'BusinessCard' ? 'Business Card' : application + ' simulated result' }}</h2>
+    <BusinessCard v-if="result && application === 'BusinessCard'" ref="businessCard" slug="rsotolongo" portfolioUrl="https://github.com/rsotolongo" />
+    <pre v-else-if="result"><template v-for="(line, index) in result.output" :key="index"><TerminalOutputLineView :line="line" />{{ index < result.output.length - 1 ? '\n' : '' }}</template></pre>
+    <p v-if="downloadError" class="error" role="alert">Could not download the business card.</p>
+    <form method="dialog" class="result-actions">
+      <button
+        v-if="application === 'BusinessCard'"
+        type="button"
+        :disabled="downloading || !businessCard?.downloadTarget"
+        @click="downloadCard"
+      >{{ downloading ? 'Preparing…' : 'Download' }}</button>
+      <button type="submit" autofocus>Close</button>
     </form>
   </dialog>
 </template>
@@ -134,9 +182,13 @@ button { min-height: 28px; padding: 0 10px; color: inherit; background: var(--bg
 p { margin: 8px 10px; }
 .error { color: var(--terminal-error); }
 dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 16px; color: var(--fg); background: var(--bg-panel); border: 1px solid var(--control-border); border-radius: 8px; }
+.business-card-result { width: min(800px, calc(100% - 32px)); }
+.business-card-result form { margin-top: 12px; }
 dialog::backdrop { background: rgb(0 0 0 / 60%); }
 h2 { margin: 0 0 10px; font-size: 16px; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-dialog form { text-align: right; }
+.result-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.result-actions button[type='submit'] { background: var(--accent); color: #fff; }
+.result-actions button:disabled { opacity: 0.55; cursor: default; }
 @media (max-width: 767px) { button, .prompt input { min-height: 44px; } }
 </style>

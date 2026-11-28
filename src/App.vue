@@ -14,9 +14,16 @@ import OpenFolderDialog from './components/OpenFolderDialog.vue'
 import PreferencesDialog from './components/PreferencesDialog.vue'
 
 const MOBILE_QUERY = '(max-width: 767px)'
+const LAST_APPLICATION_KEY = 'lastApplication'
 const applicationNames = applications.map(application => application.name)
 
-const folder = ref<TreeNode | null>(null)
+function restoreFolder() {
+  let rememberedName: string | null = null
+  try { rememberedName = localStorage.getItem(LAST_APPLICATION_KEY) } catch {}
+  return applications.find(application => application.name === rememberedName)?.folder ?? null
+}
+
+const folder = ref<TreeNode | null>(restoreFolder())
 const openFiles = ref<TreeNode[]>([])
 const selectedFile = ref<TreeNode | null>(null)
 const showFolderPicker = ref(false)
@@ -48,10 +55,12 @@ onMounted(() => media.addEventListener('change', syncMobile))
 onBeforeUnmount(() => media.removeEventListener('change', syncMobile))
 
 const openFolder = (index: number) => {
-  folder.value = { ...applications[index].folder }
+  const application = applications[index]
+  folder.value = { ...application.folder }
   openFiles.value = []
   selectedFile.value = null
   explorerOpen.value = true
+  try { localStorage.setItem(LAST_APPLICATION_KEY, application.name) } catch {}
 }
 
 const openFile = (file: TreeNode) => {
