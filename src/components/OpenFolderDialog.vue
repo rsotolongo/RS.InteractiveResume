@@ -1,0 +1,73 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+
+defineProps<{ folders: string[] }>()
+const emit = defineEmits<{ select: [index: number]; close: [] }>()
+
+const dialog = ref<HTMLDialogElement>()
+const selected = ref<number | null>(null)
+
+onMounted(() => dialog.value?.showModal())
+
+const openFolder = (index: number | null) => {
+  if (index !== null) {
+    emit('select', index)
+    dialog.value?.close()
+  }
+}
+function dismissFromBackdrop(event: MouseEvent) {
+  const bounds = dialog.value?.getBoundingClientRect()
+  if (bounds && (event.clientX < bounds.left || event.clientX > bounds.right ||
+    event.clientY < bounds.top || event.clientY > bounds.bottom)) {
+    dialog.value?.close()
+  }
+}
+</script>
+
+<template>
+  <dialog ref="dialog" aria-labelledby="open-folder-title" @click.self="dismissFromBackdrop" @close="emit('close')">
+    <form @submit.prevent="openFolder(selected)">
+      <h2 id="open-folder-title">Open Folder</h2>
+      <fieldset>
+        <legend>Applications</legend>
+        <label v-for="(name, index) in folders" :key="name" @dblclick="openFolder(index)">
+          <input v-model="selected" type="radio" name="folder" :value="index" :autofocus="index === 0" />
+          <svg class="folder-icon" aria-hidden="true" viewBox="0 0 20 16" width="20" height="16">
+            <path fill="currentColor" d="M1 2h7l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1Z" />
+          </svg>
+          <span>{{ name }}</span>
+        </label>
+      </fieldset>
+      <div class="actions">
+        <button type="button" @click="dialog?.close()">Cancel</button>
+        <button type="submit" :disabled="selected === null">Select Folder</button>
+      </div>
+    </form>
+  </dialog>
+</template>
+
+<style scoped>
+dialog {
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 20px;
+  color: var(--fg);
+  background: var(--bg-panel);
+  border: 1px solid #666;
+  border-radius: 8px;
+}
+dialog::backdrop { background: rgb(0 0 0 / 60%); }
+h2 { margin: 0 0 12px; font-size: 18px; }
+fieldset { min-width: 0; margin: 0; padding: 6px; border: 1px solid #666; border-radius: 4px; }
+legend { padding: 0 6px; }
+label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; border-radius: 4px; cursor: pointer; }
+label:hover, label:has(:checked) { background: #303b45; }
+.folder-icon { flex: none; color: #f5c85c; }
+label span { overflow-wrap: anywhere; }
+input { margin: 0; accent-color: var(--accent); }
+.actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+button { min-height: 44px; padding: 0 12px; background: var(--bg-hover); border: 1px solid #777; border-radius: 4px; cursor: pointer; }
+button[type='submit']:enabled { color: #fff; background: #006bb8; }
+button:disabled { opacity: 0.55; cursor: default; }
+</style>

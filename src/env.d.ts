@@ -3,3 +3,7 @@ declare module '*.vue' {
   const component: DefineComponent<{}, {}, any>
   export default component
 }
+
+declare module 'virtual:application-folders' {
+  export const applications: { name: string; folder: import('./types').TreeNode }[]
+}

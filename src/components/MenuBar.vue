@@ -6,11 +6,17 @@ const emit = defineEmits<{ openFolder: []; about: [] }>()
 
 const open = ref<'file' | 'help' | null>(null)
 const root = ref<HTMLElement>()
+const fileButton = ref<HTMLButtonElement>()
 
 const toggle = (name: 'file' | 'help') => (open.value = open.value === name ? null : name)
 const run = (action: () => void) => {
   open.value = null
   action()
+}
+
+const openFolder = () => {
+  fileButton.value?.focus()
+  run(() => emit('openFolder'))
 }
 
 const onDocPointer = (e: PointerEvent) => {
@@ -34,9 +40,9 @@ onBeforeUnmount(() => {
   <nav ref="root" class="menubar" role="menubar">
     <img class="logo" :src="profile" alt="Profile" />
     <div class="menu">
-      <button class="top" :class="{ active: open === 'file' }" aria-haspopup="true" :aria-expanded="open === 'file'" @click="toggle('file')">File</button>
+      <button ref="fileButton" class="top" :class="{ active: open === 'file' }" aria-haspopup="true" :aria-expanded="open === 'file'" @click="toggle('file')">File</button>
       <ul v-if="open === 'file'" class="dropdown" role="menu">
-        <li><button role="menuitem" @click="run(() => emit('openFolder'))">Open Folder</button></li>
+        <li><button role="menuitem" @click="openFolder">Open Folder</button></li>
       </ul>
     </div>
 
