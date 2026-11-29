@@ -3,7 +3,17 @@ import { loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
-import type { Application, ApplicationFolder } from './src/data/applications.js'
+
+interface ApplicationFolder {
+  name: string
+  type: 'folder'
+  folder_content: (ApplicationFolder | { name: string; type: 'file'; file_content: string[] })[]
+}
+
+interface Application {
+  name: string
+  folder_content: ApplicationFolder
+}
 
 const foldersId = 'virtual:application-folders'
 const contentPrefix = 'virtual:application-file/'
