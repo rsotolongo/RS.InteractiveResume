@@ -39,14 +39,14 @@ function folderModule(folder: ApplicationFolder, path = ''): string {
   return '{ name: ' + JSON.stringify(folder.name) + ', children: [' + children.join(',') + '] }'
 }
 
-const applicationsFile = new URL('./src/data/applications.js', import.meta.url)
-const generatedSource = readFileSync(applicationsFile, 'utf8')
+const contentResponseFile = new URL('./src/data/contentResponse.js', import.meta.url)
+const generatedSource = readFileSync(contentResponseFile, 'utf8')
 // The generator writes a script-level constant, so read it in the build process.
 const applications: Application[] = runInNewContext(
-  generatedSource + '\n;applications',
+  generatedSource + '\n;contentResponse',
   {},
   {
-    filename: applicationsFile.pathname,
+    filename: contentResponseFile.pathname,
     timeout: 1000,
     contextCodeGeneration: { strings: false, wasm: false },
   },
@@ -84,7 +84,7 @@ export default defineConfig(({ mode }) => ({
       name: 'application-folders',
       transform(code, id) {
         const dataExports = {
-          '/src/data/interactions.js': 'interactions',
+          '/src/data/terminalCommands.js': 'terminalCommands',
           '/src/data/profileResponse.js': 'profileResponse',
         }
         const entry = Object.entries(dataExports).find(([path]) => id.endsWith(path))

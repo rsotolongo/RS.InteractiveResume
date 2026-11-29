@@ -1,0 +1,661 @@
+const terminalCommands = [
+    {
+        application: "AppsContent",
+        commands: [
+            {
+                input: "php artisan serve",
+                description: "Start the Laravel HTTP server.",
+                output: [
+                    [
+                        { text: "  " },
+                        { text: " INFO ", color: "black", background: "blue" },
+                        { text: " Server running on " },
+                        { text: "[http://127.0.0.1:61150]", bold: true },
+                    ],
+                    "",
+                    [
+                        { text: "  " },
+                        { text: "Press Ctrl+C to stop the server", color: "yellow", bold: true },
+                    ],
+                ]
+            },
+            {
+                input: "caddy run --config Caddyfile.local --adapter caddyfile",
+                description: "Start the local HTTPS reverse proxy.",
+                output: [
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  maxprocs: Leaving GOMAXPROCS=16: CPU quota undefined" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  GOMEMLIMIT is updated  {\"GOMEMLIMIT\":14887338393,\"previous\":9223372036854776000}" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  using config from file  {\"file\":\"Caddyfile.local\"}" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  adapted config to JSON  {\"adapter\":\"caddyfile\"}" },
+                    ],
+                    [
+                        { text: "WARN", color: "yellow" },
+                        { text: "  admin  admin endpoint disabled" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  tls.cache.maintenance  started background certificate maintenance" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  http.auto_https  automatic HTTP->HTTPS redirects are disabled  {\"server_name\":\"srv0\"}" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  pki.ca.local  root certificate trust store installation disabled; unconfigured clients may show warnings  {\"path\":\"storage:pki/authorities/local/root.crt\"}" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  http  enabling HTTP/3 listener  {\"addr\":\"127.0.0.1:61100\"}" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  http  enabling HTTP/3 listener  {\"addr\":\"[::1]:61100\"}" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  http.log  server running  {\"name\":\"srv0\",\"protocols\":[\"h1\",\"h2\",\"h3\"]}" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  http  enabling automatic TLS certificate management  {\"domains\":[\"localhost\"]}" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  autosaved config (load with --resume flag)  {\"file\":\"%APPDATA%\\\\Caddy\\\\autosave.json\"}" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  serving initial configuration" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  tls  storage cleaning happened too recently; skipping for now  {\"storage\":\"FileStorage:%APPDATA%\\\\Caddy\",\"try_again_in\":86400}" },
+                    ],
+                    [
+                        { text: "INFO", color: "cyan" },
+                        { text: "  tls  finished cleaning storage units" },
+                    ],
+                ]
+            },
+            {
+                input: "composer install",
+                description: "Install PHP dependencies with Composer.",
+                output: [
+                    "Installing dependencies from lock file (including require-dev)",
+                    "Verifying lock file contents can be installed on current platform.",
+                    "Nothing to install, update or remove",
+                    "Generating optimized autoload files",
+                    "> Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+                    "> @php artisan package:discover --ansi",
+                    "",
+                    [
+                        { text: "  " },
+                        { text: " INFO ", color: "black", background: "blue" },
+                        { text: " Discovering packages.  " },
+                    ],
+                    "",
+                    [
+                        { text: "  nesbot/carbon " },
+                        { text: ".................................................................................................", color: "muted" },
+                        { text: " " },
+                        { text: "DONE", color: "green", bold: true },
+                    ],
+                    [
+                        { text: "  nunomaduro/collision " },
+                        { text: "..........................................................................................", color: "muted" },
+                        { text: " " },
+                        { text: "DONE", color: "green", bold: true },
+                    ],
+                    [
+                        { text: "  nunomaduro/termwind " },
+                        { text: "...........................................................................................", color: "muted" },
+                        { text: " " },
+                        { text: "DONE", color: "green", bold: true },
+                    ],
+                    "",
+                    "80 packages you are using are looking for funding.",
+                    "Use the `composer fund` command to find out more!",
+                ]
+            }
+        ]
+    },
+    {
+        application: "BusinessCard",
+        commands: [
+            {
+                input: "npm run build",
+                description: "Build the production bundle.",
+                output: [
+                    "> build",
+                    "> vite build",
+                    "",
+                    [
+                        { text: "vite v8.3.8 ", color: "cyan" },
+                        { text: "building client environment for production...", color: "green" },
+                    ],
+                    "transforming...",
+                    [
+                        { text: "✓", color: "green" },
+                        { text: " 2161 modules transformed." },
+                    ],
+                    "rendering chunks...",
+                    "computing gzip size...",
+                    [
+                        { text: "dist/", dim: true },
+                        { text: "index.html                  ", color: "green" },
+                        { text: "  0.39 kB", bold: true, dim: true },
+                        { text: " │ gzip:  0.26 kB", dim: true },
+                    ],
+                    [
+                        { text: "dist/assets/", dim: true },
+                        { text: "index-D99g4yVt.css   ", color: "magenta" },
+                        { text: "  6.41 kB", bold: true, dim: true },
+                        { text: " │ gzip:  1.82 kB", dim: true },
+                    ],
+                    [
+                        { text: "dist/assets/", dim: true },
+                        { text: "browser-nuGuzMK9.js  ", color: "cyan" },
+                        { text: " 23.45 kB", bold: true, dim: true },
+                        { text: " │ gzip:  8.85 kB", dim: true },
+                    ],
+                    [
+                        { text: "dist/assets/", dim: true },
+                        { text: "index-BlZHLt3k.js    ", color: "cyan" },
+                        { text: "102.73 kB", bold: true, dim: true },
+                        { text: " │ gzip: 39.51 kB", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: "✓ built in 700ms", color: "green" },
+                    ],
+                ]
+            },
+            {
+                input: "npm run dev",
+                description: "Simulate starting the development server.",
+                output: [
+                    "> dev",
+                    "> vite",
+                    "",
+                    "Port 5173 is in use, trying another one...",
+                    "",
+                    [
+                        { text: "  " },
+                        { text: "VITE", color: "green", bold: true },
+                        { text: " v8.3.8", color: "green" },
+                        { text: "  " },
+                        { text: "ready in ", dim: true },
+                        { text: "513", bold: true },
+                        { text: " ms" },
+                    ],
+                    "",
+                    [
+                        { text: "  " },
+                        { text: "➜", color: "green" },
+                        { text: "  " },
+                        { text: "Local", bold: true },
+                        { text: ":   " },
+                        { text: "http://localhost:", color: "cyan" },
+                        { text: "5174", color: "cyan", bold: true },
+                        { text: "/", color: "cyan" },
+                    ],
+                    [
+                        { text: "  ", dim: true },
+                        { text: "➜", dim: true, color: "green" },
+                        { text: "  ", dim: true },
+                        { text: "Network", dim: true, bold: true },
+                        { text: ": use ", dim: true },
+                        { text: "--host", bold: true },
+                        { text: " to expose", dim: true },
+                    ],
+                ],
+                instructions: [
+                    "showResultDialog = true",
+                ]
+            },
+            {
+                input: "npm run preview",
+                description: "Simulate serving the production bundle.",
+                output: [
+                    "> preview",
+                    "> vite preview",
+                    "",
+                    [
+                        { text: "  " },
+                        { text: "➜", color: "green" },
+                        { text: "  " },
+                        { text: "Local", bold: true },
+                        { text: ":   " },
+                        { text: "http://localhost:", color: "cyan" },
+                        { text: "4173", color: "cyan", bold: true },
+                        { text: "/", color: "cyan" },
+                    ],
+                    [
+                        { text: "  ", dim: true },
+                        { text: "➜", dim: true, color: "green" },
+                        { text: "  ", dim: true },
+                        { text: "Network", dim: true, bold: true },
+                        { text: ": use ", dim: true },
+                        { text: "--host", bold: true },
+                        { text: " to expose", dim: true },
+                    ],
+                ],
+                instructions: [
+                    "showResultDialog = true",
+                ]
+            },
+            {
+                input: "npm run test",
+                description: "Run the BusinessCard tests.",
+                output: [
+                    "> test",
+                    "> node scripts/test.js",
+                    "",
+                    "",
+                    [
+                        { text: " RUN ", bold: true, color: "black", background: "cyan" },
+                        { text: " " },
+                        { text: "v5.1.2 ", color: "cyan" },
+                        { text: "BusinessCard", color: "muted" },
+                    ],
+                    "",
+                    [
+                        { text: " Test Files ", dim: true },
+                        { text: " " },
+                        { text: "2 passed", bold: true, color: "green" },
+                        { text: " (2)", color: "muted" },
+                    ],
+                    [
+                        { text: "      Tests ", dim: true },
+                        { text: " " },
+                        { text: "9 passed", bold: true, color: "green" },
+                        { text: " (9)", color: "muted" },
+                    ],
+                    [
+                        { text: "   Duration ", dim: true },
+                        { text: " 849ms" },
+                        { text: " (tests 59%, import 31%, transform 8%, worker 1%)", dim: true },
+                    ],
+                ]
+            },
+            {
+                input: "npm run clean",
+                description: "Remove the production build artifacts.",
+                output: [
+                    "> clean",
+                    "> rimraf dist",
+                ]
+            },
+            {
+                input: "npm run format",
+                description: "Format project files with Prettier.",
+                output: [
+                    "> format",
+                    "> prettier --write .",
+                    "",
+                    [
+                        { text: ".prettierrc.json", color: "muted" },
+                        { text: " 18ms (unchanged)" },
+                    ],
+                    [
+                        { text: "App.vue", color: "muted" },
+                        { text: " 46ms (unchanged)" },
+                    ],
+                    [
+                        { text: "data/profileResponse.d.ts", color: "muted" },
+                        { text: " 22ms (unchanged)" },
+                    ],
+                    [
+                        { text: "e2e/card.spec.js", color: "muted" },
+                        { text: " 38ms (unchanged)" },
+                    ],
+                    [
+                        { text: "e2e/component.html", color: "muted" },
+                        { text: " 5ms (unchanged)" },
+                    ],
+                    [
+                        { text: "e2e/status.spec.js", color: "muted" },
+                        { text: " 10ms (unchanged)" },
+                    ],
+                    [
+                        { text: "eslint.config.js", color: "muted" },
+                        { text: " 3ms (unchanged)" },
+                    ],
+                    [
+                        { text: "index.html", color: "muted" },
+                        { text: " 2ms (unchanged)" },
+                    ],
+                    [
+                        { text: "main.js", color: "muted" },
+                        { text: " 1ms (unchanged)" },
+                    ],
+                    [
+                        { text: "package.json", color: "muted" },
+                        { text: " 2ms (unchanged)" },
+                    ],
+                    [
+                        { text: "playwright.config.js", color: "muted" },
+                        { text: " 2ms (unchanged)" },
+                    ],
+                    [
+                        { text: "README.md", color: "muted" },
+                        { text: " 30ms (unchanged)" },
+                    ],
+                    [
+                        { text: "scripts/test.js", color: "muted" },
+                        { text: " 4ms (unchanged)" },
+                    ],
+                    [
+                        { text: "services/profileService.ts", color: "muted" },
+                        { text: " 26ms (unchanged)" },
+                    ],
+                    [
+                        { text: "tests/generatedProfileResponse.test.js", color: "muted" },
+                        { text: " 5ms (unchanged)" },
+                    ],
+                    [
+                        { text: "tests/profileService.test.js", color: "muted" },
+                        { text: " 10ms (unchanged)" },
+                    ],
+                    [
+                        { text: "tsconfig.json", color: "muted" },
+                        { text: " 1ms (unchanged)" },
+                    ],
+                    [
+                        { text: "vite.config.js", color: "muted" },
+                        { text: " 4ms (unchanged)" },
+                    ],
+                ]
+            },
+            {
+                input: "npm run format:check",
+                description: "Check project formatting with Prettier.",
+                output: [
+                    "> format:check",
+                    "> prettier --check .",
+                    "",
+                    "Checking formatting...",
+                    "All matched files use Prettier code style!",
+                ]
+            },
+            {
+                input: "npm run lint",
+                description: "Check code with ESLint.",
+                output: [
+                    "> lint",
+                    "> eslint . --max-warnings 0",
+                ]
+            },
+            {
+                input: "npm run rebuild",
+                description: "Clean and build the production bundle.",
+                output: [
+                    "> rebuild",
+                    "> npm run clean && npm run build",
+                    "",
+                    "",
+                    "> clean",
+                    "> rimraf dist",
+                    "",
+                    "",
+                    "> build",
+                    "> vue-tsc --noEmit && vite build",
+                    "",
+                    [
+                        { text: "vite v8.3.8 ", color: "cyan" },
+                        { text: "building client environment for production...", color: "green" },
+                    ],
+                    "transforming...",
+                    [
+                        { text: "✓", color: "green" },
+                        { text: " 2161 modules transformed." },
+                    ],
+                    "rendering chunks...",
+                    "computing gzip size...",
+                    [
+                        { text: "dist/", dim: true },
+                        { text: "index.html                  ", color: "green" },
+                        { text: "  0.39 kB", bold: true, dim: true },
+                        { text: " │ gzip:  0.26 kB", dim: true },
+                    ],
+                    [
+                        { text: "dist/", dim: true },
+                        { text: "assets/", dim: true },
+                        { text: "index-BCC5xuKn.css   ", color: "magenta" },
+                        { text: "  6.41 kB", bold: true, dim: true },
+                        { text: " │ gzip:  1.82 kB", dim: true },
+                    ],
+                    [
+                        { text: "dist/", dim: true },
+                        { text: "assets/", dim: true },
+                        { text: "browser-YbHpawkd.js  ", color: "cyan" },
+                        { text: " 23.45 kB", bold: true, dim: true },
+                        { text: " │ gzip:  8.85 kB", dim: true },
+                    ],
+                    [
+                        { text: "dist/", dim: true },
+                        { text: "assets/", dim: true },
+                        { text: "index-Dzc38LTF.js    ", color: "cyan" },
+                        { text: "102.87 kB", bold: true, dim: true },
+                        { text: " │ gzip: 39.58 kB", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: "✓ built in 868ms", color: "green" },
+                    ],
+                ]
+            },
+            {
+                input: "npm run test:e2e",
+                description: "Run the Playwright browser tests.",
+                output: [
+                    "> test:e2e",
+                    "> playwright test",
+                    "",
+                    "",
+                    [
+                        { text: "Running ", dim: true },
+                        { text: "8" },
+                        { text: " tests using ", dim: true },
+                        { text: "2" },
+                        { text: " workers", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: "9:03:05 PM", dim: true },
+                        { text: " " },
+                        { text: "[vite]", color: "cyan", bold: true },
+                        { text: " " },
+                        { text: "(client)", color: "muted", dim: true },
+                        { text: " Re-optimizing dependencies because lockfile has changed" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "ok", color: "green" },
+                        { text: " " },
+                        { text: "1 ", dim: true },
+                        { text: "e2e\\card.spec.js:5:3 › public card, keyboard and accessibility at 1280px" },
+                        { text: " (1.1s)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "ok", color: "green" },
+                        { text: " " },
+                        { text: "2 ", dim: true },
+                        { text: "e2e\\status.spec.js:11:3 › announces loading and Profile unavailable. in the same pre-existing live region" },
+                        { text: " (1.2s)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "ok", color: "green" },
+                        { text: " " },
+                        { text: "4 ", dim: true },
+                        { text: "e2e\\status.spec.js:11:3 › announces loading and Profile loaded. in the same pre-existing live region" },
+                        { text: " (494ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "ok", color: "green" },
+                        { text: " " },
+                        { text: "3 ", dim: true },
+                        { text: "e2e\\card.spec.js:5:3 › public card, keyboard and accessibility at 320px" },
+                        { text: " (884ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "ok", color: "green" },
+                        { text: " " },
+                        { text: "5 ", dim: true },
+                        { text: "e2e\\card.spec.js:48:1 › keeps the bundled card visible without rendering fallback controls or copy" },
+                        { text: " (199ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "ok", color: "green" },
+                        { text: " " },
+                        { text: "6 ", dim: true },
+                        { text: "e2e\\card.spec.js:62:1 › shows a live card with missing contact fields" },
+                        { text: " (208ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "ok", color: "green" },
+                        { text: " " },
+                        { text: "7 ", dim: true },
+                        { text: "e2e\\card.spec.js:71:1 › contact actions reflow at 200% zoom" },
+                        { text: " (323ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "ok", color: "green" },
+                        { text: " " },
+                        { text: "8 ", dim: true },
+                        { text: "e2e\\card.spec.js:91:1 › the filename stays inside the card at 200% text size" },
+                        { text: " (226ms)", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: "  8 passed", color: "green" },
+                        { text: " (5.2s)", dim: true },
+                    ],
+                ]
+            },
+            {
+                input: "npm run typecheck",
+                description: "Check Vue and TypeScript types.",
+                output: [
+                    "> typecheck",
+                    "> vue-tsc --noEmit",
+                ]
+            },
+            {
+                input: "npm install",
+                description: "Install npm dependencies.",
+                output: [
+                    "up to date, audited 210 packages in 2s",
+                    "",
+                    "46 packages are looking for funding",
+                    "  run `npm fund` for details",
+                    "",
+                    [{ text: "found 0 vulnerabilities", color: "green" }],
+                ]
+            }
+        ]
+    },
+    {
+        application: "LinkedInProfile",
+        commands: [
+            {
+                input: "dotnet build",
+                description: "Build the LinkedInProfile solution.",
+                output: [
+                    "Restore complete (3.0s)",
+                    [
+                        { text: "  LinkedInProfile.Domain " },
+                        { text: "net11.0", color: "cyan", bold: true },
+                        { text: " " },
+                        { text: "succeeded", color: "green", bold: true },
+                        { text: " (9.6s) → src\\LinkedInProfile.Domain\\bin\\Debug\\net11.0\\LinkedInProfile.Domain.dll" },
+                    ],
+                    [
+                        { text: "  LinkedInProfile.Application " },
+                        { text: "net11.0", color: "cyan", bold: true },
+                        { text: " " },
+                        { text: "succeeded", color: "green", bold: true },
+                        { text: " (2.5s) → src\\LinkedInProfile.Application\\bin\\Debug\\net11.0\\LinkedInProfile.Application.dll" },
+                    ],
+                    [
+                        { text: "  LinkedInProfile.Infrastructure " },
+                        { text: "net11.0", color: "cyan", bold: true },
+                        { text: " " },
+                        { text: "succeeded", color: "green", bold: true },
+                        { text: " (2.5s) → src\\LinkedInProfile.Infrastructure\\bin\\Debug\\net11.0\\LinkedInProfile.Infrastructure.dll" },
+                    ],
+                    [
+                        { text: "  LinkedInProfile.Infrastructure.Postgres " },
+                        { text: "net11.0", color: "cyan", bold: true },
+                        { text: " " },
+                        { text: "succeeded", color: "green", bold: true },
+                        { text: " (2.4s) → src\\LinkedInProfile.Infrastructure.Postgres\\bin\\Debug\\net11.0\\LinkedInProfile.Infrastructure.Postgres.dll" },
+                    ],
+                    [
+                        { text: "  LinkedInProfile.Infrastructure.SQLite " },
+                        { text: "net11.0", color: "cyan", bold: true },
+                        { text: " " },
+                        { text: "succeeded", color: "green", bold: true },
+                        { text: " (2.8s) → src\\LinkedInProfile.Infrastructure.SQLite\\bin\\Debug\\net11.0\\LinkedInProfile.Infrastructure.SQLite.dll" },
+                    ],
+                    [
+                        { text: "  LinkedInProfile.Api " },
+                        { text: "net11.0", color: "cyan", bold: true },
+                        { text: " " },
+                        { text: "succeeded", color: "green", bold: true },
+                        { text: " (6.7s) → src\\LinkedInProfile.Api\\bin\\Debug\\net11.0\\LinkedInProfile.Api.dll" },
+                    ],
+                    "",
+                    [
+                        { text: "Build " },
+                        { text: "succeeded", color: "green", bold: true },
+                        { text: " in 26.7s" },
+                    ],
+                ]
+            },
+            {
+                input: "dotnet clean",
+                description: "Remove build outputs.",
+                output: [
+                    [
+                        { text: "Build " },
+                        { text: "succeeded", color: "green", bold: true },
+                        { text: " in 0.4s" },
+                    ],
+                ]
+            },
+            {
+                input: "dotnet test",
+                description: "Run the LinkedInProfile test command.",
+                output: [
+                    "Restore complete (0.3s)",
+                    "",
+                    [
+                        { text: "Build " },
+                        { text: "succeeded", color: "green", bold: true },
+                        { text: " in 0.4s" },
+                    ],
+                ]
+            }
+        ]
+    }
+]

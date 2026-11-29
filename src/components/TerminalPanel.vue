@@ -1,25 +1,33 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch, watchPostEffect } from 'vue'
 import {
-  interactions,
+  terminalCommands,
   type TerminalCommand,
   type TerminalOutputLine,
-} from '../data/interactions.js'
+} from '../data/terminalCommands.js'
 import BusinessCard from './BusinessCard.vue'
 import TerminalOutputLineView from './TerminalOutputLine.vue'
 
+type HelpRow = { name: string; description: string }
+type OutputLine = TerminalOutputLine | HelpRow
+
 const props = defineProps<{ application: string | null }>()
 const commands = computed(
-  () => interactions.find((entry) => entry.application === props.application)?.commands ?? [],
+  () => terminalCommands.find((entry) => entry.application === props.application)?.commands ?? [],
 )
 const generalCommands = {
   clear: 'Clear the terminal.',
   help: 'List the available commands.',
 }
+const helpRows = computed(() => [
+  ...Object.entries(generalCommands).map(([name, description]) => ({ name, description })),
+  ...commands.value.map(({ input, description }) => ({ name: input, description })),
+])
+const helpColumn = computed(() => Math.max(...helpRows.value.map(({ name }) => name.length)) + 'ch')
+
 const input = ref('')
 const commandInput = ref<HTMLInputElement>()
-const lines = ref<(TerminalOutputLine | { command: string })[]>([])
-const error = ref('')
+const lines = ref<(OutputLine | { command: string })[]>([])
 const busy = ref(false)
 const session = ref<HTMLDivElement>()
 const resultDialog = ref<HTMLDialogElement>()
@@ -48,7 +56,9 @@ watch(
 )
 
 function focusPrompt() {
-  commandInput.value?.focus({ preventScroll: true })
+  if (document.getSelection()?.isCollapsed !== false) {
+    commandInput.value?.focus({ preventScroll: true })
+  }
 }
 
 function closeResult() {
@@ -95,50 +105,44 @@ async function downloadCard() {
 watchPostEffect(focusPrompt)
 onBeforeUnmount(() => window.clearTimeout(timer))
 
-function printOutput(command: TerminalCommand, index: number) {
-  if (index < command.output.length) lines.value.push(command.output[index])
+function printOutput(output: OutputLine[], index: number, command?: TerminalCommand) {
+  if (index < output.length) lines.value.push(output[index])
 
-  if (index + 1 < command.output.length) {
-    timer = window.setTimeout(() => printOutput(command, index + 1), 75)
+  if (index + 1 < output.length) {
+    timer = window.setTimeout(() => printOutput(output, index + 1, command), 75)
   } else {
+    if (lines.value.at(-1) !== '') lines.value.push('')
     busy.value = false
-    if (command.instructions?.includes('showResultDialog = true')) {
+    if (command?.instructions?.includes('showResultDialog = true')) {
       result.value = command
       resultDialog.value?.showModal()
     }
   }
 }
 
+function runCommand(name: string, output: OutputLine[], command?: TerminalCommand) {
+  busy.value = true
+  lines.value.push({ command: name })
+  input.value = ''
+  printOutput(output, 0, command)
+}
+
 function submit() {
   const entered = input.value.trim()
 
   if (!busy.value && entered) {
-    const command =
-      entered === 'help'
-        ? {
-            input: 'help',
-            description: generalCommands.help,
-            output: [
-              ...Object.entries(generalCommands).map(
-                ([name, description]) => name + ' — ' + description,
-              ),
-              ...commands.value.map((item) => item.input + ' — ' + item.description),
-            ],
-          }
-        : commands.value.find((item) => item.input === entered)
-
+    const command = commands.value.find((item) => item.input === entered)
     if (entered === 'clear') {
       lines.value = []
       input.value = ''
-      error.value = ''
+    } else if (entered === 'help') {
+      runCommand(entered, ['', [{ text: 'Available commands', bold: true }], '', ...helpRows.value])
     } else if (command) {
-      error.value = ''
-      busy.value = true
-      lines.value.push({ command: command.input })
-      input.value = ''
-      printOutput(command, 0)
+      runCommand(command.input, command.output, command)
     } else {
-      error.value = 'Command not available for ' + props.application + '.'
+      runCommand(entered, [
+        [{ text: 'Command not available for ' + props.application + '.', color: 'red' }],
+      ])
     }
   }
 }
@@ -148,13 +152,25 @@ function submit() {
   <div class="terminal" @click="focusPrompt">
     <button type="button" class="terminal-title">Terminal</button>
     <div v-if="application" ref="session" class="session">
-      <div class="transcript" role="log" aria-label="Terminal output">
+      <div
+        class="transcript"
+        role="log"
+        aria-label="Terminal output"
+        :style="{ '--help-column': helpColumn }"
+      >
         <div v-for="(line, index) in lines" :key="index">
-          <template v-if="typeof line !== 'string' && !Array.isArray(line)"
+          <TerminalOutputLineView
+            v-if="typeof line === 'string' || Array.isArray(line)"
+            :line="line"
+          />
+          <template v-else-if="'command' in line"
             ><span class="prompt-label">{{ application }}&gt;</span
             >{{ ' ' + line.command }}</template
           >
-          <TerminalOutputLineView v-else :line="line" />
+          <div v-else class="help-row">
+            <TerminalOutputLineView :line="[{ text: line.name, color: 'green' }]" />
+            <span class="help-description">{{ line.description }}</span>
+          </div>
         </div>
       </div>
       <form v-show="!busy" class="prompt" @submit.prevent="submit">
@@ -166,10 +182,8 @@ function submit() {
           :aria-label="'Terminal command for ' + application"
           autocomplete="off"
           spellcheck="false"
-          @input="error = ''"
         />
       </form>
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
     </div>
     <p v-else>Open an application to use the terminal.</p>
   </div>
@@ -242,6 +256,12 @@ function submit() {
 }
 .transcript:not(:empty) {
   padding-top: 6px;
+}
+.help-row {
+  display: grid;
+  grid-template-columns: min(var(--help-column), 54%) minmax(0, 1fr);
+  column-gap: 2ch;
+  white-space: normal;
 }
 .transcript > div {
   min-height: 1.5em;

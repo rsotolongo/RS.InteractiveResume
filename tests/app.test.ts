@@ -141,6 +141,8 @@ describe('App', () => {
       await showPicker()
       await wrapper.get('dialog input[value="1"]').setValue(true)
       await wrapper.get('dialog[aria-labelledby=open-folder-title] form').trigger('submit')
+      expect(explorer.text()).not.toContain('BusinessCard.vue')
+      await expand().trigger('click')
       expect(explorer.text()).toContain('BusinessCard.vue')
       expect(explorer.text()).not.toContain('ContentController.php')
       expect(wrapper.find('main code').exists()).toBe(false)

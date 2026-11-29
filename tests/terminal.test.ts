@@ -39,11 +39,23 @@ describe('TerminalPanel', () => {
     expect(wrapper.find('datalist').exists()).toBe(false)
     await input.setValue('dotnet build')
     await form.trigger('submit')
-    expect(wrapper.get('[role=alert]').text()).toContain('BusinessCard')
-    expect(log.text()).toBe('')
+    expect(Array.from(log.element.children, (line) => line.textContent)).toEqual([
+      'BusinessCard> dotnet build',
+      'Command not available for BusinessCard.',
+      '',
+    ])
+    expect(input.element.value).toBe('')
+    expect(document.activeElement).toBe(input.element)
+    expect(form.element.style.display).toBe('')
+    expect(log.element.nextElementSibling).toBe(form.element)
 
     await input.setValue('npm run build')
     await form.trigger('submit')
+    expect(
+      Array.from(log.element.children)
+        .slice(2, 4)
+        .map((line) => line.textContent),
+    ).toEqual(['', 'BusinessCard> npm run build'])
     expect(log.get('.prompt-label').text()).toBe('BusinessCard>')
     expect(log.text()).toContain('> build')
     expect(log.text()).not.toContain('> vite build')
@@ -53,6 +65,7 @@ describe('TerminalPanel', () => {
     input.element.blur()
     await vi.runAllTimersAsync()
     expect(log.text()).toMatch(/built in [\d.]+m?s/)
+    expect(log.element.lastElementChild?.textContent).toBe('')
     expect(log.findAll('[data-color=cyan]').some((part) => part.text().startsWith('vite v'))).toBe(
       true,
     )
@@ -102,6 +115,37 @@ describe('TerminalPanel', () => {
     wrapper.unmount()
   })
 
+  it.each([
+    ['php artisan serve', 'Server running on', 'http://127.0.0.1:61150'],
+    [
+      'caddy run --config Caddyfile.local --adapter caddyfile',
+      'serving initial configuration',
+      '61100',
+    ],
+  ])('replays AppsContent startup output for %s', async (command, status, address) => {
+    const wrapper = mount(TerminalPanel, { props: { application: 'AppsContent' } })
+    await wrapper.get('input').setValue(command)
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    const log = wrapper.get('[role=log]')
+    expect(log.text()).toContain(status)
+    expect(log.text()).toContain(address)
+    expect(log.find('[data-color]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it.each([
+    ['AppsContent', 'composer install', 'Installing dependencies from lock file'],
+    ['BusinessCard', 'npm install', 'found 0 vulnerabilities'],
+  ])('replays the captured install result for %s', async (application, command, output) => {
+    const wrapper = mount(TerminalPanel, { props: { application } })
+    await wrapper.get('input').setValue(command)
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    expect(wrapper.get('[role=log]').text()).toContain(output)
+    wrapper.unmount()
+  })
+
   it('focuses the prompt when shown and when the transcript is clicked', async () => {
     const wrapper = mount(TerminalPanel, {
       attachTo: document.body,
@@ -119,8 +163,60 @@ describe('TerminalPanel', () => {
     wrapper.unmount()
   })
 
+  it('leaves selected command text available to copy', async () => {
+    const wrapper = mount(TerminalPanel, {
+      attachTo: document.body,
+      props: { application: 'BusinessCard' },
+    })
+    const input = wrapper.get('input')
+    const selection = window.getSelection()!
+    try {
+      await input.setValue('help')
+      await wrapper.get('form').trigger('submit')
+      await vi.runAllTimersAsync()
+      input.element.blur()
+      const command = wrapper.get('.help-row [data-color=green]')
+      const range = document.createRange()
+      range.selectNodeContents(command.element)
+      selection.removeAllRanges()
+      selection.addRange(range)
+      expect(selection.toString()).toBe('clear')
+      expect(document.activeElement).not.toBe(input.element)
+      await command.trigger('click')
+      expect(document.activeElement).not.toBe(input.element)
+      expect(selection.toString()).toBe('clear')
+    } finally {
+      selection.removeAllRanges()
+      wrapper.unmount()
+    }
+  })
+
   it.each([
-    ['AppsContent', []],
+    [
+      'AppsContent',
+      [
+        'php artisan serve',
+        'caddy run --config Caddyfile.local --adapter caddyfile',
+        'composer install',
+      ],
+    ],
+    [
+      'BusinessCard',
+      [
+        'npm run build',
+        'npm run dev',
+        'npm run preview',
+        'npm run test',
+        'npm run clean',
+        'npm run format',
+        'npm run format:check',
+        'npm run lint',
+        'npm run rebuild',
+        'npm run test:e2e',
+        'npm run typecheck',
+        'npm install',
+      ],
+    ],
     ['LinkedInProfile', ['dotnet build', 'dotnet clean', 'dotnet test']],
   ])(
     'lists the available commands for %s and clears the transcript',
@@ -133,17 +229,18 @@ describe('TerminalPanel', () => {
       await form.trigger('submit')
       await vi.runAllTimersAsync()
       expect(
-        log
-          .findAll('div')
-          .slice(1)
-          .map((line) => line.text().split(' — ')[0]),
-      ).toEqual(['clear', 'help', ...commands])
-      expect(
-        log
-          .findAll('div')
-          .slice(1)
-          .every((line) => line.text().includes(' — ')),
-      ).toBe(true)
+        Array.from(log.element.children)
+          .slice(1, 4)
+          .map((line) => line.textContent),
+      ).toEqual(['', 'Available commands', ''])
+      const rows = log.findAll('.help-row')
+      expect(rows.map((row) => row.get('[data-color=green]').text())).toEqual([
+        'clear',
+        'help',
+        ...commands,
+      ])
+      expect(rows[0].get('.help-description').text()).toBe('Clear the terminal.')
+      expect(rows.every((row) => row.get('.help-description').text().length > 0)).toBe(true)
 
       await input.setValue('clear')
       await form.trigger('submit')

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TerminalColor, TerminalOutputLine } from '../data/interactions.js'
+import type { TerminalColor, TerminalOutputLine } from '../data/terminalCommands.js'
 
 defineProps<{ line: TerminalOutputLine }>()
 

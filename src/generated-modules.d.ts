@@ -6,7 +6,7 @@ declare module '*/data/profileResponse.js' {
   export const profileResponse: { readonly slug: string }
 }
 
-declare module '*/data/interactions.js' {
+declare module '*/data/terminalCommands.js' {
   export type TerminalColor =
     'black' | 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'cyan' | 'white' | 'muted'
 
@@ -27,5 +27,5 @@ declare module '*/data/interactions.js' {
     instructions?: string[]
   }
 
-  export const interactions: { application: string; commands: TerminalCommand[] }[]
+  export const terminalCommands: { application: string; commands: TerminalCommand[] }[]
 }
