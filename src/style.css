@@ -20,6 +20,7 @@
   --focus-ring: #78b7ff;
   --terminal-prompt: #9bcf98;
   --terminal-error: #ffaeae;
+  --color-shade: 0%;
   color-scheme: dark;
 }
 
@@ -45,6 +46,7 @@
   --focus-ring: #005ea8;
   --terminal-prompt: #296630;
   --terminal-error: #9e2330;
+  --color-shade: 55%;
   color-scheme: light;
 }
 

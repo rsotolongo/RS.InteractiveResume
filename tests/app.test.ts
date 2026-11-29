@@ -106,7 +106,8 @@ describe('App', () => {
       const json = explorer
         .findAll('button')
         .find((button) => button.text().endsWith('composer.json'))!
-      expect(php.get('.file-icon').text()).not.toBe(json.get('.file-icon').text())
+      expect(php.get('.file-icon').classes()).toContain('file-icon--elephant')
+      expect(json.get('.file-icon').classes()).toContain('file-icon--json')
       await php.trigger('click')
       await vi.waitFor(() => {
         const code = wrapper.get('main code')

@@ -125,8 +125,10 @@ async function closeTab(file: TreeNode) {
   border-top-color: var(--accent);
   color: var(--fg);
 }
-.file-tab:hover:has([aria-pressed='false']) {
-  color: var(--fg-strong);
+@media (hover: hover) {
+  .file-tab:hover:has([aria-pressed='false']) {
+    color: var(--fg-strong);
+  }
 }
 .file-tab button {
   background: transparent;

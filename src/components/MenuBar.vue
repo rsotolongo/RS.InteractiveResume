@@ -110,9 +110,13 @@ button {
   height: 100%;
   padding: 0 12px;
 }
-.top:hover,
 .top.active {
   background: var(--bg-hover);
+}
+@media (hover: hover) {
+  .top:hover {
+    background: var(--bg-hover);
+  }
 }
 .dropdown {
   position: absolute;
@@ -131,9 +135,11 @@ button {
   text-align: left;
   padding: 6px 20px;
 }
-.dropdown button:hover {
-  background: var(--accent);
-  color: #fff;
+@media (hover: hover) {
+  .dropdown button:hover {
+    background: var(--accent);
+    color: #fff;
+  }
 }
 @media (max-width: 767px) {
   .menubar {

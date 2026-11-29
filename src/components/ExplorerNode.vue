@@ -68,9 +68,13 @@ ul {
   text-align: left;
   cursor: pointer;
 }
-.row:hover,
 .row[aria-current] {
   background: var(--bg-hover);
+}
+@media (hover: hover) {
+  .row:hover {
+    background: var(--bg-hover);
+  }
 }
 .chevron {
   flex: 0 0 14px;
@@ -85,9 +89,13 @@ ul {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.row:focus-visible,
-.row:hover {
+.row:focus-visible {
   outline-offset: -2px;
+}
+@media (hover: hover) {
+  .row:hover {
+    outline-offset: -2px;
+  }
 }
 @media (max-width: 767px) {
   .row {

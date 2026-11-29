@@ -1,6 +1,8 @@
 const types: Record<string, readonly [icon: string, language: string, color: string]> = {
   cs: ['csharp', 'csharp', '#61b3d3'],
-  php: ['PHP', 'php', '#b9a8ff'],
+  php: ['elephant', 'php', '#b9a8ff'],
+  phtml: ['elephant', 'php', '#b9a8ff'],
+  phpt: ['elephant', 'php', '#b9a8ff'],
   js: ['JS', 'javascript', '#e5d763'],
   'test.js': ['JS', 'javascript', '#ff945e'],
   'eslint.config.js': ['eslint', 'javascript', '#c291ef'],
@@ -8,7 +10,8 @@ const types: Record<string, readonly [icon: string, language: string, color: str
   'tsconfig.json': ['tsconfig', 'json', '#6ab6e5'],
   vue: ['vue', 'xml', '#8bc657'],
   html: ['html', 'xml', '#fb8a52'],
-  xml: ['XML', 'xml', '#ffad8a'],
+  xml: ['feed', 'xml', '#ffad8a'],
+  xsd: ['feed', 'xml', '#ffad8a'],
   csproj: ['project', 'xml', '#fa8a4c'],
   props: ['project', 'xml', '#fa8a4c'],
   slnx: ['project', 'xml', '#fa8a4c'],
@@ -22,8 +25,12 @@ const types: Record<string, readonly [icon: string, language: string, color: str
   gitattributes: ['git', '', '#839ca7'],
   yml: ['workflow', '', '#a8b7be'],
   yaml: ['workflow', '', '#a8b7be'],
-  example: ['ENV', 'ini', '#c0c7cc'],
-  artisan: ['PHP', 'php', '#b9a8ff'],
+  env: ['settings', 'ini', '#839ca7'],
+  example: ['settings', 'ini', '#839ca7'],
+  conf: ['settings', 'ini', '#839ca7'],
+  dockerfile: ['docker', 'dockerfile', '#5eb4e8'],
+  dockerignore: ['docker', '', '#5eb4e8'],
+  artisan: ['elephant', 'php', '#b9a8ff'],
 }
 
 const symbols: Partial<Record<string, string>> = {
@@ -41,6 +48,11 @@ const symbols: Partial<Record<string, string>> = {
   settings:
     'M6.1 3.6 6.8 2h2.4l.7 1.6 1.8.4 1.5 2.2-.7 1.8.7 1.8-1.5 2.2-1.8.4-.7 1.6H6.8l-.7-1.6-1.8-.4-1.5-2.2.7-1.8-.7-1.8L4.3 4z M10 8a2 2 0 1 0-4 0 2 2 0 0 0 4 0z',
   git: 'M8 2.5 13.5 8 8 13.5 2.5 8z M6 4.5l4.5 4.5 M7.5 6v4 M7.5 10h.1 M10.5 9h.1',
+  elephant:
+    'M2.5 13V8C2.5 4.8 4.7 3 7.6 3h2.7c2 0 3.5 1.5 3.5 3.5V13h-2.1v-2.6H8.3V13H6.2v-2.6H4.6V13z M9.4 5.9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z M5.2 6h.1',
+  feed: 'M3.5 12.5h.1 M3 7.5a5.5 5.5 0 0 1 5.5 5.5 M3 3a10 10 0 0 1 10 10',
+  docker:
+    'M1.5 8h12.5c.4-.8 1-1.2 1.4-1.3 M1.5 8c0 3 2.3 5.5 6 5.5 3.5 0 5.5-2 6.2-5.5 M3 5.5h2V8H3z M6 5.5h2V8H6z M9 5.5h2V8H9z M6 3h2v2.5H6z',
   workflow: 'M2 2.5h4v4H2z M10 9.5h4v4h-4z M4 6.5v3a2 2 0 0 0 2 2h4',
 }
 

@@ -77,10 +77,15 @@ function onKeydown(event: KeyboardEvent) {
   z-index: 2;
   background-repeat: no-repeat;
 }
-.splitter:hover,
 .splitter:active {
   --line: var(--accent);
   --dots: var(--accent);
+}
+@media (hover: hover) {
+  .splitter:hover {
+    --line: var(--accent);
+    --dots: var(--accent);
+  }
 }
 .vertical {
   width: 8px;

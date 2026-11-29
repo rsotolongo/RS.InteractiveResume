@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watchEffect } from 'vue'
 import { loadApplications } from './services/contentService'
 import type { ApplicationEntry, Theme, TreeNode } from './types'
 import { clamp, useStoredSize } from './composables/useResizable'
@@ -41,6 +41,14 @@ try {
 } catch {
   /* Preferences are optional when browser storage is unavailable. */
 }
+
+const browserBarColors: Record<Theme, string> = { dark: '#181818', light: '#eef0f3' }
+
+watchEffect(() => {
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', browserBarColors[theme.value])
+})
 
 function setTheme(value: Theme) {
   theme.value = value

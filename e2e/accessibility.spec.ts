@@ -274,3 +274,26 @@ for (const theme of ['dark', 'light']) {
     await expectAccessible(page, `${theme} php artisan test output`)
   })
 }
+
+test('installable web app metadata is present and the theme color follows the theme', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/')
+  const themeColor = page.locator('meta[name="theme-color"]')
+  await expect(themeColor).toHaveAttribute('content', '#181818')
+  await page.getByRole('button', { name: 'File', exact: true }).click()
+  await page.getByRole('button', { name: 'Preferences' }).click()
+  const preferences = page.getByRole('dialog', { name: 'Preferences' })
+  await preferences.getByLabel('Theme').selectOption('light')
+  await preferences.getByRole('button', { name: 'Apply' }).click()
+  await expect(themeColor).toHaveAttribute('content', '#eef0f3')
+
+  const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href')
+  const manifest = await (await request.get(manifestHref!)).json()
+  for (const icon of manifest.icons) {
+    expect((await request.get(icon.src)).ok()).toBe(true)
+  }
+  const touchIcon = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')
+  expect((await request.get(touchIcon!)).ok()).toBe(true)
+})

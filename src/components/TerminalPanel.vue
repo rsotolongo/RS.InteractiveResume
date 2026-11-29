@@ -330,6 +330,8 @@ dialog[open] {
 .result-content {
   min-height: 0;
   overflow: auto;
+  scrollbar-color: var(--scroll-thumb) transparent;
+  scrollbar-width: thin;
 }
 dialog::backdrop {
   background: rgb(0 0 0 / 60%);

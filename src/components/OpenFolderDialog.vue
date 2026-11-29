@@ -107,9 +107,13 @@ label {
   border-radius: 4px;
   cursor: pointer;
 }
-label:hover,
 label:has(:checked) {
   background: var(--picker-selection);
+}
+@media (hover: hover) {
+  label:hover {
+    background: var(--picker-selection);
+  }
 }
 label:has(:focus-visible) {
   outline: 2px solid var(--focus-ring);

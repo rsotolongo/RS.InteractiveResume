@@ -80,6 +80,8 @@ function toggleAll() {
   height: 100%;
   background: var(--bg-side);
   overflow: auto;
+  scrollbar-color: var(--scroll-thumb) var(--bg-side);
+  scrollbar-width: thin;
   border: 1px solid var(--border);
   border-radius: 6px;
 }
@@ -119,8 +121,10 @@ header {
   cursor: pointer;
   font-size: 18px;
 }
-.folder-action:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .folder-action:hover {
+    background: var(--bg-hover);
+  }
 }
 .tree {
   list-style: none;

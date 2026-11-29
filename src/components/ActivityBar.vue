@@ -60,9 +60,13 @@ defineEmits<{ toggleExplorer: [] }>()
   display: grid;
   place-items: center;
 }
-.item:hover,
 .item.active {
   color: var(--fg-strong);
+}
+@media (hover: hover) {
+  .item:hover {
+    color: var(--fg-strong);
+  }
 }
 .item.active {
   border-left-color: var(--fg-strong);

@@ -13,6 +13,10 @@ A Visual Studio-style interactive resume built with Vue 3, TypeScript and Vite.
 | `npm test`          | Unit tests (Vitest)                           |
 | `npm run test:e2e`  | Playwright end-to-end and accessibility tests |
 
+## Mobile
+
+The layout adapts below 768px with 44px touch targets and safe-area insets. The app ships a web app manifest, an `apple-touch-icon` and a `theme-color` that follows the selected theme, so it can be added to a home screen. Hover styles apply only on hover-capable devices.
+
 ## Accessibility
 
 The target is [WCAG 2.2](https://www.w3.org/TR/WCAG22/) Level AA.
