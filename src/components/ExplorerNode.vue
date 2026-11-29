@@ -18,7 +18,7 @@ const open = computed(() => props.expanded.has(props.node))
     <button
       v-if="node.children"
       class="row"
-      :style="{ paddingLeft: `${depth * 14 + 8}px` }"
+      :style="{ '--indent': `${depth * 14 + 8}px` }"
       :aria-expanded="open"
       @click="emit('toggleFolder', node)"
     >
@@ -28,7 +28,7 @@ const open = computed(() => props.expanded.has(props.node))
     <button
       v-else
       class="row"
-      :style="{ paddingLeft: `${depth * 14 + 8}px` }"
+      :style="{ '--indent': `${depth * 14 + 8}px` }"
       :aria-current="selectedFile === node ? 'true' : undefined"
       @click="emit('selectFile', node)"
     >
@@ -62,6 +62,7 @@ ul {
   gap: 6px;
   width: 100%;
   min-height: 24px;
+  padding-inline-start: min(var(--indent), 40%);
   background: none;
   border: 0;
   text-align: left;
@@ -90,7 +91,11 @@ ul {
 }
 @media (max-width: 767px) {
   .row {
-    min-height: 40px;
+    min-height: 44px;
+  }
+  .name {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 </style>

@@ -57,6 +57,9 @@ function dismissFromBackdrop(event: MouseEvent) {
             />
           </svg>
           <span>{{ name }}</span>
+          <svg class="selection-mark" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+            <path d="m3 8 3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
         </label>
       </fieldset>
       <div class="actions">
@@ -115,6 +118,14 @@ label:has(:focus-visible) {
 .folder-icon {
   flex: none;
   color: #f5c85c;
+}
+.selection-mark {
+  flex: none;
+  margin-inline-start: auto;
+  visibility: hidden;
+}
+label:has(:checked) .selection-mark {
+  visibility: visible;
 }
 label span {
   overflow-wrap: anywhere;

@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import TerminalPanel from './TerminalPanel.vue'
 
-defineProps<{ application: string | null }>()
+defineProps<{ application: string | null; autoFocus: boolean }>()
 </script>
 
 <template>
   <section class="panel" aria-label="Terminal">
-    <TerminalPanel :key="application ?? undefined" :application="application" />
+    <TerminalPanel
+      :key="application ?? undefined"
+      :application="application"
+      :auto-focus="autoFocus"
+    />
   </section>
 </template>
 

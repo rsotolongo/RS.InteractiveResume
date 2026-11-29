@@ -18,7 +18,7 @@ test('opens an application and views a file', async ({ page }) => {
 
   await page.goto('/')
   await page.getByRole('button', { name: 'File', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'Open Folder' }).click()
+  await page.getByRole('button', { name: 'Open Folder' }).click()
   const picker = page.getByRole('dialog', { name: 'Open Folder' })
   await picker.getByText('Sample application', { exact: true }).click()
   await picker.getByRole('button', { name: 'Select Folder' }).click()

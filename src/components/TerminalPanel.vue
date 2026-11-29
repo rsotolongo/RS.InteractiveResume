@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch, watchPostEffect } from 'vue'
+import { computed, onBeforeUnmount, ref, watch, watchPostEffect } from 'vue'
 import {
   terminalCommands,
   type TerminalCommand,
@@ -11,7 +11,9 @@ import TerminalOutputLineView from './TerminalOutputLine.vue'
 type HelpRow = { name: string; description: string }
 type OutputLine = TerminalOutputLine | HelpRow
 
-const props = defineProps<{ application: string | null }>()
+const props = withDefaults(defineProps<{ application: string | null; autoFocus?: boolean }>(), {
+  autoFocus: true,
+})
 const commands = computed(
   () => terminalCommands.find((entry) => entry.application === props.application)?.commands ?? [],
 )
@@ -29,7 +31,7 @@ const input = ref('')
 const commandInput = ref<HTMLInputElement>()
 const lines = ref<(OutputLine | { command: string })[]>([])
 const busy = ref(false)
-const session = ref<HTMLDivElement>()
+const transcript = ref<HTMLDivElement>()
 const resultDialog = ref<HTMLDialogElement>()
 const result = ref<TerminalCommand>()
 const businessCard = ref<InstanceType<typeof BusinessCard>>()
@@ -38,19 +40,10 @@ const downloadError = ref(false)
 let timer: number | undefined
 
 watch(
-  [() => lines.value.length, busy],
-  async ([, running], [, wasRunning]) => {
-    await nextTick()
-    if (session.value) session.value.scrollTop = session.value.scrollHeight
-    const focused = document.activeElement
-    if (
-      wasRunning &&
-      !running &&
-      !resultDialog.value?.open &&
-      (focused === document.body || session.value?.contains(focused))
-    ) {
-      focusPrompt()
-    }
+  () => lines.value.length,
+  () => {
+    const output = transcript.value
+    if (output && document.activeElement !== output) output.scrollTop = output.scrollHeight
   },
   { flush: 'post' },
 )
@@ -64,7 +57,6 @@ function focusPrompt() {
 function closeResult() {
   result.value = undefined
   downloadError.value = false
-  focusPrompt()
 }
 
 function dismissResultBackdrop(event: MouseEvent) {
@@ -102,7 +94,9 @@ async function downloadCard() {
   }
 }
 
-watchPostEffect(focusPrompt)
+watchPostEffect(() => {
+  if (props.autoFocus) focusPrompt()
+})
 onBeforeUnmount(() => window.clearTimeout(timer))
 
 function printOutput(output: OutputLine[], index: number, command?: TerminalCommand) {
@@ -151,11 +145,14 @@ function submit() {
 <template>
   <div class="terminal" @click="focusPrompt">
     <button type="button" class="terminal-title">Terminal</button>
-    <div v-if="application" ref="session" class="session">
+    <div v-if="application" class="session">
       <div
+        ref="transcript"
         class="transcript"
         role="log"
+        :aria-busy="busy"
         aria-label="Terminal output"
+        :tabindex="lines.length ? 0 : undefined"
         :style="{ '--help-column': helpColumn }"
       >
         <div v-for="(line, index) in lines" :key="index">
@@ -173,13 +170,17 @@ function submit() {
           </div>
         </div>
       </div>
-      <form v-show="!busy" class="prompt" @submit.prevent="submit">
-        <label class="prompt-label" for="terminal-command">{{ application }}&gt;</label>
+      <form class="prompt" @submit.prevent="submit">
+        <label class="prompt-label" for="terminal-command">{{
+          busy ? 'Running…' : application + '>'
+        }}</label>
         <input
           id="terminal-command"
           ref="commandInput"
           v-model="input"
           :aria-label="'Terminal command for ' + application"
+          :readonly="busy"
+          enterkeyhint="go"
           autocomplete="off"
           spellcheck="false"
         />
@@ -198,15 +199,17 @@ function submit() {
     <h2 id="terminal-result-title">
       {{ application === 'BusinessCard' ? 'Business Card' : application + ' simulated result' }}
     </h2>
-    <BusinessCard
-      v-if="result && application === 'BusinessCard'"
-      ref="businessCard"
-      slug="rsotolongo"
-      portfolioUrl="https://github.com/rsotolongo"
-    />
-    <pre
-      v-else-if="result"
-    ><template v-for="(line, index) in result.output" :key="index"><TerminalOutputLineView :line="line" />{{ index < result.output.length - 1 ? '\n' : '' }}</template></pre>
+    <div class="result-content" role="group" aria-label="Result contents" tabindex="0">
+      <BusinessCard
+        v-if="result && application === 'BusinessCard'"
+        ref="businessCard"
+        slug="rsotolongo"
+        portfolioUrl="https://github.com/rsotolongo"
+      />
+      <pre
+        v-else-if="result"
+      ><template v-for="(line, index) in result.output" :key="index"><TerminalOutputLineView :line="line" />{{ index < result.output.length - 1 ? '\n' : '' }}</template></pre>
+    </div>
     <p v-if="downloadError" class="error" role="alert">Could not download the business card.</p>
     <form method="dialog" class="result-actions">
       <button
@@ -243,19 +246,21 @@ function submit() {
   text-transform: uppercase;
 }
 .session {
+  display: flex;
+  flex-direction: column;
   flex: 1;
+  min-height: 0;
+}
+.transcript {
   min-height: 0;
   overflow: auto;
   scrollbar-color: var(--scroll-thumb) var(--bg);
   scrollbar-width: thin;
-}
-.transcript {
-  padding: 0 10px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .transcript:not(:empty) {
-  padding-top: 6px;
+  padding: 6px 10px 0;
 }
 .help-row {
   display: grid;
@@ -268,12 +273,17 @@ function submit() {
 }
 .prompt {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
   padding: 4px 10px;
 }
 .prompt-label {
   color: var(--terminal-prompt);
+}
+.prompt:focus-within .prompt-label {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 .prompt input {
   flex: 1;
@@ -313,8 +323,13 @@ dialog {
 .business-card-result {
   width: min(800px, calc(100% - 32px));
 }
-.business-card-result form {
-  margin-top: 12px;
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.result-content {
+  min-height: 0;
+  overflow: auto;
 }
 dialog::backdrop {
   background: rgb(0 0 0 / 60%);
@@ -329,8 +344,11 @@ pre {
 }
 .result-actions {
   display: flex;
+  flex: none;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
+  margin-top: 12px;
 }
 .result-actions button[type='submit'] {
   background: var(--accent);
@@ -344,6 +362,9 @@ pre {
   button,
   .prompt input {
     min-height: 44px;
+  }
+  .prompt input {
+    font-size: 16px;
   }
 }
 </style>

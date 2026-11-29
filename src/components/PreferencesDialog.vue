@@ -2,15 +2,29 @@
 import { onMounted, ref } from 'vue'
 import type { Theme } from '../types'
 
-const props = defineProps<{ theme: Theme }>()
-const emit = defineEmits<{ apply: [theme: Theme]; close: [] }>()
+type SizeLimits = { min: number; max: number }
+
+const props = defineProps<{
+  theme: Theme
+  explorerWidth: number
+  terminalHeight: number
+  explorerLimits: SizeLimits
+  terminalLimits: SizeLimits
+  showLayout: boolean
+}>()
+const emit = defineEmits<{
+  apply: [theme: Theme, explorerWidth: number, terminalHeight: number]
+  close: []
+}>()
 const selected = ref(props.theme)
+const width = ref(props.explorerWidth)
+const height = ref(props.terminalHeight)
 const dialog = ref<HTMLDialogElement>()
 
 onMounted(() => dialog.value?.showModal())
 
 function apply() {
-  emit('apply', selected.value)
+  emit('apply', selected.value, width.value, height.value)
   dialog.value?.close()
 }
 </script>
@@ -26,6 +40,13 @@ function apply() {
           <option value="light">Light</option>
         </select>
       </div>
+      <fieldset v-if="showLayout">
+        <legend>Panel sizes</legend>
+        <label for="explorer-width">Explorer width</label>
+        <input id="explorer-width" v-model.number="width" type="range" v-bind="explorerLimits" />
+        <label for="terminal-height">Terminal height</label>
+        <input id="terminal-height" v-model.number="height" type="range" v-bind="terminalLimits" />
+      </fieldset>
       <div class="actions">
         <button type="button" @click="dialog?.close()">Cancel</button>
         <button type="submit">Apply</button>
@@ -55,6 +76,19 @@ h2 {
 .field {
   display: grid;
   gap: 6px;
+}
+fieldset {
+  display: grid;
+  gap: 4px;
+  margin: 16px 0 0;
+  min-width: 0;
+  border: 1px solid var(--control-border);
+}
+input[type='range'] {
+  width: 100%;
+  min-height: 24px;
+  margin: 0;
+  accent-color: var(--accent);
 }
 select,
 button {

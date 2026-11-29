@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { loadApplications } from './services/contentService'
 import type { ApplicationEntry, Theme, TreeNode } from './types'
-import { useStoredSize } from './composables/useResizable'
+import { clamp, useStoredSize } from './composables/useResizable'
 import ActivityBar from './components/ActivityBar.vue'
 import MenuBar from './components/MenuBar.vue'
 import Explorer from './components/Explorer.vue'
@@ -52,9 +52,24 @@ function setTheme(value: Theme) {
 }
 const explorerOpen = ref(false)
 const isMobile = ref(false)
+const activityBar = ref<InstanceType<typeof ActivityBar>>()
+const editor = ref<InstanceType<typeof EditorArea>>()
 
 const { size: explorerWidth, set: setExplorerWidth } = useStoredSize('explorerWidth', 260)
-const { size: bottomHeight, set: setBottomHeight } = useStoredSize('bottomHeight', 200)
+const { size: storedBottomHeight, set: setBottomHeight } = useStoredSize('bottomHeight', 200)
+const explorerLimits = { min: 140, max: 600 }
+const terminalLimits = { min: 84, max: 600 }
+const bottomHeight = computed(() =>
+  clamp(storedBottomHeight.value, terminalLimits.min, terminalLimits.max),
+)
+
+function applyPreferences(value: Theme, width: number, height: number) {
+  setTheme(value)
+  if (!isMobile.value) {
+    setExplorerWidth(width)
+    setBottomHeight(height)
+  }
+}
 
 const media = window.matchMedia(MOBILE_QUERY)
 const syncMobile = () => {
@@ -85,10 +100,21 @@ const openFolder = (index: number) => {
   }
 }
 
-const openFile = (file: TreeNode) => {
+const openFile = async (file: TreeNode) => {
   if (!openFiles.value.includes(file)) openFiles.value.push(file)
   selectedFile.value = file
-  if (isMobile.value) explorerOpen.value = false
+  if (isMobile.value) {
+    explorerOpen.value = false
+    await nextTick()
+    editor.value?.focusActiveTab()
+  }
+}
+
+function closeMobileExplorer() {
+  if (isMobile.value) {
+    explorerOpen.value = false
+    activityBar.value?.focusExplorer()
+  }
 }
 
 const closeFile = (file: TreeNode) => {
@@ -102,36 +128,49 @@ const closeFile = (file: TreeNode) => {
 
 <template>
   <div class="app" :data-theme="theme">
-    <MenuBar
-      @open-folder="showFolderPicker = true"
-      @preferences="showPreferences = true"
-      @about="showAbout = true"
-    />
+    <a class="skip-link" :href="isMobile && explorerOpen ? '#explorer-panel' : '#file-editor'">
+      Skip to workspace
+    </a>
+    <header>
+      <h1 class="visually-hidden">Ricardo Sotolongo</h1>
+      <MenuBar
+        @open-folder="showFolderPicker = true"
+        @preferences="showPreferences = true"
+        @about="showAbout = true"
+      />
+    </header>
 
-    <div class="workspace">
-      <ActivityBar :explorer-open="explorerOpen" @toggle-explorer="explorerOpen = !explorerOpen" />
+    <main class="workspace" aria-label="Workspace">
+      <ActivityBar
+        ref="activityBar"
+        :explorer-open="explorerOpen"
+        @toggle-explorer="explorerOpen = !explorerOpen"
+      />
 
-      <div v-if="isMobile && explorerOpen" class="backdrop" @click="explorerOpen = false" />
       <div
+        id="explorer-panel"
         :hidden="!explorerOpen"
         class="side"
-        :class="{ drawer: isMobile }"
-        :style="{ width: `${isMobile ? Math.min(explorerWidth, 320) : explorerWidth}px` }"
+        tabindex="-1"
+        :style="{ width: isMobile ? '100%' : explorerWidth + 'px' }"
+        @keydown.esc="closeMobileExplorer"
       >
         <Explorer :folder="folder" :selected-file="selectedFile" @select-file="openFile" />
       </div>
       <Splitter
         v-if="!isMobile && explorerOpen"
         orientation="vertical"
+        label="Explorer width"
+        controls="explorer-panel"
         :size="explorerWidth"
-        :min="140"
-        :max="600"
+        v-bind="explorerLimits"
         @resize="setExplorerWidth"
       />
 
-      <div class="right">
+      <div class="right" :hidden="isMobile && explorerOpen">
         <div class="main">
           <EditorArea
+            ref="editor"
             :application="folder?.name ?? null"
             :files="openFiles"
             :file="selectedFile"
@@ -140,18 +179,24 @@ const closeFile = (file: TreeNode) => {
           />
         </div>
         <Splitter
+          v-if="!isMobile"
           orientation="horizontal"
+          label="Terminal height"
+          controls="terminal-panel"
           :size="bottomHeight"
-          :min="60"
-          :max="600"
+          v-bind="terminalLimits"
           invert
           @resize="setBottomHeight"
         />
-        <div class="bottom" :style="{ height: `${bottomHeight}px` }">
-          <BottomPanel :application="folder?.name ?? null" />
+        <div
+          id="terminal-panel"
+          class="bottom"
+          :style="isMobile ? undefined : { height: bottomHeight + 'px' }"
+        >
+          <BottomPanel :application="folder?.name ?? null" :auto-focus="false" />
         </div>
       </div>
-    </div>
+    </main>
 
     <OpenFolderDialog
       v-if="showFolderPicker"
@@ -163,7 +208,12 @@ const closeFile = (file: TreeNode) => {
     <PreferencesDialog
       v-if="showPreferences"
       :theme="theme"
-      @apply="setTheme"
+      :explorer-width="explorerWidth"
+      :terminal-height="bottomHeight"
+      :explorer-limits="explorerLimits"
+      :terminal-limits="terminalLimits"
+      :show-layout="!isMobile"
+      @apply="applyPreferences"
       @close="showPreferences = false"
     />
     <AboutDialog v-if="showAbout" @close="showAbout = false" />
@@ -204,19 +254,40 @@ const closeFile = (file: TreeNode) => {
   flex: none;
   max-height: 70%;
 }
-.backdrop {
-  position: absolute;
-  inset: 0 0 0 48px;
-  background: rgba(0, 0, 0, 0.4);
-  z-index: 9;
+.right[hidden] {
+  display: none;
 }
-.drawer {
+.skip-link {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 48px;
-  max-width: calc(85% - 48px);
-  z-index: 10;
-  box-shadow: 4px 0 12px rgba(0, 0, 0, 0.5);
+  z-index: 30;
+  top: 4px;
+  left: 4px;
+  padding: 10px;
+  transform: translateY(-150%);
+  color: var(--fg-strong);
+  background: var(--bg-menu);
+}
+.skip-link:focus {
+  transform: none;
+}
+@media (max-width: 767px) {
+  .app {
+    height: 100dvh;
+  }
+  .workspace {
+    flex-direction: column;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .side {
+    flex: 1;
+    min-height: 0;
+  }
+  .right {
+    min-height: 0;
+  }
+  .bottom {
+    height: clamp(122px, 32dvh, 240px);
+    max-height: max(122px, 48%);
+  }
 }
 </style>

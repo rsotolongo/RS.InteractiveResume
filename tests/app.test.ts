@@ -28,7 +28,14 @@ describe('clamp', () => {
 describe('Splitter', () => {
   it('keydown_arrowRight_emitsClampedSize', async () => {
     const wrapper = mount(Splitter, {
-      props: { orientation: 'vertical', size: 100, min: 50, max: 110 },
+      props: {
+        orientation: 'vertical',
+        label: 'Explorer width',
+        controls: 'explorer-panel',
+        size: 100,
+        min: 50,
+        max: 110,
+      },
     })
     await wrapper.trigger('keydown', { key: 'ArrowRight' })
     expect(wrapper.emitted('resize')![0]).toEqual([110])
@@ -57,7 +64,7 @@ describe('App', () => {
     const wrapper = mount(App, { attachTo: document.body })
     const showPicker = async () => {
       await wrapper.findAll('button.top')[0].trigger('click')
-      await wrapper.get('[role=menuitem]').trigger('click')
+      await wrapper.get('.dropdown button').trigger('click')
     }
     try {
       await flushPromises()
@@ -110,18 +117,18 @@ describe('App', () => {
 
       await json.trigger('click')
       const editor = wrapper.get('main')
-      expect(editor.findAll('[role=tab] .tab-name').map((name) => name.text())).toEqual([
+      expect(editor.findAll('.select-file .tab-name').map((name) => name.text())).toEqual([
         'ContentController.php',
         'composer.json',
       ])
-      expect(editor.findAll('[role=tab] .file-icon')).toHaveLength(2)
-      await editor.get('[role=tab]:first-of-type[aria-selected=false]').trigger('click')
-      const activePanel = editor.get('[role=tabpanel]:not([hidden])')
+      expect(editor.findAll('.select-file .file-icon')).toHaveLength(2)
+      await editor.get('.select-file[aria-pressed=false]').trigger('click')
+      const activePanel = editor.get('.file-panel:not([hidden])')
       expect(activePanel.get('code').text()).toContain('class ContentController')
       expect(activePanel.get('.breadcrumb').text()).toContain('Controllers')
       expect(activePanel.get('.line-numbers').attributes('aria-hidden')).toBe('true')
       await editor.get('button[aria-label="Close ContentController.php"]').trigger('click')
-      expect(editor.get('[role=tab][aria-selected=true] .tab-name').text()).toBe('composer.json')
+      expect(editor.get('.select-file[aria-pressed=true] .tab-name').text()).toBe('composer.json')
 
       await showPicker()
       await wrapper.get('dialog button[type=button]').trigger('click')
@@ -215,7 +222,7 @@ describe('App', () => {
       const openPreferences = async () => {
         await wrapper.get('button.top').trigger('click')
         await wrapper
-          .findAll('[role=menuitem]')
+          .findAll('.dropdown button')
           .find((item) => item.text() === 'Preferences')!
           .trigger('click')
         return wrapper.get('dialog[aria-labelledby=preferences-title][open]')
@@ -244,10 +251,20 @@ describe('App', () => {
   })
 
   it('about_fromHelpMenu_opensDialog', async () => {
+    Object.assign(HTMLDialogElement.prototype, {
+      showModal(this: HTMLDialogElement) {
+        this.open = true
+      },
+    })
     const wrapper = mount(App)
-    await wrapper.findAll('button.top')[1].trigger('click')
-    await wrapper.find('[role=menuitem]').trigger('click')
-    expect(wrapper.find('[role=dialog]').exists()).toBe(true)
+    try {
+      await wrapper.findAll('button.top')[1].trigger('click')
+      await wrapper.get('.dropdown button').trigger('click')
+      expect(wrapper.find('dialog[aria-labelledby=about-title][open]').exists()).toBe(true)
+    } finally {
+      wrapper.unmount()
+      Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
+    }
   })
 
   it('bottomPanel_showsOnlyTerminal', () => {

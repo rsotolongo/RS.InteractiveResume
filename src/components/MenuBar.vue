@@ -7,23 +7,24 @@ const emit = defineEmits<{ openFolder: []; preferences: []; about: [] }>()
 const open = ref<'file' | 'help' | null>(null)
 const root = ref<HTMLElement>()
 const fileButton = ref<HTMLButtonElement>()
+const helpButton = ref<HTMLButtonElement>()
 
 const toggle = (name: 'file' | 'help') => (open.value = open.value === name ? null : name)
 const run = (action: () => void) => {
+  const trigger = open.value === 'file' ? fileButton.value : helpButton.value
+  trigger?.focus()
   open.value = null
   action()
-}
-
-const runFile = (action: () => void) => {
-  fileButton.value?.focus()
-  run(action)
 }
 
 const onDocPointer = (e: PointerEvent) => {
   if (root.value && !root.value.contains(e.target as Node)) open.value = null
 }
 const onKey = (e: KeyboardEvent) => {
-  if (e.key === 'Escape') open.value = null
+  if (e.key === 'Escape' && open.value) run(() => e.preventDefault())
+}
+const onFocusOut = (e: FocusEvent) => {
+  if (e.relatedTarget instanceof Node && !root.value?.contains(e.relatedTarget)) open.value = null
 }
 
 onMounted(() => {
@@ -37,41 +38,42 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <nav ref="root" class="menubar" role="menubar">
-    <img class="logo" :src="profile" alt="Profile" />
+  <nav ref="root" class="menubar" aria-label="Workspace menu" @focusout="onFocusOut">
+    <img class="logo" :src="profile" alt="" />
     <div class="menu">
       <button
         ref="fileButton"
         class="top"
         :class="{ active: open === 'file' }"
-        aria-haspopup="true"
         :aria-expanded="open === 'file'"
+        :aria-controls="open === 'file' ? 'file-menu' : undefined"
         @click="toggle('file')"
       >
         File
       </button>
-      <ul v-if="open === 'file'" class="dropdown" role="menu">
+      <ul v-if="open === 'file'" id="file-menu" class="dropdown">
         <li>
-          <button role="menuitem" @click="runFile(() => emit('openFolder'))">Open Folder</button>
+          <button @click="run(() => emit('openFolder'))">Open Folder</button>
         </li>
         <li>
-          <button role="menuitem" @click="runFile(() => emit('preferences'))">Preferences</button>
+          <button @click="run(() => emit('preferences'))">Preferences</button>
         </li>
       </ul>
     </div>
 
     <div class="menu">
       <button
+        ref="helpButton"
         class="top"
         :class="{ active: open === 'help' }"
-        aria-haspopup="true"
         :aria-expanded="open === 'help'"
+        :aria-controls="open === 'help' ? 'help-menu' : undefined"
         @click="toggle('help')"
       >
         Help
       </button>
-      <ul v-if="open === 'help'" class="dropdown" role="menu">
-        <li><button role="menuitem" @click="run(() => emit('about'))">About</button></li>
+      <ul v-if="open === 'help'" id="help-menu" class="dropdown">
+        <li><button @click="run(() => emit('about'))">About</button></li>
       </ul>
     </div>
   </nav>

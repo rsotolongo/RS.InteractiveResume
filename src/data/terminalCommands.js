@@ -3,23 +3,6 @@ const terminalCommands = [
         application: "AppsContent",
         commands: [
             {
-                input: "php artisan serve",
-                description: "Start the Laravel HTTP server.",
-                output: [
-                    [
-                        { text: "  " },
-                        { text: " INFO ", color: "black", background: "blue" },
-                        { text: " Server running on " },
-                        { text: "[http://127.0.0.1:61150]", bold: true },
-                    ],
-                    "",
-                    [
-                        { text: "  " },
-                        { text: "Press Ctrl+C to stop the server", color: "yellow", bold: true },
-                    ],
-                ]
-            },
-            {
                 input: "caddy run --config Caddyfile.local --adapter caddyfile",
                 description: "Start the local HTTPS reverse proxy.",
                 output: [
@@ -128,12 +111,238 @@ const terminalCommands = [
                     "80 packages you are using are looking for funding.",
                     "Use the `composer fund` command to find out more!",
                 ]
+            },
+            {
+                input: "php artisan serve",
+                description: "Start the Laravel HTTP server.",
+                output: [
+                    [
+                        { text: "  " },
+                        { text: " INFO ", color: "black", background: "blue" },
+                        { text: " Server running on " },
+                        { text: "[http://127.0.0.1:61150]", bold: true },
+                    ],
+                    "",
+                    [
+                        { text: "  " },
+                        { text: "Press Ctrl+C to stop the server", color: "yellow", bold: true },
+                    ],
+                ]
+            },
+            {
+                input: "php artisan test",
+                description: "Run the AppsContent feature tests.",
+                output: [
+                    "",
+                    [
+                        { text: "  " },
+                        { text: " PASS ", color: "black", background: "green" },
+                        { text: " Tests\\Feature\\ContentTest" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " content returns apps with nested folders and file contents " },
+                        { text: "0.26s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " content can return a javascript declaration from the same snapshot " },
+                        { text: "0.04s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " content javascript uses the requested declaration keyword and name " },
+                        { text: "0.03s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " head negotiates javascript without a body " },
+                        { text: "0.03s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " missing github token is rejected without preventing cache clear " },
+                        { text: "0.02s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " invalid github repository is rejected before contacting github " },
+                        { text: "0.01s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " request logs correlate cache and admin events without logging sensitive data " },
+                        { text: "0.03s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " snapshot is cached for one week " },
+                        { text: "0.03s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " cache lock timeout logs a warning with the request id " },
+                        { text: "0.03s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " clear cache forces a new snapshot download " },
+                        { text: "0.04s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " cache clear rejects missing and incorrect keys without evicting the snapshot " },
+                        { text: "0.03s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " both routes share a daily limit per ip " },
+                        { text: "0.05s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " admin can reset the callers daily limit after it is exhausted " },
+                        { text: "0.05s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " admin can reset another ip without resetting its own quota " },
+                        { text: "0.03s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " content reports github failure " },
+                        { text: "0.02s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " only the content admin and health routes are registered " },
+                        { text: "0.01s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " health live reports healthy without credentials or github access " },
+                        { text: "0.01s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " health ready reports healthy when the cache works " },
+                        { text: "0.01s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " health ready reports unhealthy when the cache fails " },
+                        { text: "0.02s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " health ready reports unhealthy when the cache loses the value " },
+                        { text: "0.01s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " content rejects an invalid archive " },
+                        { text: "0.02s", color: "muted" },
+                    ],
+                    "",
+                    [
+                        { text: "  " },
+                        { text: " PASS ", color: "black", background: "green" },
+                        { text: " Tests\\Feature\\JavaScriptResponseTest" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " middleware formats other json endpoints without changing status or custom headers " },
+                        { text: "0.03s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " middleware minimizes only for the case insensitive true value " },
+                        { text: "0.02s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " middleware uses the requested declaration keyword and name " },
+                        { text: "0.02s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " middleware rejects an invalid declaration or name before running the route " },
+                        { text: "0.02s", color: "muted" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: " middleware formats a top level scalar and leaves errors and non json responses alone " },
+                        { text: "0.02s", color: "muted" },
+                    ],
+                    "",
+                    [
+                        { text: "  Tests:  ", dim: true },
+                        { text: "26 passed", color: "green", bold: true },
+                        { text: " (244 assertions)" },
+                    ],
+                    [
+                        { text: "  Duration:  ", dim: true },
+                        { text: "1.36s" },
+                    ],
+                ]
             }
         ]
     },
     {
         application: "BusinessCard",
         commands: [
+            {
+                input: "npm audit",
+                description: "Audit npm dependencies for vulnerabilities.",
+                output: [
+                    "found 0",
+                    [
+                        { text: " 0 ", color: "green" }
+                    ],
+                    "vulnerabilities"
+                ]
+            },
+            {
+                input: "npm install",
+                description: "Install npm dependencies.",
+                output: [
+                    "up to date, audited 210 packages in 2s",
+                    "",
+                    "46 packages are looking for funding",
+                    "  run `npm fund` for details",
+                    "",
+                    [
+                        { text: "found 0 vulnerabilities", color: "green" }
+                    ],
+                ]
+            },
             {
                 input: "npm run build",
                 description: "Build the production bundle.",
@@ -558,18 +767,6 @@ const terminalCommands = [
                 output: [
                     "> typecheck",
                     "> vue-tsc --noEmit",
-                ]
-            },
-            {
-                input: "npm install",
-                description: "Install npm dependencies.",
-                output: [
-                    "up to date, audited 210 packages in 2s",
-                    "",
-                    "46 packages are looking for funding",
-                    "  run `npm fund` for details",
-                    "",
-                    [{ text: "found 0 vulnerabilities", color: "green" }],
                 ]
             }
         ]

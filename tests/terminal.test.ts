@@ -61,8 +61,10 @@ describe('TerminalPanel', () => {
     expect(log.text()).not.toContain('> vite build')
     await vi.advanceTimersByTimeAsync(75)
     expect(log.text()).toContain('> vite build')
-    expect(form.element.style.display).toBe('none')
-    input.element.blur()
+    expect(input.element.readOnly).toBe(true)
+    expect(document.activeElement).toBe(input.element)
+    const transcript = log.element as HTMLElement
+    transcript.focus()
     await vi.runAllTimersAsync()
     expect(log.text()).toMatch(/built in [\d.]+m?s/)
     expect(log.element.lastElementChild?.textContent).toBe('')
@@ -72,7 +74,8 @@ describe('TerminalPanel', () => {
     expect(
       log.findAll('[data-color=green]').some((part) => part.text().startsWith('✓ built in')),
     ).toBe(true)
-    expect(document.activeElement).toBe(input.element)
+    expect(input.element.readOnly).toBe(false)
+    expect(document.activeElement).toBe(log.element)
     expect(form.element.style.display).toBe('')
     expect(log.element.nextElementSibling).toBe(form.element)
     wrapper.unmount()
@@ -131,6 +134,18 @@ describe('TerminalPanel', () => {
     expect(log.text()).toContain(status)
     expect(log.text()).toContain(address)
     expect(log.find('[data-color]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('replays the captured AppsContent test run', async () => {
+    const wrapper = mount(TerminalPanel, { props: { application: 'AppsContent' } })
+    await wrapper.get('input').setValue('php artisan test')
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    const log = wrapper.get('[role=log]')
+    expect(log.text()).toContain('Tests\\Feature\\ContentTest')
+    expect(log.text()).toContain('26 passed (244 assertions)')
+    expect(log.find('[data-color=green]').exists()).toBe(true)
     wrapper.unmount()
   })
 
@@ -195,14 +210,17 @@ describe('TerminalPanel', () => {
     [
       'AppsContent',
       [
-        'php artisan serve',
         'caddy run --config Caddyfile.local --adapter caddyfile',
         'composer install',
+        'php artisan serve',
+        'php artisan test',
       ],
     ],
     [
       'BusinessCard',
       [
+        'npm audit',
+        'npm install',
         'npm run build',
         'npm run dev',
         'npm run preview',
@@ -214,7 +232,6 @@ describe('TerminalPanel', () => {
         'npm run rebuild',
         'npm run test:e2e',
         'npm run typecheck',
-        'npm install',
       ],
     ],
     ['LinkedInProfile', ['dotnet build', 'dotnet clean', 'dotnet test']],

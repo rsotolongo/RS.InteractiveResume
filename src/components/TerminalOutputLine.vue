@@ -3,7 +3,7 @@ import type { TerminalColor, TerminalOutputLine } from '../data/terminalCommands
 
 defineProps<{ line: TerminalOutputLine }>()
 
-const palette: Record<TerminalColor, string> = {
+const darkPalette: Record<TerminalColor, string> = {
   black: '#151515',
   red: '#f17c7c',
   green: '#65cc63',
@@ -14,6 +14,17 @@ const palette: Record<TerminalColor, string> = {
   white: '#ebebeb',
   muted: '#929292',
 }
+const lightPalette: Record<TerminalColor, string> = {
+  black: '#151515',
+  red: '#a82735',
+  green: '#24672a',
+  yellow: '#765500',
+  blue: '#174c9b',
+  magenta: '#833b89',
+  cyan: '#086077',
+  white: '#343434',
+  muted: '#556373',
+}
 </script>
 
 <template>
@@ -23,17 +34,32 @@ const palette: Record<TerminalColor, string> = {
       v-for="(part, index) in line"
       :key="index"
       :data-color="part.color"
+      :class="{ dim: part.dim, badge: part.background }"
       :style="{
-        color:
-          part.color &&
-          (part.background
-            ? palette[part.color]
-            : 'color-mix(in srgb, ' + palette[part.color] + ', black var(--color-shade))'),
-        backgroundColor: part.background && palette[part.background],
+        '--terminal-ink-dark':
+          part.color && (part.color === 'black' ? '#ebebeb' : darkPalette[part.color]),
+        '--terminal-ink-light': part.color && lightPalette[part.color],
+        '--terminal-badge-ink': part.background === 'black' ? '#ebebeb' : '#151515',
+        backgroundColor: part.background && darkPalette[part.background],
         fontWeight: part.bold ? 700 : undefined,
-        opacity: part.dim ? 0.7 : undefined,
       }"
       >{{ part.text }}</span
     >
   </template>
 </template>
+
+<style scoped>
+span {
+  --terminal-ink: var(--terminal-ink-dark, var(--fg));
+  color: var(--terminal-ink);
+}
+[data-theme='light'] span {
+  --terminal-ink: var(--terminal-ink-light, var(--fg));
+}
+span.dim {
+  color: color-mix(in srgb, var(--terminal-ink), var(--fg-dim) 35%);
+}
+span.badge {
+  color: var(--terminal-badge-ink);
+}
+</style>

@@ -19,8 +19,12 @@ const filePath = computed(() =>
 )
 
 function focusTab(index: number) {
-  tabList.value?.querySelectorAll<HTMLButtonElement>('[role=tab]')[index]?.focus()
+  tabList.value?.querySelectorAll<HTMLButtonElement>('.select-file')[index]?.focus()
 }
+
+defineExpose({
+  focusActiveTab: () => focusTab(props.files.findIndex((item) => item === props.file)),
+})
 
 function selectTab(index: number) {
   emit('select', props.files[index])
@@ -36,22 +40,16 @@ async function closeTab(file: TreeNode) {
 </script>
 
 <template>
-  <main ref="editor" class="editor" aria-label="Main panel" tabindex="-1">
-    <div v-if="files.length" ref="tabList" class="tab-bar" role="tablist" aria-label="Open files">
-      <div
-        v-for="(item, index) in files"
-        :key="item.path ?? item.name"
-        class="file-tab"
-        role="presentation"
-      >
+  <section id="file-editor" ref="editor" class="editor" aria-label="File editor" tabindex="-1">
+    <div v-if="files.length" ref="tabList" class="tab-bar" role="group" aria-label="Open files">
+      <div v-for="(item, index) in files" :key="item.path ?? item.name" class="file-tab">
         <button
           :id="'file-tab-' + index"
           type="button"
-          role="tab"
+          class="select-file"
           :title="item.path ?? item.name"
-          :aria-selected="item === file"
+          :aria-pressed="item === file"
           :aria-controls="'file-panel-' + index"
-          :tabindex="item === file ? 0 : -1"
           @click="emit('select', item)"
           @keydown.left.prevent="selectTab((index - 1 + files.length) % files.length)"
           @keydown.right.prevent="selectTab((index + 1) % files.length)"
@@ -67,7 +65,6 @@ async function closeTab(file: TreeNode) {
           class="close-tab"
           :aria-label="'Close ' + item.name"
           :title="'Close ' + (item.path ?? item.name)"
-          tabindex="-1"
           @click="closeTab(item)"
         >
           ×
@@ -79,7 +76,7 @@ async function closeTab(file: TreeNode) {
       :id="'file-panel-' + index"
       :key="item.path ?? item.name"
       class="file-panel"
-      role="tabpanel"
+      role="region"
       :aria-labelledby="'file-tab-' + index"
       :hidden="item !== file"
     >
@@ -91,7 +88,7 @@ async function closeTab(file: TreeNode) {
       </div>
       <FilePreview :file="item" />
     </div>
-  </main>
+  </section>
 </template>
 
 <style scoped>
@@ -123,12 +120,12 @@ async function closeTab(file: TreeNode) {
   background: var(--editor-tab);
   color: var(--editor-secondary);
 }
-.file-tab:has([aria-selected='true']) {
+.file-tab:has([aria-pressed='true']) {
   background: var(--editor-surface);
   border-top-color: var(--accent);
   color: var(--fg);
 }
-.file-tab:hover:has([aria-selected='false']) {
+.file-tab:hover:has([aria-pressed='false']) {
   color: var(--fg-strong);
 }
 .file-tab button {
@@ -139,7 +136,7 @@ async function closeTab(file: TreeNode) {
 .file-tab button:focus-visible {
   outline-offset: -2px;
 }
-[role='tab'] {
+.select-file {
   --file-icon-size: 18px;
   --file-icon-font-size: 11px;
   display: flex;
@@ -179,9 +176,16 @@ async function closeTab(file: TreeNode) {
   display: none;
 }
 @media (max-width: 767px) {
-  [role='tab'],
+  .select-file,
   .close-tab {
     min-height: 44px;
+  }
+  .close-tab {
+    min-width: 44px;
+  }
+  .breadcrumb {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 </style>

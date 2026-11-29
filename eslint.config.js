@@ -2,6 +2,7 @@ import js from '@eslint/js'
 import ts from '@typescript-eslint/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
 import vue from 'eslint-plugin-vue'
+import vueA11y from 'eslint-plugin-vuejs-accessibility'
 import globals from 'globals'
 
 export default [
@@ -18,6 +19,26 @@ export default [
   js.configs.recommended,
   ...ts.configs['flat/recommended'],
   ...vue.configs['flat/essential'],
+  ...vueA11y.configs['flat/recommended'],
+  {
+    files: ['**/*.vue'],
+    rules: {
+      'vuejs-accessibility/label-has-for': ['error', { required: { some: ['nesting', 'id'] } }],
+    },
+  },
+  {
+    // Native <dialog> closes on Escape, pointer handlers are conveniences with keyboard
+    // equivalents, and modal autofocus is deliberate focus management covered by e2e tests.
+    files: [
+      'src/App.vue',
+      'src/components/{AboutDialog,OpenFolderDialog,PreferencesDialog,Splitter,TerminalPanel}.vue',
+    ],
+    rules: {
+      'vuejs-accessibility/no-autofocus': 'off',
+      'vuejs-accessibility/no-static-element-interactions': 'off',
+      'vuejs-accessibility/click-events-have-key-events': 'off',
+    },
+  },
   {
     files: ['src/**/*.{ts,vue}'],
     languageOptions: { globals: globals.browser },

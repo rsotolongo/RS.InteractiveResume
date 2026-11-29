@@ -5,6 +5,8 @@ defineOptions({ name: 'PanelSplitter' })
 
 const props = defineProps<{
   orientation: 'vertical' | 'horizontal'
+  label: string
+  controls: string
   size: number
   min: number
   max: number
@@ -53,6 +55,8 @@ function onKeydown(event: KeyboardEvent) {
     class="splitter"
     :class="orientation"
     role="separator"
+    :aria-label="label"
+    :aria-controls="controls"
     :aria-orientation="orientation"
     :aria-valuenow="Math.round(size)"
     :aria-valuemin="min"
@@ -74,11 +78,9 @@ function onKeydown(event: KeyboardEvent) {
   background-repeat: no-repeat;
 }
 .splitter:hover,
-.splitter:focus-visible,
 .splitter:active {
   --line: var(--accent);
   --dots: var(--accent);
-  outline: none;
 }
 .vertical {
   width: 8px;
