@@ -50,27 +50,76 @@
   color-scheme: light;
 }
 
-[data-theme='light'] .file-scroll :is(.hljs-keyword, .hljs-literal, .hljs-symbol, .hljs-name, .hljs-link) { color: #174c9b; }
-[data-theme='light'] .file-scroll :is(.hljs-built_in, .hljs-type, .hljs-number, .hljs-class) { color: #086655; }
-[data-theme='light'] .file-scroll :is(.hljs-string, .hljs-regexp, .hljs-template-tag) { color: #982c1e; }
-[data-theme='light'] .file-scroll :is(.hljs-subst, .hljs-function, .hljs-title, .hljs-params, .hljs-formula) { color: var(--fg); }
-[data-theme='light'] .file-scroll :is(.hljs-comment, .hljs-quote, .hljs-doctag) { color: #426a36; }
-[data-theme='light'] .file-scroll :is(.hljs-meta, .hljs-tag) { color: #535f6e; }
-[data-theme='light'] .file-scroll :is(.hljs-variable, .hljs-template-variable, .hljs-attr, .hljs-attribute) { color: #79418c; }
-[data-theme='light'] .file-scroll :is(.hljs-section, .hljs-bullet, .hljs-selector-tag, .hljs-selector-id, .hljs-selector-class, .hljs-selector-attr, .hljs-selector-pseudo) { color: #79540a; }
-[data-theme='light'] .file-scroll .hljs-addition { background-color: #dcf2dc; }
-[data-theme='light'] .file-scroll .hljs-deletion { background-color: #f8dddd; }
+[data-theme='light']
+  .file-scroll
+  :is(.hljs-keyword, .hljs-literal, .hljs-symbol, .hljs-name, .hljs-link) {
+  color: #174c9b;
+}
+[data-theme='light'] .file-scroll :is(.hljs-built_in, .hljs-type, .hljs-number, .hljs-class) {
+  color: #086655;
+}
+[data-theme='light'] .file-scroll :is(.hljs-string, .hljs-regexp, .hljs-template-tag) {
+  color: #982c1e;
+}
+[data-theme='light']
+  .file-scroll
+  :is(.hljs-subst, .hljs-function, .hljs-title, .hljs-params, .hljs-formula) {
+  color: var(--fg);
+}
+[data-theme='light'] .file-scroll :is(.hljs-comment, .hljs-quote, .hljs-doctag) {
+  color: #426a36;
+}
+[data-theme='light'] .file-scroll :is(.hljs-meta, .hljs-tag) {
+  color: #535f6e;
+}
+[data-theme='light']
+  .file-scroll
+  :is(.hljs-variable, .hljs-template-variable, .hljs-attr, .hljs-attribute) {
+  color: #79418c;
+}
+[data-theme='light']
+  .file-scroll
+  :is(
+    .hljs-section,
+    .hljs-bullet,
+    .hljs-selector-tag,
+    .hljs-selector-id,
+    .hljs-selector-class,
+    .hljs-selector-attr,
+    .hljs-selector-pseudo
+  ) {
+  color: #79540a;
+}
+[data-theme='light'] .file-scroll .hljs-addition {
+  background-color: #dcf2dc;
+}
+[data-theme='light'] .file-scroll .hljs-deletion {
+  background-color: #f8dddd;
+}
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-html, body, #app { height: 100%; margin: 0; }
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
 
 body {
   background: var(--bg);
   color: var(--fg);
-  font: 13px/1.4 'Segoe UI', system-ui, sans-serif;
+  font:
+    13px/1.4 'Segoe UI',
+    system-ui,
+    sans-serif;
   overflow: hidden;
   overscroll-behavior: none;
 }
 
-button { font: inherit; color: inherit; }
+button {
+  font: inherit;
+  color: inherit;
+}

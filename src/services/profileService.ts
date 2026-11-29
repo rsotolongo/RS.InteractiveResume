@@ -1,21 +1,35 @@
-import { computed, shallowRef, toValue, watch } from 'vue'
+import {
+  computed,
+  shallowRef,
+  toValue,
+  watch,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  type ShallowRef,
+} from 'vue'
 import { profileResponse as fallbackProfile } from '../data/profileResponse.js'
 
-/** @typedef {{ fullName: string, contact: { email: string | null, phone: string | null, websiteUrl: string | null } }} CardProfile */
-/** @typedef {'missing' | 'http' | 'server' | 'invalid' | 'timeout' | 'network'} Failure */
+interface CardProfile {
+  fullName: string
+  contact: {
+    email: string | null
+    phone: string | null
+    websiteUrl: string | null
+  }
+}
 
-/** @param {unknown} value */
-function text(value) {
+type Failure = 'missing' | 'http' | 'server' | 'invalid' | 'timeout' | 'network'
+type ProfileStatus = 'ready' | 'loading' | 'unavailable'
+
+function text(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value.trim() : null
 }
 
-/** @param {unknown} value @returns {value is Record<string, unknown>} */
-function isRecord(value) {
+function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
-/** @param {unknown} value @returns {CardProfile | null} */
-function toCardProfile(value) {
+function toCardProfile(value: unknown): CardProfile | null {
   const fullName = isRecord(value) ? text(value.fullName) : null
   const contact = isRecord(value) && isRecord(value.contact) ? value.contact : {}
   return fullName
@@ -30,19 +44,19 @@ function toCardProfile(value) {
     : null
 }
 
-/** @param {string} base @param {string} slug @param {AbortSignal} cancellation */
-async function requestProfile(base, slug, cancellation) {
+async function requestProfile(
+  slug: string,
+  cancellation: AbortSignal,
+): Promise<CardProfile | null> {
   const started = performance.now()
   const timeout = AbortSignal.timeout(5000)
   const signal = AbortSignal.any([cancellation, timeout])
   let status = 0
-  /** @type {Failure | null} */
-  let failure = null
-  /** @type {CardProfile | null} */
-  let profile = null
+  let failure: Failure | null = null
+  let profile: CardProfile | null = null
 
   try {
-    const response = await fetch(base.replace(/\/+$/, '') + '/v1/profile/' + encodeURIComponent(slug), {
+    const response = await fetch('/v1/profile/' + encodeURIComponent(slug), {
       headers: { Accept: 'application/json' },
       signal,
     })
@@ -73,10 +87,11 @@ async function requestProfile(base, slug, cancellation) {
   return profile
 }
 
-/** @param {import('vue').MaybeRefOrGetter<string>} slug */
-export function useProfile(slug) {
-  /** @type {import('vue').ShallowRef<CardProfile | null>} */
-  const profile = shallowRef(null)
+export function useProfile(slug: MaybeRefOrGetter<string>): {
+  profile: Readonly<ShallowRef<CardProfile | null>>
+  status: ComputedRef<ProfileStatus>
+} {
+  const profile = shallowRef<CardProfile | null>(null)
   const pending = shallowRef(true)
   const status = computed(() => {
     return profile.value ? 'ready' : pending.value ? 'loading' : 'unavailable'
@@ -88,15 +103,12 @@ export function useProfile(slug) {
       const cancellation = new AbortController()
       onCleanup(() => cancellation.abort())
       profile.value = currentSlug === fallbackProfile.slug ? toCardProfile(fallbackProfile) : null
-      const base = import.meta.env.VITE_PROFILE_API_BASE_URL?.trim()
-      pending.value = Boolean(base)
+      pending.value = true
 
-      if (base) {
-        const result = await requestProfile(base, currentSlug, cancellation.signal)
-        if (!cancellation.signal.aborted) {
-          profile.value = result ?? profile.value
-          pending.value = false
-        }
+      const result = await requestProfile(currentSlug, cancellation.signal)
+      if (!cancellation.signal.aborted) {
+        profile.value = result ?? profile.value
+        pending.value = false
       }
     },
     { immediate: true },

@@ -14,15 +14,20 @@ vi.mock('qrcode', () => ({
 describe('TerminalPanel', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    vi.stubEnv('VITE_PROFILE_API_BASE_URL', '')
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({ fullName: 'Ricardo Sotolongo' }),
+    )
   })
   afterEach(() => {
     vi.useRealTimers()
-    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
   })
 
   it('accepts only the open application commands and streams each line', async () => {
-    const wrapper = mount(TerminalPanel, { attachTo: document.body, props: { application: 'BusinessCard' } })
+    const wrapper = mount(TerminalPanel, {
+      attachTo: document.body,
+      props: { application: 'BusinessCard' },
+    })
     const input = wrapper.get('input')
     const form = wrapper.get('form')
     const log = wrapper.get('[role=log]')
@@ -48,8 +53,12 @@ describe('TerminalPanel', () => {
     input.element.blur()
     await vi.runAllTimersAsync()
     expect(log.text()).toMatch(/built in [\d.]+m?s/)
-    expect(log.findAll('[data-color=cyan]').some(part => part.text().startsWith('vite v'))).toBe(true)
-    expect(log.findAll('[data-color=green]').some(part => part.text().startsWith('✓ built in'))).toBe(true)
+    expect(log.findAll('[data-color=cyan]').some((part) => part.text().startsWith('vite v'))).toBe(
+      true,
+    )
+    expect(
+      log.findAll('[data-color=green]').some((part) => part.text().startsWith('✓ built in')),
+    ).toBe(true)
     expect(document.activeElement).toBe(input.element)
     expect(form.element.style.display).toBe('')
     expect(log.element.nextElementSibling).toBe(form.element)
@@ -113,24 +122,35 @@ describe('TerminalPanel', () => {
   it.each([
     ['AppsContent', []],
     ['LinkedInProfile', ['dotnet build', 'dotnet clean', 'dotnet test']],
-  ])('lists the available commands for %s and clears the transcript', async (application, commands) => {
-    const wrapper = mount(TerminalPanel, { props: { application } })
-    const input = wrapper.get('input')
-    const form = wrapper.get('form')
-    const log = wrapper.get('[role=log]')
-    await input.setValue('help')
-    await form.trigger('submit')
-    await vi.runAllTimersAsync()
-    expect(log.findAll('div').slice(1).map(line => line.text().split(' — ')[0])).toEqual([
-      'clear', 'help', ...commands,
-    ])
-    expect(log.findAll('div').slice(1).every(line => line.text().includes(' — '))).toBe(true)
+  ])(
+    'lists the available commands for %s and clears the transcript',
+    async (application, commands) => {
+      const wrapper = mount(TerminalPanel, { props: { application } })
+      const input = wrapper.get('input')
+      const form = wrapper.get('form')
+      const log = wrapper.get('[role=log]')
+      await input.setValue('help')
+      await form.trigger('submit')
+      await vi.runAllTimersAsync()
+      expect(
+        log
+          .findAll('div')
+          .slice(1)
+          .map((line) => line.text().split(' — ')[0]),
+      ).toEqual(['clear', 'help', ...commands])
+      expect(
+        log
+          .findAll('div')
+          .slice(1)
+          .every((line) => line.text().includes(' — ')),
+      ).toBe(true)
 
-    await input.setValue('clear')
-    await form.trigger('submit')
-    expect(log.text()).toBe('')
-    expect(input.element.value).toBe('')
-    expect(form.element.style.display).toBe('')
-    wrapper.unmount()
-  })
+      await input.setValue('clear')
+      await form.trigger('submit')
+      expect(log.text()).toBe('')
+      expect(input.element.value).toBe('')
+      expect(form.element.style.display).toBe('')
+      wrapper.unmount()
+    },
+  )
 })

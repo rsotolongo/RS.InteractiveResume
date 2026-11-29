@@ -11,5 +11,11 @@ defineProps<{ application: string | null }>()
 </template>
 
 <style scoped>
-.panel { height: 100%; background: var(--bg-side); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.panel {
+  height: 100%;
+  background: var(--bg-side);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
 </style>

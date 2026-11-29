@@ -3,7 +3,12 @@ import { computed } from 'vue'
 import type { TreeNode } from '../types'
 import FileIcon from './FileIcon.vue'
 
-const props = defineProps<{ node: TreeNode; depth: number; expanded: Set<TreeNode>; selectedFile: TreeNode | null }>()
+const props = defineProps<{
+  node: TreeNode
+  depth: number
+  expanded: Set<TreeNode>
+  selectedFile: TreeNode | null
+}>()
 const emit = defineEmits<{ toggleFolder: [node: TreeNode]; selectFile: [node: TreeNode] }>()
 const open = computed(() => props.expanded.has(props.node))
 </script>
@@ -46,7 +51,11 @@ const open = computed(() => props.expanded.has(props.node))
 </template>
 
 <style scoped>
-ul { list-style: none; margin: 0; padding: 0; }
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 .row {
   display: flex;
   align-items: center;
@@ -58,10 +67,30 @@ ul { list-style: none; margin: 0; padding: 0; }
   text-align: left;
   cursor: pointer;
 }
-.row:hover, .row[aria-current] { background: var(--bg-hover); }
-.chevron { flex: 0 0 14px; text-align: center; }
-.chevron.open { transform: rotate(90deg); }
-.name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row:focus-visible, .row:hover { outline-offset: -2px; }
-@media (max-width: 767px) { .row { min-height: 40px; } }
+.row:hover,
+.row[aria-current] {
+  background: var(--bg-hover);
+}
+.chevron {
+  flex: 0 0 14px;
+  text-align: center;
+}
+.chevron.open {
+  transform: rotate(90deg);
+}
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row:focus-visible,
+.row:hover {
+  outline-offset: -2px;
+}
+@media (max-width: 767px) {
+  .row {
+    min-height: 40px;
+  }
+}
 </style>

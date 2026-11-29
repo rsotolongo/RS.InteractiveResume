@@ -24,11 +24,16 @@ const palette: Record<TerminalColor, string> = {
       :key="index"
       :data-color="part.color"
       :style="{
-        color: part.color && (part.background ? palette[part.color] : 'color-mix(in srgb, ' + palette[part.color] + ', black var(--color-shade))'),
+        color:
+          part.color &&
+          (part.background
+            ? palette[part.color]
+            : 'color-mix(in srgb, ' + palette[part.color] + ', black var(--color-shade))'),
         backgroundColor: part.background && palette[part.background],
         fontWeight: part.bold ? 700 : undefined,
         opacity: part.dim ? 0.7 : undefined,
       }"
-    >{{ part.text }}</span>
+      >{{ part.text }}</span
+    >
   </template>
 </template>

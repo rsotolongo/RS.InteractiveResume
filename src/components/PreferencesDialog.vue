@@ -45,10 +45,19 @@ dialog {
   border: 1px solid var(--control-border);
   border-radius: 8px;
 }
-dialog::backdrop { background: rgb(0 0 0 / 60%); }
-h2 { margin: 0 0 16px; font-size: 18px; }
-.field { display: grid; gap: 6px; }
-select, button {
+dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+select,
+button {
   min-height: 44px;
   font: inherit;
   color: inherit;
@@ -57,7 +66,18 @@ select, button {
   border-radius: 4px;
   padding: 0 12px;
 }
-.actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-button { cursor: pointer; }
-button[type='submit'] { background: var(--accent); color: #fff; }
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+button {
+  cursor: pointer;
+}
+button[type='submit'] {
+  background: var(--accent);
+  color: #fff;
+}
 </style>

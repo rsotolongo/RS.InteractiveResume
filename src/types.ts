@@ -6,3 +6,8 @@ export interface TreeNode {
   children?: TreeNode[]
   readContent?: () => Promise<string>
 }
+
+export interface ApplicationEntry {
+  name: string
+  folder: TreeNode
+}

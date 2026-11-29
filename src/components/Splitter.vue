@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { clamp } from '../composables/useResizable'
 
+defineOptions({ name: 'PanelSplitter' })
+
 const props = defineProps<{
   orientation: 'vertical' | 'horizontal'
   size: number
@@ -39,7 +41,8 @@ function onKeydown(event: KeyboardEvent) {
   const sign = props.invert ? -1 : 1
   const step = 16
   if (event.key === grow) emit('resize', clamp(props.size + step * sign, props.min, props.max))
-  else if (event.key === shrink) emit('resize', clamp(props.size - step * sign, props.min, props.max))
+  else if (event.key === shrink)
+    emit('resize', clamp(props.size - step * sign, props.min, props.max))
   else return
   event.preventDefault()
 }
@@ -70,20 +73,32 @@ function onKeydown(event: KeyboardEvent) {
   z-index: 2;
   background-repeat: no-repeat;
 }
-.splitter:hover, .splitter:focus-visible, .splitter:active { --line: var(--accent); --dots: var(--accent); outline: none; }
+.splitter:hover,
+.splitter:focus-visible,
+.splitter:active {
+  --line: var(--accent);
+  --dots: var(--accent);
+  outline: none;
+}
 .vertical {
   width: 8px;
   cursor: col-resize;
-  background-image: linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line));
+  background-image:
+    linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line));
   background-size: 1px 100%;
-  background-position: 1px 0, 6px 0;
+  background-position:
+    1px 0,
+    6px 0;
 }
 .horizontal {
   height: 8px;
   cursor: row-resize;
-  background-image: linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line));
+  background-image:
+    linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line));
   background-size: 100% 1px;
-  background-position: 0 1px, 0 6px;
+  background-position:
+    0 1px,
+    0 6px;
 }
 .splitter::before {
   content: '';
@@ -94,13 +109,32 @@ function onKeydown(event: KeyboardEvent) {
   background-image: radial-gradient(circle, var(--dots) 1px, transparent 1.5px);
   background-size: 4px 4px;
 }
-.vertical::before { width: 4px; height: 16px; background-repeat: repeat-y; }
-.horizontal::before { width: 16px; height: 4px; background-repeat: repeat-x; }
-.splitter::after { content: ''; position: absolute; }
-.vertical::after { inset: 0 -4px; }
-.horizontal::after { inset: -4px 0; }
+.vertical::before {
+  width: 4px;
+  height: 16px;
+  background-repeat: repeat-y;
+}
+.horizontal::before {
+  width: 16px;
+  height: 4px;
+  background-repeat: repeat-x;
+}
+.splitter::after {
+  content: '';
+  position: absolute;
+}
+.vertical::after {
+  inset: 0 -4px;
+}
+.horizontal::after {
+  inset: -4px 0;
+}
 @media (pointer: coarse) {
-  .vertical::after { inset: 0 -12px; }
-  .horizontal::after { inset: -12px 0; }
+  .vertical::after {
+    inset: 0 -12px;
+  }
+  .horizontal::after {
+    inset: -12px 0;
+  }
 }
 </style>

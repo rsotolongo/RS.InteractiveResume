@@ -1,5 +1,9 @@
-node_modules
-dist
 .claude
 .remember
-.env.local
+.vs
+dist
+node_modules
+test-results/
+.env
+*.env.*
+!.env.example

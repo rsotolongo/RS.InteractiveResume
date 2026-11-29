@@ -1,5 +1,5 @@
-import { describe, expect, it, beforeAll, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, expect, it, beforeAll, beforeEach, afterEach, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import App from '../src/App.vue'
 import ExplorerNode from '../src/components/ExplorerNode.vue'
 import type { TreeNode } from '../src/types'
@@ -8,29 +8,45 @@ import { clamp } from '../src/composables/useResizable'
 
 beforeAll(() => {
   window.matchMedia = ((query: string) => ({
-    matches: false, media: query, addEventListener() {}, removeEventListener() {},
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
   })) as unknown as typeof window.matchMedia
 })
 
 describe('clamp', () => {
-  it.each([[5, 10, 20, 10], [15, 10, 20, 15], [25, 10, 20, 20]])(
-    'clamp_%i_within_%i_%i_returns_%i', (v, min, max, expected) => {
-      expect(clamp(v, min, max)).toBe(expected)
-    })
+  it.each([
+    [5, 10, 20, 10],
+    [15, 10, 20, 15],
+    [25, 10, 20, 20],
+  ])('clamp_%i_within_%i_%i_returns_%i', (v, min, max, expected) => {
+    expect(clamp(v, min, max)).toBe(expected)
+  })
 })
 
 describe('Splitter', () => {
   it('keydown_arrowRight_emitsClampedSize', async () => {
-    const wrapper = mount(Splitter, { props: { orientation: 'vertical', size: 100, min: 50, max: 110 } })
+    const wrapper = mount(Splitter, {
+      props: { orientation: 'vertical', size: 100, min: 50, max: 110 },
+    })
     await wrapper.trigger('keydown', { key: 'ArrowRight' })
     expect(wrapper.emitted('resize')![0]).toEqual([110])
   })
 })
 
 describe('App', () => {
+  beforeEach(() => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 503 }))
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+  afterEach(() => vi.restoreAllMocks())
+
   it('openFolder_selectsOnlyAnApplicationAndShowsItsTree', async () => {
     const dialogMethods = {
-      showModal(this: HTMLDialogElement) { this.open = true },
+      showModal(this: HTMLDialogElement) {
+        this.open = true
+      },
       close(this: HTMLDialogElement) {
         this.open = false
         this.dispatchEvent(new Event('close'))
@@ -44,10 +60,13 @@ describe('App', () => {
       await wrapper.get('[role=menuitem]').trigger('click')
     }
     try {
+      await flushPromises()
       await showPicker()
       const dialog = wrapper.get('dialog[open]')
-      expect(dialog.findAll('label').map(label => label.text())).toEqual([
-        'AppsContent', 'BusinessCard', 'LinkedInProfile',
+      expect(dialog.findAll('label').map((label) => label.text())).toEqual([
+        'AppsContent',
+        'BusinessCard',
+        'LinkedInProfile',
       ])
       expect(dialog.findAll('label .folder-icon')).toHaveLength(3)
       expect(dialog.get('button[type=submit]').attributes('disabled')).toBeDefined()
@@ -66,7 +85,7 @@ describe('App', () => {
       await collapse().trigger('click')
       expect(explorer.text()).toContain('AppsContent')
       expect(explorer.text()).not.toContain('ContentController.php')
-      const appFolder = explorer.findAll('button').find(button => button.text().endsWith('app'))!
+      const appFolder = explorer.findAll('button').find((button) => button.text().endsWith('app'))!
       expect(appFolder.attributes('aria-expanded')).toBe('false')
       expect(appFolder.get('.chevron').text()).toBe('>')
       await appFolder.trigger('click')
@@ -74,8 +93,12 @@ describe('App', () => {
       expect(appFolder.get('.chevron').classes()).toContain('open')
       await collapse().trigger('click')
       await expand().trigger('click')
-      const php = explorer.findAll('button').find(button => button.text().endsWith('ContentController.php'))!
-      const json = explorer.findAll('button').find(button => button.text().endsWith('composer.json'))!
+      const php = explorer
+        .findAll('button')
+        .find((button) => button.text().endsWith('ContentController.php'))!
+      const json = explorer
+        .findAll('button')
+        .find((button) => button.text().endsWith('composer.json'))!
       expect(php.get('.file-icon').text()).not.toBe(json.get('.file-icon').text())
       await php.trigger('click')
       await vi.waitFor(() => {
@@ -87,7 +110,10 @@ describe('App', () => {
 
       await json.trigger('click')
       const editor = wrapper.get('main')
-      expect(editor.findAll('[role=tab] .tab-name').map(name => name.text())).toEqual(['ContentController.php', 'composer.json'])
+      expect(editor.findAll('[role=tab] .tab-name').map((name) => name.text())).toEqual([
+        'ContentController.php',
+        'composer.json',
+      ])
       expect(editor.findAll('[role=tab] .file-icon')).toHaveLength(2)
       await editor.get('[role=tab]:first-of-type[aria-selected=false]').trigger('click')
       const activePanel = editor.get('[role=tabpanel]:not([hidden])')
@@ -103,9 +129,13 @@ describe('App', () => {
       expect(explorer.text()).toContain('ContentController.php')
 
       await showPicker()
-      await wrapper.get('dialog[aria-labelledby=open-folder-title]').trigger('click', { clientX: 0, clientY: 0 })
+      await wrapper
+        .get('dialog[aria-labelledby=open-folder-title]')
+        .trigger('click', { clientX: 0, clientY: 0 })
       expect(wrapper.find('dialog[open]').exists()).toBe(true)
-      await wrapper.get('dialog[aria-labelledby=open-folder-title]').trigger('click', { clientX: 10, clientY: 10 })
+      await wrapper
+        .get('dialog[aria-labelledby=open-folder-title]')
+        .trigger('click', { clientX: 10, clientY: 10 })
       expect(wrapper.find('dialog[aria-labelledby=open-folder-title]').exists()).toBe(false)
 
       await showPicker()
@@ -115,13 +145,18 @@ describe('App', () => {
       expect(explorer.text()).not.toContain('ContentController.php')
       expect(wrapper.find('main code').exists()).toBe(false)
       expect(wrapper.get('section[aria-label=Terminal] form').text()).toContain('BusinessCard>')
-      expect(wrapper.get('input[aria-label="Terminal command for BusinessCard"]').attributes('list')).toBeUndefined()
+      expect(
+        wrapper.get('input[aria-label="Terminal command for BusinessCard"]').attributes('list'),
+      ).toBeUndefined()
 
       const reloaded = mount(App)
       try {
+        await flushPromises()
         expect(reloaded.get('.root-name').text()).toBe('BusinessCard')
         expect(reloaded.get('section[aria-label=Terminal] form').text()).toContain('BusinessCard>')
-        expect(reloaded.get('.folder-action').attributes('aria-label')).toBe('Expand Folders in Explorer')
+        expect(reloaded.get('.folder-action').attributes('aria-label')).toBe(
+          'Expand Folders in Explorer',
+        )
       } finally {
         reloaded.unmount()
       }
@@ -133,9 +168,40 @@ describe('App', () => {
     }
   })
 
+  it('restores a remembered application from the live catalog', async () => {
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      Response.json([
+        {
+          name: 'Live project',
+          folder_content: {
+            name: 'Live project',
+            type: 'folder',
+            folder_content: [
+              { name: 'live.txt', type: 'file', file_content: ['Live file contents'] },
+            ],
+          },
+        },
+      ]),
+    )
+    localStorage.setItem('lastApplication', 'Live project')
+    const wrapper = mount(App)
+    try {
+      await flushPromises()
+      expect(wrapper.get('.root-name').text()).toBe('Live project')
+      await wrapper.get('.explorer .row').trigger('click')
+      await flushPromises()
+      expect(wrapper.get('main code').text()).toBe('Live file contents')
+    } finally {
+      wrapper.unmount()
+      localStorage.removeItem('lastApplication')
+    }
+  })
+
   it('preferences_appliesAndRemembersTheSelectedTheme', async () => {
     Object.assign(HTMLDialogElement.prototype, {
-      showModal(this: HTMLDialogElement) { this.open = true },
+      showModal(this: HTMLDialogElement) {
+        this.open = true
+      },
       close(this: HTMLDialogElement) {
         this.open = false
         this.dispatchEvent(new Event('close'))
@@ -146,12 +212,15 @@ describe('App', () => {
     try {
       const openPreferences = async () => {
         await wrapper.get('button.top').trigger('click')
-        await wrapper.findAll('[role=menuitem]').find(item => item.text() === 'Preferences')!.trigger('click')
+        await wrapper
+          .findAll('[role=menuitem]')
+          .find((item) => item.text() === 'Preferences')!
+          .trigger('click')
         return wrapper.get('dialog[aria-labelledby=preferences-title][open]')
       }
       expect(wrapper.get('.app').attributes('data-theme')).toBe('dark')
       let dialog = await openPreferences()
-      expect(dialog.findAll('option').map(option => option.text())).toEqual(['Dark', 'Light'])
+      expect(dialog.findAll('option').map((option) => option.text())).toEqual(['Dark', 'Light'])
       await dialog.get('select').setValue('light')
       await dialog.get('button[type=button]').trigger('click')
       expect(wrapper.get('.app').attributes('data-theme')).toBe('dark')

@@ -29,7 +29,10 @@ defineEmits<{ close: [] }>()
   background: var(--bg-menu);
   border: 1px solid var(--border);
 }
-h2 { margin: 0 0 8px; font-size: 16px; }
+h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
 button {
   margin-top: 8px;
   padding: 8px 20px;

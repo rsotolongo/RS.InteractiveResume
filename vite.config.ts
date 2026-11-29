@@ -10,14 +10,21 @@ const contentPrefix = 'virtual:application-file/'
 const contents: string[] = []
 
 function folderModule(folder: ApplicationFolder, path = ''): string {
-  const children = folder.folder_content.map(child => {
+  const children = folder.folder_content.map((child) => {
     if (child.type === 'folder') {
       return folderModule(child, path + child.name + '/')
     }
     const index = contents.push(child.file_content.join('\n')) - 1
-    return '{ name: ' + JSON.stringify(child.name) +
-      ', path: ' + JSON.stringify(path + child.name) +
-      ', readContent: () => import("' + contentPrefix + index + '").then(module => module.default) }'
+    return (
+      '{ name: ' +
+      JSON.stringify(child.name) +
+      ', path: ' +
+      JSON.stringify(path + child.name) +
+      ', readContent: () => import("' +
+      contentPrefix +
+      index +
+      '").then(module => module.default) }'
+    )
   })
   return '{ name: ' + JSON.stringify(folder.name) + ', children: [' + children.join(',') + '] }'
 }
@@ -25,27 +32,42 @@ function folderModule(folder: ApplicationFolder, path = ''): string {
 const applicationsFile = new URL('./src/data/applications.js', import.meta.url)
 const generatedSource = readFileSync(applicationsFile, 'utf8')
 // The generator writes a script-level constant, so read it in the build process.
-const applications: Application[] = runInNewContext(generatedSource + '\n;applications', {}, {
-  filename: applicationsFile.pathname,
-  timeout: 1000,
-  contextCodeGeneration: { strings: false, wasm: false },
-})
-
-const foldersModule = applications.map(application =>
-  '{ name: ' + JSON.stringify(application.name) + ', folder: ' + folderModule(application.folder_content) + ' }',
+const applications: Application[] = runInNewContext(
+  generatedSource + '\n;applications',
+  {},
+  {
+    filename: applicationsFile.pathname,
+    timeout: 1000,
+    contextCodeGeneration: { strings: false, wasm: false },
+  },
 )
 
-function profileApiProxy(mode: string) {
-  const { PROFILE_API_PROXY_TARGET: target } = loadEnv(mode, process.cwd(), 'PROFILE_API_PROXY_TARGET')
-  const loopback = target && ['localhost', '127.0.0.1', '[::1]'].includes(new URL(target).hostname)
+const foldersModule = applications.map(
+  (application) =>
+    '{ name: ' +
+    JSON.stringify(application.name) +
+    ', folder: ' +
+    folderModule(application.folder_content) +
+    ' }',
+)
 
-  return target ? {
-    '/v1/profile/': { target, changeOrigin: true, secure: !loopback },
-  } : undefined
+function apiProxies(mode: string) {
+  const env = loadEnv(mode, process.cwd(), ['CONTENT_API_BASE_URL', 'PROFILE_API_BASE_URL'])
+  const targets = {
+    '/v1/content': env.CONTENT_API_BASE_URL || 'https://localhost:61100',
+    '/v1/profile': env.PROFILE_API_BASE_URL || 'https://localhost:61200',
+  }
+
+  return Object.fromEntries(
+    Object.entries(targets).map(([route, target]) => {
+      const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(target).hostname)
+      return [route, { target, changeOrigin: true, secure: !loopback }]
+    }),
+  )
 }
 
 export default defineConfig(({ mode }) => ({
-  server: { proxy: profileApiProxy(mode) },
+  server: { proxy: apiProxies(mode) },
   plugins: [
     vue(),
     {
@@ -73,5 +95,5 @@ export default defineConfig(({ mode }) => ({
       },
     },
   ],
-  test: { environment: 'jsdom' },
+  test: { environment: 'jsdom', include: ['tests/**/*.test.ts'] },
 }))

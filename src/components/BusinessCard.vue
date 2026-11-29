@@ -12,7 +12,7 @@ import {
   SquareTerminal,
   X,
 } from '@lucide/vue'
-import { useProfile } from '../services/profileService.js'
+import { useProfile } from '../services/profileService'
 
 const props = defineProps<{ slug: string; portfolioUrl?: string | null }>()
 const { profile, status } = useProfile(() => props.slug)

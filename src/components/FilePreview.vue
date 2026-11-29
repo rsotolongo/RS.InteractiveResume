@@ -13,7 +13,16 @@ import 'highlight.js/styles/vs2015.css'
 import type { TreeNode } from '../types'
 import { fileType } from '../fileTypes'
 
-for (const [name, grammar] of Object.entries({ csharp, css, ini, javascript, json, markdown, php, xml })) {
+for (const [name, grammar] of Object.entries({
+  csharp,
+  css,
+  ini,
+  javascript,
+  json,
+  markdown,
+  php,
+  xml,
+})) {
   hljs.registerLanguage(name, grammar)
 }
 
@@ -21,31 +30,39 @@ const props = defineProps<{ file: TreeNode }>()
 const content = ref<string | null>(null)
 const loadFailed = ref(false)
 
-watch(() => props.file, async (file, _previous, onCleanup) => {
-  let current = true
-  onCleanup(() => { current = false })
-  content.value = null
-  loadFailed.value = false
+watch(
+  () => props.file,
+  async (file, _previous, onCleanup) => {
+    let current = true
+    onCleanup(() => {
+      current = false
+    })
+    content.value = null
+    loadFailed.value = false
 
-  if (file.readContent) {
-    try {
-      const source = await file.readContent()
-      if (current) content.value = source
-    } catch (error) {
-      if (current) {
-        console.error('Unable to load file content', error)
-        loadFailed.value = true
+    if (file.readContent) {
+      try {
+        const source = await file.readContent()
+        if (current) content.value = source
+      } catch (error) {
+        if (current) {
+          console.error('Unable to load file content', error)
+          loadFailed.value = true
+        }
       }
     }
-  }
-}, { immediate: true })
+  },
+  { immediate: true },
+)
 
 const lineCount = computed(() => content.value?.split('\n').length ?? 0)
 
 const highlighted = computed(() => {
   const language = fileType(props.file.name).language
   // Highlight.js escapes source text before adding its syntax spans.
-  return content.value !== null && language ? hljs.highlight(content.value, { language }).value : null
+  return content.value !== null && language
+    ? hljs.highlight(content.value, { language }).value
+    : null
 })
 </script>
 
@@ -63,11 +80,45 @@ const highlighted = computed(() => {
 </template>
 
 <style scoped>
-p { margin: 12px; }
-.file-scroll { flex: 1; min-height: 0; overflow: auto; scrollbar-color: var(--scroll-thumb) var(--bg); scrollbar-width: thin; }
-.file-scroll:focus-visible { outline-offset: -2px; }
-.source { display: flex; min-width: 100%; width: max-content; font: 13px/1.5 Consolas, monospace; }
-.line-numbers { position: sticky; left: 0; flex: none; min-width: 4ch; padding: 6px 10px 6px 12px; background: var(--editor-surface); color: var(--editor-secondary); text-align: right; user-select: none; }
-pre { margin: 0; padding: 6px 12px 6px 4px; tab-size: 4; font: inherit; }
-code { font: inherit; }
+p {
+  margin: 12px;
+}
+.file-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-color: var(--scroll-thumb) var(--bg);
+  scrollbar-width: thin;
+}
+.file-scroll:focus-visible {
+  outline-offset: -2px;
+}
+.source {
+  display: flex;
+  min-width: 100%;
+  width: max-content;
+  font:
+    13px/1.5 Consolas,
+    monospace;
+}
+.line-numbers {
+  position: sticky;
+  left: 0;
+  flex: none;
+  min-width: 4ch;
+  padding: 6px 10px 6px 12px;
+  background: var(--editor-surface);
+  color: var(--editor-secondary);
+  text-align: right;
+  user-select: none;
+}
+pre {
+  margin: 0;
+  padding: 6px 12px 6px 4px;
+  tab-size: 4;
+  font: inherit;
+}
+code {
+  font: inherit;
+}
 </style>
