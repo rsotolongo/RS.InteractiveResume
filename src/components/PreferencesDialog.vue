@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import type { Theme } from '../types'
+import SelectMenu from './SelectMenu.vue'
 
 type SizeLimits = { min: number; max: number }
 
@@ -20,8 +21,25 @@ const selected = ref(props.theme)
 const width = ref(props.explorerWidth)
 const height = ref(props.terminalHeight)
 const dialog = ref<HTMLDialogElement>()
+const themeOptions = [
+  { value: 'dark', label: 'Dark' },
+  { value: 'light', label: 'Light' },
+]
 
 onMounted(() => dialog.value?.showModal())
+
+function dismissFromBackdrop(event: MouseEvent) {
+  const bounds = dialog.value?.getBoundingClientRect()
+  if (
+    bounds &&
+    (event.clientX < bounds.left ||
+      event.clientX > bounds.right ||
+      event.clientY < bounds.top ||
+      event.clientY > bounds.bottom)
+  ) {
+    dialog.value?.close()
+  }
+}
 
 function apply() {
   emit('apply', selected.value, width.value, height.value)
@@ -30,15 +48,17 @@ function apply() {
 </script>
 
 <template>
-  <dialog ref="dialog" aria-labelledby="preferences-title" @close="emit('close')">
+  <dialog
+    ref="dialog"
+    aria-labelledby="preferences-title"
+    @click.self="dismissFromBackdrop"
+    @close="emit('close')"
+  >
     <form @submit.prevent="apply">
       <h2 id="preferences-title">Preferences</h2>
       <div class="field">
         <label for="theme">Theme</label>
-        <select id="theme" v-model="selected" autofocus>
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
-        </select>
+        <SelectMenu id="theme" v-model="selected" :options="themeOptions" autofocus />
       </div>
       <fieldset v-if="showLayout">
         <legend>Panel sizes</legend>
@@ -79,10 +99,15 @@ h2 {
 }
 fieldset {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   margin: 16px 0 0;
+  padding: 8px 12px 12px;
   min-width: 0;
   border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+}
+legend {
+  padding: 0 6px;
 }
 input[type='range'] {
   width: 100%;
@@ -90,14 +115,14 @@ input[type='range'] {
   margin: 0;
   accent-color: var(--accent);
 }
-select,
 button {
-  min-height: 44px;
+  min-width: var(--control-min-width);
+  min-height: var(--control-height);
   font: inherit;
   color: inherit;
   background: var(--bg);
   border: 1px solid var(--control-border);
-  border-radius: 4px;
+  border-radius: var(--control-radius);
   padding: 0 12px;
 }
 .actions {

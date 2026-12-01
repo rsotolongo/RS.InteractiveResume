@@ -153,7 +153,7 @@ async function closeTab(file: TreeNode) {
   min-width: 28px;
   min-height: 28px;
   margin-right: 3px;
-  border-radius: 4px;
+  border-radius: var(--control-radius);
   font-size: 17px;
 }
 .file-panel {

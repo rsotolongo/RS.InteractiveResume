@@ -14,8 +14,14 @@ import {
 } from '@lucide/vue'
 import { useProfile } from '../services/profileService'
 
-const props = defineProps<{ slug: string; portfolioUrl?: string | null }>()
-const { profile, status } = useProfile(() => props.slug)
+const props = withDefaults(
+  defineProps<{ slug: string; portfolioUrl?: string | null; locale?: string }>(),
+  { locale: 'en' },
+)
+const { profile, status } = useProfile(
+  () => props.slug,
+  () => props.locale,
+)
 const statusReady = ref(false)
 const statusMessage = ref('')
 const pendingMessages = {
@@ -79,7 +85,7 @@ const properties = computed<[string, string | null | undefined, string?][]>(() =
   ['Name', profile.value?.fullName],
   ['Email', profile.value?.contact.email, emailLink.value],
   ['Phone', profile.value?.contact.phone, phoneLink.value],
-  ['Portfolio', profile.value?.contact.websiteUrl, portfolio.value],
+  ['Portfolio', props.portfolioUrl, portfolio.value],
 ])
 
 watch(

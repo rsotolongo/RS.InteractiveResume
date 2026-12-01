@@ -12,7 +12,7 @@ describe('profile API configuration', () => {
     const scope = effectScope()
     try {
       const { profile } = scope.run(() => useProfile('team/member'))!
-      expect(fetch).toHaveBeenCalledWith('/v1/profile/team%2Fmember', expect.any(Object))
+      expect(fetch).toHaveBeenCalledWith('/v1/profile/team%2Fmember?locale=en', expect.any(Object))
       await vi.waitFor(() => expect(profile.value?.fullName).toBe('Live Profile'))
     } finally {
       scope.stop()
@@ -34,7 +34,7 @@ describe('profile API configuration', () => {
       try {
         const { profile } = scope.run(() => useProfile('rsotolongo'))!
         expect(profile.value?.fullName).toBe('Ricardo Sotolongo')
-        expect(fetch).toHaveBeenCalledWith('/v1/profile/rsotolongo', expect.any(Object))
+        expect(fetch).toHaveBeenCalledWith('/v1/profile/rsotolongo?locale=en', expect.any(Object))
         if (!ok) await vi.waitFor(() => expect(warn).toHaveBeenCalled())
         await vi.waitFor(() =>
           expect(profile.value?.fullName).toBe(ok ? 'Live Profile' : 'Ricardo Sotolongo'),
@@ -44,4 +44,21 @@ describe('profile API configuration', () => {
       }
     },
   )
+
+  it('requests the selected locale and keeps the bundled profile when the API fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(null, { status: 503 }))
+    const scope = effectScope()
+    try {
+      const { profile, status } = scope.run(() => useProfile('rsotolongo', 'es'))!
+      expect(fetch).toHaveBeenCalledWith('/v1/profile/rsotolongo?locale=es', expect.any(Object))
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce())
+      await vi.waitFor(() => expect(status.value).toBe('ready'))
+      expect(profile.value).not.toBeNull()
+    } finally {
+      scope.stop()
+    }
+  })
 })

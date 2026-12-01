@@ -317,6 +317,8 @@ const terminalCommands = [
     },
     {
         application: "BusinessCard",
+        name: "Business Card",
+        locales: ["en", "es"],
         commands: [
             {
                 input: "npm audit",

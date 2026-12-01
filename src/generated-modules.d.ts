@@ -2,7 +2,11 @@ declare module 'virtual:application-folders' {
   export const applications: import('./types').ApplicationEntry[]
 }
 
-declare module '*/data/profileResponse.js' {
+declare module '*/data/profileResponse.en.js' {
+  export const profileResponse: { readonly slug: string }
+}
+
+declare module '*/data/profileResponse.es.js' {
   export const profileResponse: { readonly slug: string }
 }
 
@@ -27,5 +31,12 @@ declare module '*/data/terminalCommands.js' {
     instructions?: string[]
   }
 
-  export const terminalCommands: { application: string; commands: TerminalCommand[] }[]
+  export interface TerminalApplication {
+    application: string
+    name?: string
+    locales?: string[]
+    commands: TerminalCommand[]
+  }
+
+  export const terminalCommands: TerminalApplication[]
 }

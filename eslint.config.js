@@ -13,7 +13,7 @@ export default [
       'playwright-report/**',
       'src/data/contentResponse.js',
       'src/data/terminalCommands.js',
-      'src/data/profileResponse.js',
+      'src/data/profileResponse.*.js',
     ],
   },
   js.configs.recommended,
@@ -37,6 +37,17 @@ export default [
       'vuejs-accessibility/no-autofocus': 'off',
       'vuejs-accessibility/no-static-element-interactions': 'off',
       'vuejs-accessibility/click-events-have-key-events': 'off',
+    },
+  },
+  {
+    // Combobox pattern: focus stays on the trigger, which owns the keyboard handling and
+    // exposes the active option through aria-activedescendant.
+    files: ['src/components/SelectMenu.vue'],
+    rules: {
+      'vuejs-accessibility/no-autofocus': 'off',
+      'vuejs-accessibility/click-events-have-key-events': 'off',
+      'vuejs-accessibility/interactive-supports-focus': 'off',
+      'vuejs-accessibility/mouse-events-have-key-events': 'off',
     },
   },
   {

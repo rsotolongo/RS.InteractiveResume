@@ -85,7 +85,8 @@ export default defineConfig(({ mode }) => ({
       transform(code, id) {
         const dataExports = {
           '/src/data/terminalCommands.js': 'terminalCommands',
-          '/src/data/profileResponse.js': 'profileResponse',
+          '/src/data/profileResponse.en.js': 'profileResponse',
+          '/src/data/profileResponse.es.js': 'profileResponse',
         }
         const entry = Object.entries(dataExports).find(([path]) => id.endsWith(path))
         return entry ? code + '\nexport { ' + entry[1] + ' }' : undefined

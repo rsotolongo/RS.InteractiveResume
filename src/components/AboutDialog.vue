@@ -44,11 +44,13 @@ h2 {
   font-size: 16px;
 }
 button {
-  min-height: 44px;
+  min-width: var(--control-min-width);
+  min-height: var(--control-height);
   margin-top: 8px;
-  padding: 8px 20px;
+  padding: 0 20px;
   background: var(--accent);
   border: 0;
+  border-radius: var(--control-radius);
   color: #fff;
   cursor: pointer;
 }

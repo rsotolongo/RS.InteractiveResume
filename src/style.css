@@ -21,7 +21,16 @@
   --terminal-prompt: #9bcf98;
   --terminal-error: #ffaeae;
   --color-shade: 0%;
+  --control-height: 32px;
+  --control-min-width: 112px;
+  --control-radius: 6px;
   color-scheme: dark;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --control-height: 44px;
+  }
 }
 
 .app[data-theme='light'] {

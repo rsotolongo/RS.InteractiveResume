@@ -230,13 +230,18 @@ describe('App', () => {
       }
       expect(wrapper.get('.app').attributes('data-theme')).toBe('dark')
       let dialog = await openPreferences()
-      expect(dialog.findAll('option').map((option) => option.text())).toEqual(['Dark', 'Light'])
-      await dialog.get('select').setValue('light')
+      await dialog.get('button[role=combobox]').trigger('click')
+      expect(dialog.findAll('[role=option]').map((option) => option.text())).toEqual([
+        'Dark',
+        'Light',
+      ])
+      await dialog.findAll('[role=option]')[1].trigger('click')
       await dialog.get('button[type=button]').trigger('click')
       expect(wrapper.get('.app').attributes('data-theme')).toBe('dark')
 
       dialog = await openPreferences()
-      await dialog.get('select').setValue('light')
+      await dialog.get('button[role=combobox]').trigger('click')
+      await dialog.findAll('[role=option]')[1].trigger('click')
       await dialog.get('form').trigger('submit')
       expect(wrapper.get('.app').attributes('data-theme')).toBe('light')
       expect(wrapper.find('dialog[aria-labelledby=preferences-title]').exists()).toBe(false)

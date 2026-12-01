@@ -7,7 +7,8 @@ import {
   type MaybeRefOrGetter,
   type ShallowRef,
 } from 'vue'
-import { profileResponse as fallbackProfile } from '../data/profileResponse.js'
+import { profileResponse as fallbackProfileEn } from '../data/profileResponse.en.js'
+import { profileResponse as fallbackProfileEs } from '../data/profileResponse.es.js'
 
 interface CardProfile {
   fullName: string
@@ -20,6 +21,11 @@ interface CardProfile {
 
 type Failure = 'missing' | 'http' | 'server' | 'invalid' | 'timeout' | 'network'
 type ProfileStatus = 'ready' | 'loading' | 'unavailable'
+
+const fallbackProfiles: Record<string, typeof fallbackProfileEn> = {
+  en: fallbackProfileEn,
+  es: fallbackProfileEs,
+}
 
 function text(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value.trim() : null
@@ -46,6 +52,7 @@ function toCardProfile(value: unknown): CardProfile | null {
 
 async function requestProfile(
   slug: string,
+  locale: string,
   cancellation: AbortSignal,
 ): Promise<CardProfile | null> {
   const started = performance.now()
@@ -56,10 +63,13 @@ async function requestProfile(
   let profile: CardProfile | null = null
 
   try {
-    const response = await fetch('/v1/profile/' + encodeURIComponent(slug), {
-      headers: { Accept: 'application/json' },
-      signal,
-    })
+    const response = await fetch(
+      '/v1/profile/' + encodeURIComponent(slug) + '?locale=' + encodeURIComponent(locale),
+      {
+        headers: { Accept: 'application/json' },
+        signal,
+      },
+    )
     status = response.status
     if (response.ok) {
       profile = toCardProfile(await response.json())
@@ -87,7 +97,10 @@ async function requestProfile(
   return profile
 }
 
-export function useProfile(slug: MaybeRefOrGetter<string>): {
+export function useProfile(
+  slug: MaybeRefOrGetter<string>,
+  locale: MaybeRefOrGetter<string> = 'en',
+): {
   profile: Readonly<ShallowRef<CardProfile | null>>
   status: ComputedRef<ProfileStatus>
 } {
@@ -98,14 +111,15 @@ export function useProfile(slug: MaybeRefOrGetter<string>): {
   })
 
   watch(
-    () => toValue(slug),
-    async (currentSlug, _, onCleanup) => {
+    () => [toValue(slug), toValue(locale)] as const,
+    async ([currentSlug, currentLocale], _, onCleanup) => {
       const cancellation = new AbortController()
       onCleanup(() => cancellation.abort())
+      const fallbackProfile = fallbackProfiles[currentLocale] ?? fallbackProfileEn
       profile.value = currentSlug === fallbackProfile.slug ? toCardProfile(fallbackProfile) : null
       pending.value = true
 
-      const result = await requestProfile(currentSlug, cancellation.signal)
+      const result = await requestProfile(currentSlug, currentLocale, cancellation.signal)
       if (!cancellation.signal.aborted) {
         profile.value = result ?? profile.value
         pending.value = false

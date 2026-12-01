@@ -93,7 +93,7 @@ fieldset {
   margin: 0;
   padding: 6px;
   border: 1px solid var(--control-border);
-  border-radius: 4px;
+  border-radius: var(--control-radius);
 }
 legend {
   padding: 0 6px;
@@ -102,9 +102,9 @@ label {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 0 8px;
-  border-radius: 4px;
+  border-radius: var(--control-radius);
   cursor: pointer;
 }
 label:has(:checked) {
@@ -149,11 +149,12 @@ input {
   margin-top: 16px;
 }
 button {
-  min-height: 44px;
+  min-width: var(--control-min-width);
+  min-height: var(--control-height);
   padding: 0 12px;
   background: var(--bg-hover);
   border: 1px solid var(--control-border);
-  border-radius: 4px;
+  border-radius: var(--control-radius);
   cursor: pointer;
 }
 button[type='submit']:enabled {

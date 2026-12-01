@@ -6,6 +6,7 @@ import {
   type TerminalOutputLine,
 } from '../data/terminalCommands.js'
 import BusinessCard from './BusinessCard.vue'
+import SelectMenu from './SelectMenu.vue'
 import TerminalOutputLineView from './TerminalOutputLine.vue'
 
 type HelpRow = { name: string; description: string }
@@ -14,9 +15,17 @@ type OutputLine = TerminalOutputLine | HelpRow
 const props = withDefaults(defineProps<{ application: string | null; autoFocus?: boolean }>(), {
   autoFocus: true,
 })
-const commands = computed(
-  () => terminalCommands.find((entry) => entry.application === props.application)?.commands ?? [],
+const localeNames: Record<string, string> = { en: 'English', es: 'Spanish' }
+const applicationEntry = computed(() =>
+  terminalCommands.find((entry) => entry.application === props.application),
 )
+const commands = computed(() => applicationEntry.value?.commands ?? [])
+const resultTitle = computed(() => applicationEntry.value?.name ?? props.application)
+const locales = computed(() => applicationEntry.value?.locales ?? [])
+const localeOptions = computed(() =>
+  locales.value.map((code) => ({ value: code, label: localeNames[code] ?? code })),
+)
+const selectedLocale = ref('en')
 const generalCommands = {
   clear: 'Clear the terminal.',
   help: 'List the available commands.',
@@ -56,6 +65,7 @@ function focusPrompt() {
 
 function closeResult() {
   result.value = undefined
+  selectedLocale.value = 'en'
   downloadError.value = false
 }
 
@@ -196,15 +206,20 @@ function submit() {
     @click.self="dismissResultBackdrop"
     @close="closeResult"
   >
-    <h2 id="terminal-result-title">
-      {{ application === 'BusinessCard' ? 'Business Card' : application + ' simulated result' }}
-    </h2>
+    <div class="result-header">
+      <h2 id="terminal-result-title">{{ resultTitle }}</h2>
+      <div v-if="locales.length > 1" class="locale-picker">
+        <label for="terminal-result-locale">Language:</label>
+        <SelectMenu id="terminal-result-locale" v-model="selectedLocale" :options="localeOptions" />
+      </div>
+    </div>
     <div class="result-content" role="group" aria-label="Result contents" tabindex="0">
       <BusinessCard
         v-if="result && application === 'BusinessCard'"
         ref="businessCard"
         slug="rsotolongo"
         portfolioUrl="https://github.com/rsotolongo"
+        :locale="selectedLocale"
       />
       <pre
         v-else-if="result"
@@ -302,7 +317,7 @@ button {
   color: inherit;
   background: var(--bg-hover);
   border: 1px solid var(--control-border);
-  border-radius: 3px;
+  border-radius: var(--control-radius);
   cursor: pointer;
 }
 p {
@@ -337,8 +352,25 @@ dialog::backdrop {
   background: rgb(0 0 0 / 60%);
 }
 h2 {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 16px;
+}
+.result-header {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.locale-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
 pre {
   white-space: pre-wrap;
@@ -351,6 +383,10 @@ pre {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 12px;
+}
+.result-actions button {
+  min-width: var(--control-min-width);
+  min-height: var(--control-height);
 }
 .result-actions button[type='submit'] {
   background: var(--accent);

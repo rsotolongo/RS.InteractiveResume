@@ -103,7 +103,7 @@ describe('TerminalPanel', () => {
 
     const link = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     try {
-      const download = dialog.get('button[type=button]')
+      const download = dialog.get('.result-actions button[type=button]')
       await vi.waitFor(() => expect(download.attributes('disabled')).toBeUndefined())
       await download.trigger('click')
       await vi.waitFor(() => expect(link).toHaveBeenCalledOnce())
@@ -115,6 +115,49 @@ describe('TerminalPanel', () => {
     await dialog.trigger('click', { clientX: 10, clientY: 10 })
     expect(close).toHaveBeenCalledOnce()
     expect(wrapper.get('[role=log]').text()).toMatch(/http:\/\/localhost:\d+\//)
+    wrapper.unmount()
+  })
+
+  it('titles the dialog with the application name and offers a language picker', async () => {
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(null, { status: 503 }))
+    const wrapper = mount(TerminalPanel, { props: { application: 'BusinessCard' } })
+    wrapper.get('dialog').element.showModal = vi.fn()
+    await wrapper.get('input').setValue('npm run dev')
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    await nextTick()
+
+    expect(wrapper.get('h2').text()).toBe('Business Card')
+    const trigger = wrapper.get('button[role=combobox]')
+    expect(wrapper.get('label[for=terminal-result-locale]').text()).toBe('Language:')
+    expect(trigger.text()).toBe('English')
+    await trigger.trigger('click')
+    const options = wrapper.findAll('[role=option]')
+    expect(options.map((option) => option.text())).toEqual(['English', 'Spanish'])
+
+    await options[1].trigger('click')
+    expect(trigger.text()).toBe('Spanish')
+    await vi.waitFor(() =>
+      expect(fetch).toHaveBeenLastCalledWith(
+        '/v1/profile/rsotolongo?locale=es',
+        expect.any(Object),
+      ),
+    )
+    wrapper.unmount()
+  })
+
+  it('uses the application field as title and hides the picker without locales', async () => {
+    const wrapper = mount(TerminalPanel, { props: { application: 'AppsContent' } })
+    wrapper.get('dialog').element.showModal = vi.fn()
+    await wrapper.get('input').setValue('php artisan serve')
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    await nextTick()
+
+    expect(wrapper.get('h2').text()).toBe('AppsContent')
+    expect(wrapper.find('[role=combobox]').exists()).toBe(false)
     wrapper.unmount()
   })
 

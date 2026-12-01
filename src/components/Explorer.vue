@@ -117,7 +117,7 @@ header {
   min-height: 28px;
   background: none;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--control-radius);
   cursor: pointer;
   font-size: 18px;
 }
