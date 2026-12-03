@@ -14,7 +14,6 @@ export default [
       'vendor/**',
       'src/data/contentResponse.js',
       'src/data/terminalCommands.js',
-      'src/data/profileResponse.*.js',
     ],
   },
   js.configs.recommended,

@@ -2,14 +2,6 @@ declare module 'virtual:application-folders' {
   export const applications: import('./types').ApplicationEntry[]
 }
 
-declare module '*/data/profileResponse.en.js' {
-  export const profileResponse: { readonly slug: string }
-}
-
-declare module '*/data/profileResponse.es.js' {
-  export const profileResponse: { readonly slug: string }
-}
-
 declare module '*/data/terminalCommands.js' {
   export type TerminalColor =
     'black' | 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'cyan' | 'white' | 'muted'

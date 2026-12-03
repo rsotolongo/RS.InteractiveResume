@@ -5,7 +5,7 @@ import {
   type TerminalCommand,
   type TerminalOutputLine,
 } from '../data/terminalCommands.js'
-import BusinessCard from './BusinessCard.vue'
+import BusinessCard from '../../vendor/RS.ResumeApps/BusinessCard/components/BusinessCard.vue'
 import SelectMenu from './SelectMenu.vue'
 import ShortBio from './ShortBio.vue'
 import TerminalOutputLineView from './TerminalOutputLine.vue'

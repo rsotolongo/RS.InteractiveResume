@@ -3,7 +3,5 @@ test-results/
 playwright-report/
 vendor/
 package-lock.json
-src/components/BusinessCard.vue
 src/data/contentResponse.js
 src/data/terminalCommands.js
-src/data/profileResponse.*.js

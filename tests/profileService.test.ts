@@ -1,6 +1,6 @@
 import { effectScope } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useProfile } from '../src/services/profileService'
+import { useProfile } from '../vendor/RS.ResumeApps/BusinessCard/services/profileService'
 
 afterEach(() => vi.restoreAllMocks())
 

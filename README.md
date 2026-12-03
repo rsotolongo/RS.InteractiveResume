@@ -15,11 +15,15 @@ Clone with `git clone --recurse-submodules`, or run `git submodule update --init
 | `npm test`          | Unit tests (Vitest)                           |
 | `npm run test:e2e`  | Playwright end-to-end and accessibility tests |
 
-## Short Bio
+## Business Card and Short Bio
 
-`vendor/RS.ResumeApps` is a git submodule tracking the `dist` branch of `rsotolongo/RS.ResumeApps`, which holds the ShortBio Angular build. Running `ng serve` in the ShortBio terminal opens a dialog with `<app-bio slug="rsotolongo">`, its `locale` following the dialog's language picker. `src/services/shortBioElement.ts` finds the hashed `ShortBio/browser/main-*.js` with `import.meta.glob` and imports it only when the dialog opens, which registers the `app-bio` custom element; `vite.config.ts` tells Vue to treat `app-bio` as a custom element. The element renders in a shadow root, so its styles and the workspace styles stay apart, and it requests `/v1/profile/{slug}` through the dev server proxy, falling back to its bundled profile.
+`vendor/RS.ResumeApps` is a git submodule tracking the `dist` branch of `rsotolongo/RS.ResumeApps`, which holds one folder per app.
 
-To pick up a newer ShortBio build, run `git submodule update --remote vendor/RS.ResumeApps` and commit the new submodule commit.
+`BusinessCard/` holds the Business Card sources: `components/BusinessCard.vue`, `services/profileService.ts` and the fallback `data/profileResponse.{en,es}.js` with their `.d.ts`. `TerminalPanel.vue` imports the component from the submodule and this app compiles it. The fallback files have no `export`, so `vite.config.ts` appends `export { profileResponse }` to them.
+
+`ShortBio/` holds the ShortBio Angular build. Running `ng serve` in the ShortBio terminal opens a dialog with `<app-bio slug="rsotolongo">`, its `locale` following the dialog's language picker. `src/services/shortBioElement.ts` finds the hashed `ShortBio/browser/main-*.js` with `import.meta.glob` and imports it only when the dialog opens, which registers the `app-bio` custom element; `vite.config.ts` tells Vue to treat `app-bio` as a custom element. The element renders in a shadow root, so its styles and the workspace styles stay apart, and it requests `/v1/profile/{slug}` through the dev server proxy, falling back to its bundled profile.
+
+To pick up newer Business Card or ShortBio output, run `git submodule update --remote vendor/RS.ResumeApps` and commit the new submodule commit.
 
 ## Mobile
 
