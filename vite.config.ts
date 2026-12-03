@@ -79,7 +79,7 @@ function apiProxies(mode: string) {
 export default defineConfig(({ mode }) => ({
   server: { proxy: apiProxies(mode) },
   plugins: [
-    vue(),
+    vue({ template: { compilerOptions: { isCustomElement: (tag) => tag === 'app-bio' } } }),
     {
       name: 'application-folders',
       transform(code, id) {

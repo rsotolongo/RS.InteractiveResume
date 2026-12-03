@@ -7,6 +7,7 @@ import {
 } from '../data/terminalCommands.js'
 import BusinessCard from './BusinessCard.vue'
 import SelectMenu from './SelectMenu.vue'
+import ShortBio from './ShortBio.vue'
 import TerminalOutputLineView from './TerminalOutputLine.vue'
 
 type HelpRow = { name: string; description: string }
@@ -201,7 +202,10 @@ function submit() {
 
   <dialog
     ref="resultDialog"
-    :class="{ 'business-card-result': application === 'BusinessCard' }"
+    :class="{
+      'business-card-result': application === 'BusinessCard',
+      'short-bio-result': application === 'ShortBio',
+    }"
     aria-labelledby="terminal-result-title"
     @click.self="dismissResultBackdrop"
     @close="closeResult"
@@ -219,6 +223,11 @@ function submit() {
         ref="businessCard"
         slug="rsotolongo"
         portfolioUrl="https://github.com/rsotolongo"
+        :locale="selectedLocale"
+      />
+      <ShortBio
+        v-else-if="result && application === 'ShortBio'"
+        slug="rsotolongo"
         :locale="selectedLocale"
       />
       <pre
@@ -337,6 +346,9 @@ dialog {
 }
 .business-card-result {
   width: min(800px, calc(100% - 32px));
+}
+.short-bio-result {
+  width: min(900px, calc(100% - 32px));
 }
 dialog[open] {
   display: flex;

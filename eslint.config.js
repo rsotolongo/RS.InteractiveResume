@@ -11,6 +11,7 @@ export default [
       'dist/**',
       'test-results/**',
       'playwright-report/**',
+      'vendor/**',
       'src/data/contentResponse.js',
       'src/data/terminalCommands.js',
       'src/data/profileResponse.*.js',

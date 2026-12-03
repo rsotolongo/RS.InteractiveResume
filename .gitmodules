@@ -1,0 +1,4 @@
+[submodule "vendor/RS.ResumeApps"]
+	path = vendor/RS.ResumeApps
+	url = https://github.com/rsotolongo/RS.ResumeApps.git
+	branch = dist

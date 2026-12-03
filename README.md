@@ -2,6 +2,8 @@
 
 A Visual Studio-style interactive resume built with Vue 3, TypeScript and Vite.
 
+Clone with `git clone --recurse-submodules`, or run `git submodule update --init` in an existing clone (the submodule is private, so this needs GitHub access to `rsotolongo/RS.ResumeApps`).
+
 ## Scripts
 
 | Command             | Purpose                                       |
@@ -13,6 +15,12 @@ A Visual Studio-style interactive resume built with Vue 3, TypeScript and Vite.
 | `npm test`          | Unit tests (Vitest)                           |
 | `npm run test:e2e`  | Playwright end-to-end and accessibility tests |
 
+## Short Bio
+
+`vendor/RS.ResumeApps` is a git submodule tracking the `dist` branch of `rsotolongo/RS.ResumeApps`, which holds the ShortBio Angular build. Running `ng serve` in the ShortBio terminal opens a dialog with `<app-bio slug="rsotolongo">`, its `locale` following the dialog's language picker. `src/services/shortBioElement.ts` finds the hashed `ShortBio/browser/main-*.js` with `import.meta.glob` and imports it only when the dialog opens, which registers the `app-bio` custom element; `vite.config.ts` tells Vue to treat `app-bio` as a custom element. The element renders in a shadow root, so its styles and the workspace styles stay apart, and it requests `/v1/profile/{slug}` through the dev server proxy, falling back to its bundled profile.
+
+To pick up a newer ShortBio build, run `git submodule update --remote vendor/RS.ResumeApps` and commit the new submodule commit.
+
 ## Mobile
 
 The layout adapts below 768px with 44px touch targets and safe-area insets. The app ships a web app manifest, an `apple-touch-icon` and a `theme-color` that follows the selected theme, so it can be added to a home screen. Hover styles apply only on hover-capable devices.
@@ -23,7 +31,7 @@ The target is [WCAG 2.2](https://www.w3.org/TR/WCAG22/) Level AA.
 
 Automated coverage (`e2e/accessibility.spec.ts`):
 
-- axe-core scans with the `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` and best-practice tags across the menus, dialogs, Preferences, both themes, the terminal and the Business Card.
+- axe-core scans with the `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` and best-practice tags across the menus, dialogs, Preferences, both themes, the terminal, the Business Card and the Short Bio.
 - Keyboard navigation, focus restoration after dialogs and menus close, and a visible focus indicator.
 - Reflow at 320 CSS pixels, 200% zoom, and portrait and landscape orientations, plus text-spacing overrides.
 - Forced-colors (high contrast) mode.

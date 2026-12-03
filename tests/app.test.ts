@@ -74,8 +74,9 @@ describe('App', () => {
         'AppsContent',
         'BusinessCard',
         'LinkedInProfile',
+        'ShortBio',
       ])
-      expect(dialog.findAll('label .folder-icon')).toHaveLength(3)
+      expect(dialog.findAll('label .folder-icon')).toHaveLength(4)
       expect(dialog.get('button[type=submit]').attributes('disabled')).toBeDefined()
       expect(wrapper.get('.explorer').text()).toContain('No folder opened')
 

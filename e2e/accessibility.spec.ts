@@ -89,6 +89,51 @@ test('mobile workspace and result dialog are accessible at 320 CSS pixels', asyn
   await expect(command).toBeFocused()
 })
 
+for (const viewport of [
+  { name: 'desktop', width: 1280, height: 800 },
+  { name: 'mobile', width: 320, height: 650 },
+]) {
+  test(`ng serve shows the ShortBio element accessibly on ${viewport.name}`, async ({
+    page,
+  }, info) => {
+    await page.route('**/v1/content', (route) =>
+      route.fulfill({
+        json: [
+          {
+            name: 'ShortBio',
+            folder_content: {
+              name: 'ShortBio',
+              type: 'folder',
+              folder_content: [{ name: 'main.ts', type: 'file', file_content: ['// Sample'] }],
+            },
+          },
+        ],
+      }),
+    )
+    await page.addInitScript(() => localStorage.setItem('lastApplication', 'ShortBio'))
+    await page.setViewportSize(viewport)
+    await page.goto('/')
+    const command = page.getByRole('textbox', { name: 'Terminal command for ShortBio' })
+    await command.fill('ng serve')
+    await command.press('Enter')
+
+    const result = page.getByRole('dialog', { name: 'Short Bio' })
+    const bio = result.locator('app-bio')
+    await expect(bio.getByRole('heading', { level: 1 })).toHaveText('Ricardo Sotolongo')
+    await expect(bio.getByRole('heading', { level: 2 }).first()).toHaveText('Summary')
+    await expect(result.getByRole('button', { name: 'Close' })).toBeFocused()
+    await expectAccessible(page, `ShortBio dialog on ${viewport.name}`)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width)
+    await page.screenshot({ path: info.outputPath(`short-bio-${viewport.name}.png`) })
+
+    await result.getByRole('combobox').click()
+    await page.getByRole('option', { name: 'Spanish' }).click()
+    await expect(bio.getByRole('heading', { level: 2 }).first()).toHaveText('Resumen')
+    await page.keyboard.press('Escape')
+    await expect(command).toBeFocused()
+  })
+}
+
 test('menus and dialogs support keyboard navigation and restore focus', async ({ page }, info) => {
   await page.goto('/')
   const file = page.getByRole('button', { name: 'File', exact: true })

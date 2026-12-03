@@ -856,5 +856,48 @@ const terminalCommands = [
                 ]
             }
         ]
+    },
+    {
+        application: "ShortBio",
+        name: "Short Bio",
+        locales: ["en", "es"],
+        commands: [
+            {
+                input: "ng serve",
+                description: "Simulate starting the development server.",
+                output: [
+                    "❯ Building...",
+                    "✔ Building...",
+                    "Initial chunk files | Names              |  Raw size",
+                    "main.js             | main               |  58.07 kB | ",
+                    "chunk-VUJOFXKG.js   | -                  | 987 bytes | ",
+                    "styles.css          | styles             | 413 bytes | ",
+                    "",
+                    "                    | Initial total      |  59.47 kB",
+                    "",
+                    "Lazy chunk files    | Names              |  Raw size",
+                    "chunk-HAB5JGOM.js   | profileResponse-es |  28.02 kB | ",
+                    "chunk-6PGDIXMJ.js   | profileResponse-en |  24.75 kB | ",
+                    "",
+                    "Application bundle generation complete. [1.607 seconds]",
+                    "",
+                    "Watch mode enabled. Watching for file changes...",
+                    "NOTE: Raw file sizes do not reflect development server per-request transformations.",
+                    [
+                        { text: "  " },
+                        { text: "➜", color: "green" },
+                        { text: "  " },
+                        { text: "Local", bold: true },
+                        { text: ":   " },
+                        { text: "http://localhost:", color: "cyan" },
+                        { text: "4200", color: "cyan", bold: true },
+                        { text: "/", color: "cyan" },
+                    ],
+                ],
+                instructions: [
+                    "showResultDialog = true",
+                ]
+            }
+        ]
     }
 ]

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { toPng } from 'html-to-image'
 import TerminalPanel from '../src/components/TerminalPanel.vue'
+import { loadShortBio } from '../src/services/shortBioElement'
 
 vi.mock('html-to-image', () => ({
   toPng: vi.fn().mockResolvedValue('data:image/png;base64,Y2FyZA=='),
@@ -10,6 +11,7 @@ vi.mock('html-to-image', () => ({
 vi.mock('qrcode', () => ({
   toDataURL: vi.fn().mockResolvedValue('data:image/png;base64,cXI='),
 }))
+vi.mock('../src/services/shortBioElement', () => ({ loadShortBio: vi.fn() }))
 
 describe('TerminalPanel', () => {
   beforeEach(() => {
@@ -115,6 +117,50 @@ describe('TerminalPanel', () => {
     await dialog.trigger('click', { clientX: 10, clientY: 10 })
     expect(close).toHaveBeenCalledOnce()
     expect(wrapper.get('[role=log]').text()).toMatch(/http:\/\/localhost:\d+\//)
+    wrapper.unmount()
+  })
+
+  it('renders the ShortBio element after ng serve and follows the chosen language', async () => {
+    vi.mocked(loadShortBio).mockResolvedValue()
+    const wrapper = mount(TerminalPanel, { props: { application: 'ShortBio' } })
+    const show = vi.fn()
+    const dialog = wrapper.get('dialog')
+    dialog.element.showModal = show
+    await wrapper.get('input').setValue('ng serve')
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    await nextTick()
+
+    expect(show).toHaveBeenCalledOnce()
+    expect(dialog.classes()).toContain('short-bio-result')
+    expect(wrapper.get('h2').text()).toBe('Short Bio')
+    expect(loadShortBio).toHaveBeenCalledOnce()
+    const bio = dialog.get('app-bio')
+    expect(bio.attributes('slug')).toBe('rsotolongo')
+    expect(bio.attributes('locale')).toBe('en')
+
+    await wrapper.get('button[role=combobox]').trigger('click')
+    await wrapper.findAll('[role=option]')[1].trigger('click')
+    expect(dialog.get('app-bio').attributes('locale')).toBe('es')
+    expect(dialog.find('.result-actions button[type=button]').exists()).toBe(false)
+    expect(wrapper.get('[role=log]').text()).toContain('http://localhost:4200/')
+    wrapper.unmount()
+  })
+
+  it('reports a ShortBio element that fails to load', async () => {
+    const failure = new Error('missing bundle')
+    vi.mocked(loadShortBio).mockRejectedValue(failure)
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const wrapper = mount(TerminalPanel, { props: { application: 'ShortBio' } })
+    wrapper.get('dialog').element.showModal = vi.fn()
+    await wrapper.get('input').setValue('ng serve')
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    await nextTick()
+
+    expect(wrapper.get('[role=alert]').text()).toBe('Could not load the short bio.')
+    expect(wrapper.find('app-bio').exists()).toBe(false)
+    expect(logged).toHaveBeenCalledWith('short_bio_load_failed', failure)
     wrapper.unmount()
   })
 
