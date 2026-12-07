@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest'
+import { documentBlocks, exportBio, toXml } from '../src/services/shortBioExport'
+import { toBioProfile } from '../src/services/shortBioProfile'
+
+const source = {
+  slug: 'rsotolongo',
+  fullName: 'Ricardo <Sotolongo> & Co',
+  headline: 'Software Engineer',
+  location: 'Miami',
+  contact: { email: 'a@b.c', phone: null, websiteUrl: 'https://example.com' },
+  about: [
+    { kind: 'Summary', body: 'Builds things.' },
+    { kind: 'Specialty', body: 'Ignored.' },
+  ],
+  skills: [{ name: 'C#' }, { name: 'Vue' }],
+  experiences: [
+    {
+      companyName: 'Zillow',
+      title: 'Engineer',
+      location: 'Remote',
+      summary: null,
+      startDate: '2021-04-01',
+      endDate: null,
+      highlights: ['Shipped', ' '],
+    },
+  ],
+  educations: [
+    {
+      schoolName: 'Tokyo Tech',
+      degree: 'Ph.D.',
+      fieldOfStudy: 'CS',
+      startYear: 2007,
+      endYear: 2011,
+    },
+  ],
+  projects: [],
+}
+
+const profile = () => {
+  const parsed = toBioProfile(source, 'en')
+  if (!parsed) throw new Error('profile expected')
+  return parsed
+}
+
+describe('toBioProfile', () => {
+  it('toBioProfile_missingFullName_returnsNull', () => {
+    expect(toBioProfile({ contact: {} }, 'en')).toBeNull()
+  })
+
+  it('toBioProfile_validSource_keepsDisplayedSections', () => {
+    const parsed = profile()
+    expect(parsed.summary).toBe('Builds things.')
+    expect(parsed.skills).toEqual(['C#', 'Vue'])
+    expect(parsed.experiences[0]).toMatchObject({
+      period: 'Apr 2021 - Present',
+      details: ['Shipped'],
+    })
+    expect(parsed.educations[0]).toMatchObject({ title: 'Ph.D. - CS', period: '2007 - 2011' })
+  })
+})
+
+describe('ShortBio export', () => {
+  it('toXml_specialCharacters_areEscaped', () => {
+    const xml = toXml(profile())
+    expect(xml).toContain('<fullName>Ricardo &lt;Sotolongo&gt; &amp; Co</fullName>')
+    expect(xml).toContain('<phone></phone>')
+    expect(xml).toContain('<skills>\n    <skill>C#</skill>')
+  })
+
+  it('documentBlocks_spanishLocale_usesSpanishHeadings', () => {
+    const blocks = documentBlocks({ ...profile(), locale: 'es' })
+    expect(blocks.filter((block) => block.kind === 'heading').map((block) => block.text)).toEqual([
+      'Resumen',
+      'Habilidades',
+      'Experiencia',
+      'Educación',
+    ])
+  })
+
+  it.each([
+    ['json', 'application/json'],
+    ['xml', 'application/xml'],
+  ])('exportBio_%s_returnsTypedBlob', async (format, type) => {
+    const blob = await exportBio(format, profile())
+    expect(blob.type).toBe(type)
+    expect(blob.size).toBeGreaterThan(0)
+  })
+
+  it.each(['pdf', 'docx'])('exportBio_%s_returnsNonEmptyBlob', async (format) => {
+    const blob = await exportBio(format, profile())
+    expect(blob.size).toBeGreaterThan(500)
+  })
+
+  it('exportBio_unknownFormat_rejects', async () => {
+    await expect(exportBio('rtf', profile())).rejects.toThrow('Unsupported download format: rtf')
+  })
+})

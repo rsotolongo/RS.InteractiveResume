@@ -6,6 +6,11 @@ import {
   type TerminalOutputLine,
 } from '../data/terminalCommands.js'
 import BusinessCard from '../../vendor/RS.ResumeApps/BusinessCard/components/BusinessCard.vue'
+import { saveBlob, saveLink } from '../services/download'
+import { resolveOutput } from '../services/placeholders'
+import { exportBio } from '../services/shortBioExport'
+import { loadBioProfile } from '../services/shortBioProfile'
+import DownloadButton from './DownloadButton.vue'
 import SelectMenu from './SelectMenu.vue'
 import ShortBio from './ShortBio.vue'
 import TerminalOutputLineView from './TerminalOutputLine.vue'
@@ -26,6 +31,7 @@ const locales = computed(() => applicationEntry.value?.locales ?? [])
 const localeOptions = computed(() =>
   locales.value.map((code) => ({ value: code, label: localeNames[code] ?? code })),
 )
+const downloadFormats = computed(() => applicationEntry.value?.downloadFormats ?? [])
 const selectedLocale = ref('en')
 const generalCommands = {
   clear: 'Clear the terminal.',
@@ -84,20 +90,33 @@ function dismissResultBackdrop(event: MouseEvent) {
   }
 }
 
-async function downloadCard() {
+async function exportCard(format: string, fileName: string) {
   const card = businessCard.value?.downloadTarget
-  if (card && !downloading.value) {
+  if (!card) throw new Error('The business card is not ready to download')
+  const { toJpeg, toPng } = await import('html-to-image')
+  const options = { pixelRatio: 2, skipFonts: true, backgroundColor: '#ffffff' }
+  saveLink(format === 'jpg' ? await toJpeg(card, options) : await toPng(card, options), fileName)
+}
+
+async function exportBioFile(format: string, fileName: string) {
+  const profile = await loadBioProfile('rsotolongo', selectedLocale.value)
+  saveBlob(await exportBio(format, profile), fileName)
+}
+
+async function downloadResult(format: string) {
+  if (!downloading.value) {
     downloadError.value = false
     downloading.value = true
+    const base =
+      'ricardo-sotolongo-' + (props.application === 'ShortBio' ? 'short-bio' : 'business-card')
     try {
-      const { toPng } = await import('html-to-image')
-      const image = await toPng(card, { pixelRatio: 2, skipFonts: true })
-      const link = document.createElement('a')
-      link.href = image
-      link.download = 'ricardo-sotolongo-business-card.png'
-      link.click()
+      if (props.application === 'ShortBio') {
+        await exportBioFile(format, `${base}-${selectedLocale.value}.${format}`)
+      } else {
+        await exportCard(format, `${base}.${format}`)
+      }
     } catch (error) {
-      console.error('Business card PNG export failed', error)
+      console.error('result_download_failed', { format, error })
       downloadError.value = true
     } finally {
       downloading.value = false
@@ -143,7 +162,8 @@ function submit() {
     } else if (entered === 'help') {
       runCommand(entered, ['', [{ text: 'Available commands', bold: true }], '', ...helpRows.value])
     } else if (command) {
-      runCommand(command.input, command.output, command)
+      const resolved = { ...command, output: resolveOutput(command.output, new Date()) }
+      runCommand(resolved.input, resolved.output, resolved)
     } else {
       runCommand(entered, [
         [{ text: 'Command not available for ' + props.application + '.', color: 'red' }],
@@ -234,16 +254,17 @@ function submit() {
         v-else-if="result"
       ><template v-for="(line, index) in result.output" :key="index"><TerminalOutputLineView :line="line" />{{ index < result.output.length - 1 ? '\n' : '' }}</template></pre>
     </div>
-    <p v-if="downloadError" class="error" role="alert">Could not download the business card.</p>
+    <p v-if="downloadError" class="error" role="alert">
+      Could not download the {{ resultTitle?.toLowerCase() }}.
+    </p>
     <form method="dialog" class="result-actions">
-      <button
-        v-if="application === 'BusinessCard'"
-        type="button"
-        :disabled="downloading || !businessCard?.downloadTarget"
-        @click="downloadCard"
-      >
-        {{ downloading ? 'Preparing…' : 'Download' }}
-      </button>
+      <DownloadButton
+        v-if="downloadFormats.length"
+        :formats="downloadFormats"
+        :busy="downloading"
+        :disabled="application === 'BusinessCard' && !businessCard?.downloadTarget"
+        @download="downloadResult"
+      />
       <button type="submit" autofocus>Close</button>
     </form>
   </dialog>

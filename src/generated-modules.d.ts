@@ -27,6 +27,7 @@ declare module '*/data/terminalCommands.js' {
     application: string
     name?: string
     locales?: string[]
+    downloadFormats?: string[]
     commands: TerminalCommand[]
   }
 

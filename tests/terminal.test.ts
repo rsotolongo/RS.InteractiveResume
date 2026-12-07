@@ -1,17 +1,22 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import { toPng } from 'html-to-image'
+import { toJpeg, toPng } from 'html-to-image'
 import TerminalPanel from '../src/components/TerminalPanel.vue'
 import { loadShortBio } from '../src/services/shortBioElement'
+import { exportBio } from '../src/services/shortBioExport'
+import { loadBioProfile } from '../src/services/shortBioProfile'
 
 vi.mock('html-to-image', () => ({
   toPng: vi.fn().mockResolvedValue('data:image/png;base64,Y2FyZA=='),
+  toJpeg: vi.fn().mockResolvedValue('data:image/jpeg;base64,Y2FyZA=='),
 }))
 vi.mock('qrcode', () => ({
   toDataURL: vi.fn().mockResolvedValue('data:image/png;base64,cXI='),
 }))
 vi.mock('../src/services/shortBioElement', () => ({ loadShortBio: vi.fn() }))
+vi.mock('../src/services/shortBioExport', () => ({ exportBio: vi.fn() }))
+vi.mock('../src/services/shortBioProfile', () => ({ loadBioProfile: vi.fn() }))
 
 describe('TerminalPanel', () => {
   beforeEach(() => {
@@ -142,8 +147,75 @@ describe('TerminalPanel', () => {
     await wrapper.get('button[role=combobox]').trigger('click')
     await wrapper.findAll('[role=option]')[1].trigger('click')
     expect(dialog.get('app-bio').attributes('locale')).toBe('es')
-    expect(dialog.find('.result-actions button[type=button]').exists()).toBe(false)
+    expect(dialog.findAll('[role=menuitem]').map((item) => item.text())).toEqual([
+      'PDF',
+      'DOCX',
+      'JSON',
+      'XML',
+    ])
     expect(wrapper.get('[role=log]').text()).toContain('http://localhost:4200/')
+    wrapper.unmount()
+  })
+
+  it('downloads the card in the format chosen from the arrow menu', async () => {
+    const wrapper = mount(TerminalPanel, { props: { application: 'BusinessCard' } })
+    const dialog = wrapper.get('dialog')
+    dialog.element.showModal = vi.fn()
+    await wrapper.get('input').setValue('npm run dev')
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    await nextTick()
+
+    const link = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    try {
+      const toggle = dialog.get('button[aria-haspopup=menu]')
+      await vi.waitFor(() => expect(toggle.attributes('disabled')).toBeUndefined())
+      expect(toggle.attributes('aria-expanded')).toBe('false')
+      await toggle.trigger('click')
+      expect(toggle.attributes('aria-expanded')).toBe('true')
+      await dialog.findAll('[role=menuitem]')[1].trigger('click')
+      await vi.waitFor(() => expect(link).toHaveBeenCalledOnce())
+      expect(toJpeg).toHaveBeenCalledOnce()
+      expect(link.mock.contexts[0]).toMatchObject({
+        download: 'ricardo-sotolongo-business-card.jpg',
+      })
+    } finally {
+      link.mockRestore()
+    }
+    wrapper.unmount()
+  })
+
+  it('exports the ShortBio profile in the first listed format and the chosen language', async () => {
+    vi.mocked(loadShortBio).mockResolvedValue()
+    vi.mocked(loadBioProfile).mockResolvedValue({ fullName: 'Ricardo Sotolongo' } as never)
+    vi.mocked(exportBio).mockResolvedValue(new Blob(['x']))
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }),
+    )
+    const wrapper = mount(TerminalPanel, { props: { application: 'ShortBio' } })
+    const dialog = wrapper.get('dialog')
+    dialog.element.showModal = vi.fn()
+    await wrapper.get('input').setValue('ng serve')
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    await nextTick()
+    await wrapper.get('button[role=combobox]').trigger('click')
+    await wrapper.findAll('[role=option]')[1].trigger('click')
+
+    const link = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    try {
+      await dialog.get('.download-main').trigger('click')
+      await vi.waitFor(() => expect(link).toHaveBeenCalledOnce())
+      expect(loadBioProfile).toHaveBeenCalledWith('rsotolongo', 'es')
+      expect(exportBio).toHaveBeenCalledWith('pdf', expect.anything())
+      expect(link.mock.contexts[0]).toMatchObject({
+        download: 'ricardo-sotolongo-short-bio-es.pdf',
+      })
+    } finally {
+      link.mockRestore()
+      vi.unstubAllGlobals()
+    }
     wrapper.unmount()
   })
 
@@ -165,17 +237,15 @@ describe('TerminalPanel', () => {
   })
 
   it('titles the dialog with the application name and offers a language picker', async () => {
-    const fetch = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(new Response(null, { status: 503 }))
-    const wrapper = mount(TerminalPanel, { props: { application: 'BusinessCard' } })
+    vi.mocked(loadShortBio).mockResolvedValue()
+    const wrapper = mount(TerminalPanel, { props: { application: 'ShortBio' } })
     wrapper.get('dialog').element.showModal = vi.fn()
-    await wrapper.get('input').setValue('npm run dev')
+    await wrapper.get('input').setValue('ng serve')
     await wrapper.get('form').trigger('submit')
     await vi.runAllTimersAsync()
     await nextTick()
 
-    expect(wrapper.get('h2').text()).toBe('Business Card')
+    expect(wrapper.get('h2').text()).toBe('Short Bio')
     const trigger = wrapper.get('button[role=combobox]')
     expect(wrapper.get('label[for=terminal-result-locale]').text()).toBe('Language:')
     expect(trigger.text()).toBe('English')
@@ -185,12 +255,30 @@ describe('TerminalPanel', () => {
 
     await options[1].trigger('click')
     expect(trigger.text()).toBe('Spanish')
-    await vi.waitFor(() =>
-      expect(fetch).toHaveBeenLastCalledWith(
-        '/v1/profile/rsotolongo?locale=es',
-        expect.any(Object),
-      ),
-    )
+    wrapper.unmount()
+  })
+
+  it('prints the current time instead of the recorded one', async () => {
+    vi.setSystemTime(new Date(2026, 5, 1, 14, 5, 9))
+    const wrapper = mount(TerminalPanel, { props: { application: 'ShortBio' } })
+    await wrapper.get('input').setValue('ng test')
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    expect(wrapper.get('[role=log]').text()).toContain('Start at  14:05:09')
+    expect(wrapper.get('[role=log]').text()).not.toContain('{{')
+    wrapper.unmount()
+  })
+
+  it('titles the Business Card dialog without a language picker', async () => {
+    const wrapper = mount(TerminalPanel, { props: { application: 'BusinessCard' } })
+    wrapper.get('dialog').element.showModal = vi.fn()
+    await wrapper.get('input').setValue('npm run dev')
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    await nextTick()
+
+    expect(wrapper.get('h2').text()).toBe('Business Card')
+    expect(wrapper.find('button[role=combobox]').exists()).toBe(false)
     wrapper.unmount()
   })
 

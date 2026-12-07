@@ -56,7 +56,7 @@ const terminalCommands = [
                     ],
                     [
                         { text: "INFO", color: "cyan" },
-                        { text: "  autosaved config (load with --resume flag)  {\"file\":\"%APPDATA%\\\\Caddy\\\\autosave.json\"}" },
+                        { text: "  autosaved config (load with --resume flag)  {\"file\":\"/home/user/.config/caddy/autosave.json\"}" },
                     ],
                     [
                         { text: "INFO", color: "cyan" },
@@ -64,7 +64,7 @@ const terminalCommands = [
                     ],
                     [
                         { text: "INFO", color: "cyan" },
-                        { text: "  tls  storage cleaning happened too recently; skipping for now  {\"storage\":\"FileStorage:%APPDATA%\\\\Caddy\",\"try_again_in\":86400}" },
+                        { text: "  tls  storage cleaning happened too recently; skipping for now  {\"storage\":\"FileStorage:/home/user/.local/share/caddy\",\"try_again_in\":86400}" },
                     ],
                     [
                         { text: "INFO", color: "cyan" },
@@ -318,7 +318,7 @@ const terminalCommands = [
     {
         application: "BusinessCard",
         name: "Business Card",
-        locales: ["en", "es"],
+        downloadFormats: ["png", "jpg"],
         commands: [
             {
                 input: "npm audit",
@@ -685,7 +685,7 @@ const terminalCommands = [
                     ],
                     "",
                     [
-                        { text: "9:03:05 PM", dim: true },
+                        { text: "{{time}}", dim: true },
                         { text: " " },
                         { text: "[vite]", color: "cyan", bold: true },
                         { text: " " },
@@ -697,7 +697,7 @@ const terminalCommands = [
                         { text: "ok", color: "green" },
                         { text: " " },
                         { text: "1 ", dim: true },
-                        { text: "e2e\\card.spec.js:5:3 › public card, keyboard and accessibility at 1280px" },
+                        { text: "e2e/card.spec.js:5:3 › public card, keyboard and accessibility at 1280px" },
                         { text: " (1.1s)", dim: true },
                     ],
                     [
@@ -705,7 +705,7 @@ const terminalCommands = [
                         { text: "ok", color: "green" },
                         { text: " " },
                         { text: "2 ", dim: true },
-                        { text: "e2e\\status.spec.js:11:3 › announces loading and Profile unavailable. in the same pre-existing live region" },
+                        { text: "e2e/status.spec.js:11:3 › announces loading and Profile unavailable. in the same pre-existing live region" },
                         { text: " (1.2s)", dim: true },
                     ],
                     [
@@ -713,7 +713,7 @@ const terminalCommands = [
                         { text: "ok", color: "green" },
                         { text: " " },
                         { text: "4 ", dim: true },
-                        { text: "e2e\\status.spec.js:11:3 › announces loading and Profile loaded. in the same pre-existing live region" },
+                        { text: "e2e/status.spec.js:11:3 › announces loading and Profile loaded. in the same pre-existing live region" },
                         { text: " (494ms)", dim: true },
                     ],
                     [
@@ -721,7 +721,7 @@ const terminalCommands = [
                         { text: "ok", color: "green" },
                         { text: " " },
                         { text: "3 ", dim: true },
-                        { text: "e2e\\card.spec.js:5:3 › public card, keyboard and accessibility at 320px" },
+                        { text: "e2e/card.spec.js:5:3 › public card, keyboard and accessibility at 320px" },
                         { text: " (884ms)", dim: true },
                     ],
                     [
@@ -729,7 +729,7 @@ const terminalCommands = [
                         { text: "ok", color: "green" },
                         { text: " " },
                         { text: "5 ", dim: true },
-                        { text: "e2e\\card.spec.js:48:1 › keeps the bundled card visible without rendering fallback controls or copy" },
+                        { text: "e2e/card.spec.js:48:1 › keeps the bundled card visible without rendering fallback controls or copy" },
                         { text: " (199ms)", dim: true },
                     ],
                     [
@@ -737,7 +737,7 @@ const terminalCommands = [
                         { text: "ok", color: "green" },
                         { text: " " },
                         { text: "6 ", dim: true },
-                        { text: "e2e\\card.spec.js:62:1 › shows a live card with missing contact fields" },
+                        { text: "e2e/card.spec.js:62:1 › shows a live card with missing contact fields" },
                         { text: " (208ms)", dim: true },
                     ],
                     [
@@ -745,7 +745,7 @@ const terminalCommands = [
                         { text: "ok", color: "green" },
                         { text: " " },
                         { text: "7 ", dim: true },
-                        { text: "e2e\\card.spec.js:71:1 › contact actions reflow at 200% zoom" },
+                        { text: "e2e/card.spec.js:71:1 › contact actions reflow at 200% zoom" },
                         { text: " (323ms)", dim: true },
                     ],
                     [
@@ -753,7 +753,7 @@ const terminalCommands = [
                         { text: "ok", color: "green" },
                         { text: " " },
                         { text: "8 ", dim: true },
-                        { text: "e2e\\card.spec.js:91:1 › the filename stays inside the card at 200% text size" },
+                        { text: "e2e/card.spec.js:91:1 › the filename stays inside the card at 200% text size" },
                         { text: " (226ms)", dim: true },
                     ],
                     "",
@@ -786,42 +786,42 @@ const terminalCommands = [
                         { text: "net11.0", color: "cyan", bold: true },
                         { text: " " },
                         { text: "succeeded", color: "green", bold: true },
-                        { text: " (9.6s) → src\\LinkedInProfile.Domain\\bin\\Debug\\net11.0\\LinkedInProfile.Domain.dll" },
+                        { text: " (9.6s) → src/LinkedInProfile.Domain/bin/Debug/net11.0/LinkedInProfile.Domain.dll" },
                     ],
                     [
                         { text: "  LinkedInProfile.Application " },
                         { text: "net11.0", color: "cyan", bold: true },
                         { text: " " },
                         { text: "succeeded", color: "green", bold: true },
-                        { text: " (2.5s) → src\\LinkedInProfile.Application\\bin\\Debug\\net11.0\\LinkedInProfile.Application.dll" },
+                        { text: " (2.5s) → src/LinkedInProfile.Application/bin/Debug/net11.0/LinkedInProfile.Application.dll" },
                     ],
                     [
                         { text: "  LinkedInProfile.Infrastructure " },
                         { text: "net11.0", color: "cyan", bold: true },
                         { text: " " },
                         { text: "succeeded", color: "green", bold: true },
-                        { text: " (2.5s) → src\\LinkedInProfile.Infrastructure\\bin\\Debug\\net11.0\\LinkedInProfile.Infrastructure.dll" },
+                        { text: " (2.5s) → src/LinkedInProfile.Infrastructure/bin/Debug/net11.0/LinkedInProfile.Infrastructure.dll" },
                     ],
                     [
                         { text: "  LinkedInProfile.Infrastructure.Postgres " },
                         { text: "net11.0", color: "cyan", bold: true },
                         { text: " " },
                         { text: "succeeded", color: "green", bold: true },
-                        { text: " (2.4s) → src\\LinkedInProfile.Infrastructure.Postgres\\bin\\Debug\\net11.0\\LinkedInProfile.Infrastructure.Postgres.dll" },
+                        { text: " (2.4s) → src/LinkedInProfile.Infrastructure.Postgres/bin/Debug/net11.0/LinkedInProfile.Infrastructure.Postgres.dll" },
                     ],
                     [
                         { text: "  LinkedInProfile.Infrastructure.SQLite " },
                         { text: "net11.0", color: "cyan", bold: true },
                         { text: " " },
                         { text: "succeeded", color: "green", bold: true },
-                        { text: " (2.8s) → src\\LinkedInProfile.Infrastructure.SQLite\\bin\\Debug\\net11.0\\LinkedInProfile.Infrastructure.SQLite.dll" },
+                        { text: " (2.8s) → src/LinkedInProfile.Infrastructure.SQLite/bin/Debug/net11.0/LinkedInProfile.Infrastructure.SQLite.dll" },
                     ],
                     [
                         { text: "  LinkedInProfile.Api " },
                         { text: "net11.0", color: "cyan", bold: true },
                         { text: " " },
                         { text: "succeeded", color: "green", bold: true },
-                        { text: " (6.7s) → src\\LinkedInProfile.Api\\bin\\Debug\\net11.0\\LinkedInProfile.Api.dll" },
+                        { text: " (6.7s) → src/LinkedInProfile.Api/bin/Debug/net11.0/LinkedInProfile.Api.dll" },
                     ],
                     "",
                     [
@@ -861,6 +861,7 @@ const terminalCommands = [
         application: "ShortBio",
         name: "Short Bio",
         locales: ["en", "es"],
+        downloadFormats: ["pdf", "docx", "json", "xml"],
         commands: [
             {
                 input: "ng serve",
@@ -896,6 +897,87 @@ const terminalCommands = [
                 ],
                 instructions: [
                     "showResultDialog = true",
+                ]
+            },
+            {
+                input: "ng build",
+                description: "Build the ShortBio production bundle.",
+                output: [
+                    "❯ Building...",
+                    "✔ Building...",
+                    "Initial chunk files | Names              |  Raw size | Estimated transfer size",
+                    "main-BJ6WIJOD.js    | main               | 184.71 kB |                53.59 kB",
+                    "chunk-2NFLSA4Y.js   | -                  | 449 bytes |               449 bytes",
+                    "styles-YOIMXC3T.css | styles             | 228 bytes |               228 bytes",
+                    "",
+                    "                    | Initial total      | 185.39 kB |                54.26 kB",
+                    "",
+                    "Lazy chunk files    | Names              |  Raw size | Estimated transfer size",
+                    "chunk-SAVTW3ZA.js   | profileResponse-es |  26.99 kB |                 7.78 kB",
+                    "chunk-I27STHVW.js   | profileResponse-en |  23.72 kB |                 6.48 kB",
+                    "",
+                    "Application bundle generation complete. [9.884 seconds] - {{iso}}",
+                    "",
+                    "Output location: ./dist/ShortBio",
+                ]
+            },
+            {
+                input: "ng e2e",
+                description: "Run the ShortBio end-to-end tests.",
+                output: [
+                    "Initial chunk files | Names              |  Raw size | Estimated transfer size",
+                    "main-UFUJXB6P.js    | main               | 186.16 kB |                53.91 kB",
+                    "chunk-2NFLSA4Y.js   | -                  | 449 bytes |               449 bytes",
+                    "styles-YOIMXC3T.css | styles             | 228 bytes |               228 bytes",
+                    "",
+                    "                    | Initial total      | 186.84 kB |                54.59 kB",
+                    "",
+                    "Lazy chunk files    | Names              |  Raw size | Estimated transfer size",
+                    "chunk-SAVTW3ZA.js   | profileResponse-es |  26.99 kB |                 7.78 kB",
+                    "chunk-I27STHVW.js   | profileResponse-en |  23.72 kB |                 6.48 kB",
+                    "",
+                    "Application bundle generation complete. [1.807 seconds] - {{iso}}",
+                    "",
+                    "Watch mode enabled. Watching for file changes...",
+                    "NOTE: Raw file sizes do not reflect development server per-request transformations.",
+                    [{ text: "  " }, { text: "➜", color: "green" }, { text: "  Local:   http://localhost:4300/" }],
+                    [{ text: "  " }, { text: "➜", color: "green" }, { text: "  press h + enter to show help" }],
+                    "",
+                    "Running 6 tests using 1 worker",
+                    "",
+                    [{ text: "  " }, { text: "✓", color: "green" }, { text: "  1 e2e/resume.spec.ts:9:3 › renders the bundled profile accessibly at 1280px (979ms)" }],
+                    [{ text: "  " }, { text: "✓", color: "green" }, { text: "  2 e2e/resume.spec.ts:9:3 › renders the bundled profile accessibly at 320px (701ms)" }],
+                    [{ text: "  " }, { text: "✓", color: "green" }, { text: "  3 e2e/resume.spec.ts:50:1 › uses the profile photo as the favicon (164ms)" }],
+                    [{ text: "  " }, { text: "✓", color: "green" }, { text: "  4 e2e/resume.spec.ts:62:1 › prints on a single US Letter page (370ms)" }],
+                    [{ text: "  " }, { text: "✓", color: "green" }, { text: "  5 e2e/resume.spec.ts:72:1 › renders the live profile from the API (135ms)" }],
+                    [{ text: "  " }, { text: "✓", color: "green" }, { text: "  6 e2e/resume.spec.ts:99:1 › logs the API failure and shows the bundled profile (180ms)" }],
+                    "",
+                    [{ text: "  " }, { text: "6 passed", color: "green", bold: true }, { text: " (8.5s)", color: "muted" }],
+                ]
+            },
+            {
+                input: "ng lint",
+                description: "Lint the ShortBio sources.",
+                output: [
+                    "Linting \"ShortBio\"...",
+                    "",
+                    "All files pass linting.",
+                ]
+            },
+            {
+                input: "ng test",
+                description: "Run the ShortBio unit tests.",
+                output: [
+                    "❯ Building...",
+                    "✔ Building...",
+                    "Application bundle generation complete. [1.822 seconds] - {{iso}}",
+                    "",
+                    " RUN  v5.1.2 ./RS.ResumeApps/ShortBio",
+                    "",
+                    " Test Files  6 passed (6)",
+                    "      Tests  41 passed (41)",
+                    "   Start at  {{time24}}",
+                    "   Duration  2.56s (environment 71%, setup 22%, tests 4%, transform 2%, import 1%, worker 1%)",
                 ]
             }
         ]

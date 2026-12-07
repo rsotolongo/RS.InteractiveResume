@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import hljs from 'highlight.js/lib/core'
 import csharp from 'highlight.js/lib/languages/csharp'
 import css from 'highlight.js/lib/languages/css'
+import dockerfile from 'highlight.js/lib/languages/dockerfile'
 import ini from 'highlight.js/lib/languages/ini'
 import javascript from 'highlight.js/lib/languages/javascript'
 import json from 'highlight.js/lib/languages/json'
@@ -12,10 +13,12 @@ import xml from 'highlight.js/lib/languages/xml'
 import 'highlight.js/styles/vs2015.css'
 import type { TreeNode } from '../types'
 import { fileType } from '../fileTypes'
+import { reindent } from '../services/indent'
 
 for (const [name, grammar] of Object.entries({
   csharp,
   css,
+  dockerfile,
   ini,
   javascript,
   json,
@@ -55,13 +58,17 @@ watch(
   { immediate: true },
 )
 
-const lineCount = computed(() => content.value?.split('\n').length ?? 0)
+const text = computed(() =>
+  content.value === null ? null : reindent(props.file.name, content.value),
+)
+
+const lineCount = computed(() => text.value?.split('\n').length ?? 0)
 
 const highlighted = computed(() => {
   const language = fileType(props.file.name).language
   // Highlight.js escapes source text before adding its syntax spans.
-  return content.value !== null && language
-    ? hljs.highlight(content.value, { language }).value
+  return text.value !== null && hljs.getLanguage(language)
+    ? hljs.highlight(text.value, { language }).value
     : null
 })
 </script>
@@ -74,7 +81,7 @@ const highlighted = computed(() => {
       <div class="line-numbers" aria-hidden="true">
         <div v-for="number in lineCount" :key="number">{{ number }}</div>
       </div>
-      <pre><code v-if="highlighted !== null" v-html="highlighted"></code><code v-else>{{ content }}</code></pre>
+      <pre><code v-if="highlighted !== null" v-html="highlighted"></code><code v-else>{{ text }}</code></pre>
     </div>
   </div>
 </template>
