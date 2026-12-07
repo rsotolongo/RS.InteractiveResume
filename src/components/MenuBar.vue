@@ -4,6 +4,12 @@ import profile from '../images/profile.jpg'
 
 const emit = defineEmits<{ openFolder: []; preferences: []; about: [] }>()
 
+const helpLinks = [
+  { label: 'Blog', href: 'https://blog.ricardosotolongo.com' },
+  { label: 'GitHub', href: 'https://github.com/rsotolongo' },
+  { label: 'LinkedIn', href: 'http://linkedin.com/in/rsotolongo' },
+]
+
 const open = ref<'file' | 'help' | null>(null)
 const root = ref<HTMLElement>()
 const fileButton = ref<HTMLButtonElement>()
@@ -73,6 +79,12 @@ onBeforeUnmount(() => {
         Help
       </button>
       <ul v-if="open === 'help'" id="help-menu" class="dropdown">
+        <li v-for="link in helpLinks" :key="link.label">
+          <a :href="link.href" target="_blank" rel="noopener noreferrer" @click="open = null">{{
+            link.label
+          }}</a>
+        </li>
+        <li class="separator" role="separator"></li>
         <li><button @click="run(() => emit('about'))">About</button></li>
       </ul>
     </div>
@@ -130,13 +142,24 @@ button {
   border: 1px solid var(--border);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
-.dropdown button {
+.separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border);
+}
+.dropdown button,
+.dropdown a {
+  display: block;
   width: 100%;
+  box-sizing: border-box;
   text-align: left;
   padding: 6px 20px;
+  color: inherit;
+  text-decoration: none;
 }
 @media (hover: hover) {
-  .dropdown button:hover {
+  .dropdown button:hover,
+  .dropdown a:hover {
     background: var(--accent);
     color: #fff;
   }
@@ -148,7 +171,8 @@ button {
   .top {
     padding: 0 16px;
   }
-  .dropdown button {
+  .dropdown button,
+  .dropdown a {
     padding: 12px 20px;
   }
 }

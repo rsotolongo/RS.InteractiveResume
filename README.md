@@ -31,7 +31,7 @@ The app requests `/v1/content` and `/v1/profile/{slug}` from the same origin. Vi
 
 ## Downloads
 
-Each entry in `src/data/terminalCommands.js` may list `downloadFormats`. The result dialog's Download button saves the shown content in the first format; its arrow lists the others. Business Card exports `png` and `jpg` with `html-to-image`. Short Bio loads the profile and builds `pdf` (`jspdf`), `docx` (`docx`), `json` and `xml` in the browser, in the language chosen in the dialog.
+Each entry in `src/data/terminalCommands.js` may list `downloadFormats`. The result dialog's Download button saves the shown content in the first format; its arrow lists the others. Business Card exports `png` and `jpg` with `html-to-image`. Short Bio loads the profile and builds `pdf` (`jspdf`), `docx` (`docx`), `json`, `xml` and `md` (Markdown) in the browser, in the language chosen in the dialog.
 
 ## File viewer indentation
 

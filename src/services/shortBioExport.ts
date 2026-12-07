@@ -1,6 +1,6 @@
 import type { BioEntry, BioProfile } from './shortBioProfile'
 
-export type BioFormat = 'pdf' | 'docx' | 'json' | 'xml'
+export type BioFormat = 'pdf' | 'docx' | 'json' | 'xml' | 'md'
 
 type Block =
   | { kind: 'title' | 'subtitle' | 'text' | 'bullet'; text: string }
@@ -102,6 +102,48 @@ export function toXml(profile: BioProfile): string {
   return '<?xml version="1.0" encoding="UTF-8"?>\n' + xmlNode('profile', profile, 0) + '\n'
 }
 
+const markdownUrl = /(https?:\/\/[^\s<>]*[^\s<>.,;:!?)\]]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/
+
+function markdownEscape(value: string): string {
+  return value
+    .replace(/\r\n?/g, NL)
+    .replace(/\n(?:[ \t]*\n){2,}/g, NL + NL)
+    .split(markdownUrl)
+    .map((part, index) =>
+      index % 2 ? `<${part}>` : part.replace(/[\\`*_[\]<>]/g, (char) => `\\${char}`),
+    )
+    .join('')
+}
+
+function markdownChunk(block: Block): string {
+  const text = markdownEscape(block.text)
+  const detail = 'detail' in block && block.detail ? NL + NL + markdownEscape(block.detail) : ''
+  const chunks: Record<Block['kind'], string> = {
+    title: `# ${text}`,
+    subtitle: text,
+    heading: `## ${text}`,
+    entry: `### ${text}${detail}`,
+    bullet: `- ${text}`,
+    text,
+  }
+  return chunks[block.kind]
+}
+
+export function toMarkdown(profile: BioProfile): string {
+  const chunks: string[] = []
+  let previous: Block['kind'] | null = null
+  for (const block of documentBlocks(profile)) {
+    const chunk = markdownChunk(block)
+    if (block.kind === 'bullet' && previous === 'bullet') {
+      chunks[chunks.length - 1] += NL + chunk
+    } else {
+      chunks.push(chunk)
+    }
+    previous = block.kind
+  }
+  return chunks.join(NL + NL) + NL
+}
+
 async function toPdf(profile: BioProfile): Promise<Blob> {
   const { jsPDF } = await import('jspdf')
   const pdf = new jsPDF({ unit: 'pt', format: 'a4' })
@@ -183,6 +225,7 @@ export async function exportBio(format: string, profile: BioProfile): Promise<Bl
   else if (format === 'docx') blob = await toDocx(profile)
   else if (format === 'json') blob = new Blob([toJson(profile)], { type: 'application/json' })
   else if (format === 'xml') blob = new Blob([toXml(profile)], { type: 'application/xml' })
+  else if (format === 'md') blob = new Blob([toMarkdown(profile)], { type: 'text/markdown' })
   else throw new RangeError('Unsupported download format: ' + format)
   return blob
 }

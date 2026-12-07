@@ -4,6 +4,9 @@ const types: Record<string, readonly [icon: string, language: string, color: str
   phtml: ['elephant', 'php', '#b9a8ff'],
   phpt: ['elephant', 'php', '#b9a8ff'],
   js: ['JS', 'javascript', '#e5d763'],
+  mjs: ['JS', 'javascript', '#e5d763'],
+  ts: ['TS', 'typescript', '#5aa9e6'],
+  css: ['css', 'css', '#7a8cf0'],
   'test.js': ['JS', 'javascript', '#ff945e'],
   'eslint.config.js': ['eslint', 'javascript', '#c291ef'],
   'vite.config.js': ['vite', 'javascript', '#d6db5f'],
@@ -43,6 +46,7 @@ const symbols: Partial<Record<string, string>> = {
   tsconfig:
     'M2.1 2.1h11.8v11.8H2.1z M4.2 7.3h3.5 M6 7.3v4.4 M11.8 7.3h-1.5a1.1 1.1 0 1 0 0 2.2h.5a1.1 1.1 0 1 1 0 2.2H9.2',
   csharp: 'M9.5 4.5a4 4 0 1 0 0 7 M12 6.5l-1 3.5 M14 6.5l-1 3.5 M10 7.6h5 M9.5 9h5',
+  css: 'M6.5 2.5 5.7 13.5 M10.3 2.5 9.5 13.5 M3 6h10.5 M2.5 10h10.5',
   json: 'M5.8 2.8H5c-1 0-1.4.6-1.4 1.5v2c0 1-.6 1.7-1.4 1.7.8 0 1.4.7 1.4 1.7v2c0 .9.4 1.5 1.4 1.5h.8 M10.2 2.8h.8c1 0 1.4.6 1.4 1.5v2c0 1 .6 1.7 1.4 1.7-.8 0-1.4.7-1.4 1.7v2c0 .9-.4 1.5-1.4 1.5h-.8',
   project: 'M4 11.8h.1 M4 8.5a3.3 3.3 0 0 1 3.3 3.3 M4 5.2a6.6 6.6 0 0 1 6.6 6.6',
   settings:

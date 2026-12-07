@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { documentBlocks, exportBio, toXml } from '../src/services/shortBioExport'
+import { documentBlocks, exportBio, toMarkdown, toXml } from '../src/services/shortBioExport'
 import { toBioProfile } from '../src/services/shortBioProfile'
 
 const source = {
@@ -67,6 +67,28 @@ describe('ShortBio export', () => {
     expect(xml).toContain('<skills>\n    <skill>C#</skill>')
   })
 
+  it('toMarkdown_profile_isLintCleanMarkdown', () => {
+    const markdown = toMarkdown(profile())
+    expect(markdown).toContain('# Ricardo \\<Sotolongo\\> & Co\n\nSoftware Engineer\n\n')
+    expect(markdown).toContain('<a@b.c> | <https://example.com>')
+    expect(markdown).toContain(
+      '\n\n## Experience\n\n### Engineer - Zillow\n\nApr 2021 - Present | Remote\n\n- Shipped\n',
+    )
+    expect(markdown).not.toMatch(/\n{3,}| +\n/)
+    expect(markdown.endsWith('\n')).toBe(true)
+  })
+
+  it('toMarkdown_multiLineSummary_collapsesConsecutiveBlankLines', () => {
+    const markdown = toMarkdown({ ...profile(), summary: 'One.\n\n\n\nTwo.' })
+    expect(markdown).toContain('One.\n\nTwo.')
+    expect(markdown).not.toMatch(/\n{3,}/)
+  })
+
+  it('toMarkdown_urlInsideParentheses_isWrappedWithoutTrailingPunctuation', () => {
+    const markdown = toMarkdown({ ...profile(), summary: 'See (https://x.io/a_b), now.' })
+    expect(markdown).toContain('See (<https://x.io/a_b>), now.')
+  })
+
   it('documentBlocks_spanishLocale_usesSpanishHeadings', () => {
     const blocks = documentBlocks({ ...profile(), locale: 'es' })
     expect(blocks.filter((block) => block.kind === 'heading').map((block) => block.text)).toEqual([
@@ -80,6 +102,7 @@ describe('ShortBio export', () => {
   it.each([
     ['json', 'application/json'],
     ['xml', 'application/xml'],
+    ['md', 'text/markdown'],
   ])('exportBio_%s_returnsTypedBlob', async (format, type) => {
     const blob = await exportBio(format, profile())
     expect(blob.type).toBe(type)

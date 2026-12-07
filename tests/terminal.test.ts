@@ -152,6 +152,7 @@ describe('TerminalPanel', () => {
       'DOCX',
       'JSON',
       'XML',
+      'MD',
     ])
     expect(wrapper.get('[role=log]').text()).toContain('http://localhost:4200/')
     wrapper.unmount()
@@ -177,7 +178,7 @@ describe('TerminalPanel', () => {
       await vi.waitFor(() => expect(link).toHaveBeenCalledOnce())
       expect(toJpeg).toHaveBeenCalledOnce()
       expect(link.mock.contexts[0]).toMatchObject({
-        download: 'ricardo-sotolongo-business-card.jpg',
+        download: 'Ricardo-Sotolongo-business-card.jpg',
       })
     } finally {
       link.mockRestore()
@@ -210,7 +211,7 @@ describe('TerminalPanel', () => {
       expect(loadBioProfile).toHaveBeenCalledWith('rsotolongo', 'es')
       expect(exportBio).toHaveBeenCalledWith('pdf', expect.anything())
       expect(link.mock.contexts[0]).toMatchObject({
-        download: 'ricardo-sotolongo-short-bio-es.pdf',
+        download: 'Ricardo-Sotolongo-short-bio-es.pdf',
       })
     } finally {
       link.mockRestore()

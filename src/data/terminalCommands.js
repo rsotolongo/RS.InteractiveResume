@@ -861,7 +861,7 @@ const terminalCommands = [
         application: "ShortBio",
         name: "Short Bio",
         locales: ["en", "es"],
-        downloadFormats: ["pdf", "docx", "json", "xml"],
+        downloadFormats: ["pdf", "docx", "json", "xml", "md"],
         commands: [
             {
                 input: "ng serve",

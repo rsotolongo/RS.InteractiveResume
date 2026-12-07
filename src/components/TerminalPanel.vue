@@ -108,7 +108,7 @@ async function downloadResult(format: string) {
     downloadError.value = false
     downloading.value = true
     const base =
-      'ricardo-sotolongo-' + (props.application === 'ShortBio' ? 'short-bio' : 'business-card')
+      'Ricardo-Sotolongo-' + (props.application === 'ShortBio' ? 'short-bio' : 'business-card')
     try {
       if (props.application === 'ShortBio') {
         await exportBioFile(format, `${base}-${selectedLocale.value}.${format}`)

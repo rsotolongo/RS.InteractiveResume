@@ -17,7 +17,17 @@ onMounted(() => dialog.value?.showModal())
       <h2 id="about-title">Interactive Resume</h2>
       <p>Version 0.1.0</p>
       <p>A minimal Visual Studio-style shell built with Vue.</p>
-      <button autofocus>OK</button>
+      <p>
+        <a
+          href="https://github.com/rsotolongo/RS.InteractiveResume"
+          target="_blank"
+          rel="noopener noreferrer"
+          >github.com/rsotolongo/RS.InteractiveResume</a
+        >
+      </p>
+      <div class="actions">
+        <button autofocus>OK</button>
+      </div>
     </form>
   </dialog>
 </template>
@@ -39,14 +49,22 @@ dialog {
 form {
   padding: 20px;
 }
+a {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
 h2 {
   margin: 0 0 8px;
   font-size: 16px;
 }
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
 button {
   min-width: var(--control-min-width);
   min-height: var(--control-height);
-  margin-top: 8px;
   padding: 0 20px;
   background: var(--accent);
   border: 0;

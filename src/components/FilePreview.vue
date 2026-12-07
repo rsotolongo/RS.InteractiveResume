@@ -9,6 +9,7 @@ import javascript from 'highlight.js/lib/languages/javascript'
 import json from 'highlight.js/lib/languages/json'
 import markdown from 'highlight.js/lib/languages/markdown'
 import php from 'highlight.js/lib/languages/php'
+import typescript from 'highlight.js/lib/languages/typescript'
 import xml from 'highlight.js/lib/languages/xml'
 import 'highlight.js/styles/vs2015.css'
 import type { TreeNode } from '../types'
@@ -24,6 +25,7 @@ for (const [name, grammar] of Object.entries({
   json,
   markdown,
   php,
+  typescript,
   xml,
 })) {
   hljs.registerLanguage(name, grammar)
