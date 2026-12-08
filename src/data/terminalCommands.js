@@ -1,6 +1,7 @@
 const terminalCommands = [
     {
         application: "AppsContent",
+        name: "AppsContent (PHP/Laravel)",
         commands: [
             {
                 input: "caddy run --config Caddyfile.local --adapter caddyfile",
@@ -317,8 +318,9 @@ const terminalCommands = [
     },
     {
         application: "BusinessCard",
-        name: "Business Card",
+        name: "Business Card (TypeScript/Vue)",
         downloadFormats: ["png", "jpg"],
+        output: '<BusinessCard slug="rsotolongo" portfolioUrl="https://github.com/rsotolongo" />',
         commands: [
             {
                 input: "npm audit",
@@ -775,6 +777,7 @@ const terminalCommands = [
     },
     {
         application: "LinkedInProfile",
+        name: "LinkedInProfile (C#/.NET)",
         commands: [
             {
                 input: "dotnet build",
@@ -859,9 +862,10 @@ const terminalCommands = [
     },
     {
         application: "ShortBio",
-        name: "Short Bio",
+        name: "Short Bio (TypeScript/Angular)",
         locales: ["en", "es"],
         downloadFormats: ["pdf", "docx", "json", "xml", "md"],
+        output: '<ShortBio slug="rsotolongo" :locale="selectedLocale" />',
         commands: [
             {
                 input: "ng serve",

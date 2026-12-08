@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watchEffect } from 'vue'
+import { terminalCommands } from './data/terminalCommands.js'
 import { loadApplications } from './services/contentService'
 import type { ApplicationEntry, Theme, TreeNode } from './types'
 import { clamp, useStoredSize } from './composables/useResizable'
@@ -16,7 +17,13 @@ import PreferencesDialog from './components/PreferencesDialog.vue'
 const MOBILE_QUERY = '(max-width: 767px)'
 const LAST_APPLICATION_KEY = 'lastApplication'
 const catalog = shallowRef<ApplicationEntry[] | null>(null)
-const applicationNames = computed(() => catalog.value?.map((application) => application.name) ?? [])
+const applicationOptions = computed(
+  () =>
+    catalog.value?.map(({ name }) => ({
+      name,
+      label: terminalCommands.find(({ application }) => application === name)?.name ?? name,
+    })) ?? [],
+)
 
 function restoreFolder(applications: ApplicationEntry[]) {
   let rememberedName: string | null = null
@@ -208,7 +215,7 @@ const closeFile = (file: TreeNode) => {
 
     <OpenFolderDialog
       v-if="showFolderPicker"
-      :folders="applicationNames"
+      :folders="applicationOptions"
       :loading="catalog === null"
       @select="openFolder"
       @close="showFolderPicker = false"

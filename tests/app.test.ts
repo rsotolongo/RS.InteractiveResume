@@ -71,10 +71,10 @@ describe('App', () => {
       await showPicker()
       const dialog = wrapper.get('dialog[open]')
       expect(dialog.findAll('label').map((label) => label.text())).toEqual([
-        'AppsContent',
-        'BusinessCard',
-        'LinkedInProfile',
-        'ShortBio',
+        'AppsContent (PHP/Laravel)',
+        'Business Card (TypeScript/Vue)',
+        'LinkedInProfile (C#/.NET)',
+        'Short Bio (TypeScript/Angular)',
       ])
       expect(dialog.findAll('label .folder-icon')).toHaveLength(4)
       expect(dialog.get('button[type=submit]').attributes('disabled')).toBeDefined()

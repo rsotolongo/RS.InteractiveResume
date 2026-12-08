@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch, watchPostEffect } from 'vue'
+import { computed, type Component, onBeforeUnmount, ref, watch, watchPostEffect } from 'vue'
 import {
   terminalCommands,
   type TerminalCommand,
   type TerminalOutputLine,
 } from '../data/terminalCommands.js'
 import BusinessCard from '../../vendor/RS.ResumeApps/BusinessCard/components/BusinessCard.vue'
+import { parseComponentOutput } from '../services/componentOutput'
 import { saveBlob, saveLink } from '../services/download'
 import { resolveOutput } from '../services/placeholders'
 import { exportBio } from '../services/shortBioExport'
@@ -33,6 +34,14 @@ const localeOptions = computed(() =>
 )
 const downloadFormats = computed(() => applicationEntry.value?.downloadFormats ?? [])
 const selectedLocale = ref('en')
+const resultComponents: Record<string, Component> = { BusinessCard, ShortBio }
+const resultComponent = computed(() => {
+  const parsed = parseComponentOutput(applicationEntry.value?.output ?? '', {
+    selectedLocale: selectedLocale.value,
+  })
+  const component = parsed && resultComponents[parsed.tag]
+  return component ? { component, props: parsed.props } : undefined
+})
 const generalCommands = {
   clear: 'Clear the terminal.',
   help: 'List the available commands.',
@@ -51,6 +60,9 @@ const transcript = ref<HTMLDivElement>()
 const resultDialog = ref<HTMLDialogElement>()
 const result = ref<TerminalCommand>()
 const businessCard = ref<InstanceType<typeof BusinessCard>>()
+const setResultComponent = (instance: unknown) => {
+  businessCard.value = instance as InstanceType<typeof BusinessCard> | undefined
+}
 const downloading = ref(false)
 const downloadError = ref(false)
 let timer: number | undefined
@@ -238,17 +250,11 @@ function submit() {
       </div>
     </div>
     <div class="result-content" role="group" aria-label="Result contents" tabindex="0">
-      <BusinessCard
-        v-if="result && application === 'BusinessCard'"
-        ref="businessCard"
-        slug="rsotolongo"
-        portfolioUrl="https://github.com/rsotolongo"
-        :locale="selectedLocale"
-      />
-      <ShortBio
-        v-else-if="result && application === 'ShortBio'"
-        slug="rsotolongo"
-        :locale="selectedLocale"
+      <component
+        :is="resultComponent.component"
+        v-if="result && resultComponent"
+        :ref="setResultComponent"
+        v-bind="resultComponent.props"
       />
       <pre
         v-else-if="result"

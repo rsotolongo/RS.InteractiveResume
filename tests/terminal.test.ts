@@ -138,7 +138,7 @@ describe('TerminalPanel', () => {
 
     expect(show).toHaveBeenCalledOnce()
     expect(dialog.classes()).toContain('short-bio-result')
-    expect(wrapper.get('h2').text()).toBe('Short Bio')
+    expect(wrapper.get('h2').text()).toBe('Short Bio (TypeScript/Angular)')
     expect(loadShortBio).toHaveBeenCalledOnce()
     const bio = dialog.get('app-bio')
     expect(bio.attributes('slug')).toBe('rsotolongo')
@@ -246,7 +246,7 @@ describe('TerminalPanel', () => {
     await vi.runAllTimersAsync()
     await nextTick()
 
-    expect(wrapper.get('h2').text()).toBe('Short Bio')
+    expect(wrapper.get('h2').text()).toBe('Short Bio (TypeScript/Angular)')
     const trigger = wrapper.get('button[role=combobox]')
     expect(wrapper.get('label[for=terminal-result-locale]').text()).toBe('Language:')
     expect(trigger.text()).toBe('English')
@@ -278,7 +278,7 @@ describe('TerminalPanel', () => {
     await vi.runAllTimersAsync()
     await nextTick()
 
-    expect(wrapper.get('h2').text()).toBe('Business Card')
+    expect(wrapper.get('h2').text()).toBe('Business Card (TypeScript/Vue)')
     expect(wrapper.find('button[role=combobox]').exists()).toBe(false)
     wrapper.unmount()
   })
@@ -291,7 +291,7 @@ describe('TerminalPanel', () => {
     await vi.runAllTimersAsync()
     await nextTick()
 
-    expect(wrapper.get('h2').text()).toBe('AppsContent')
+    expect(wrapper.get('h2').text()).toBe('AppsContent (PHP/Laravel)')
     expect(wrapper.find('[role=combobox]').exists()).toBe(false)
     wrapper.unmount()
   })

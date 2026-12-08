@@ -33,6 +33,8 @@ The app requests `/v1/content` and `/v1/profile/{slug}` from the same origin. Vi
 
 Each entry in `src/data/terminalCommands.js` may list `downloadFormats`. The result dialog's Download button saves the shown content in the first format; its arrow lists the others. Business Card exports `png` and `jpg` with `html-to-image`. Short Bio loads the profile and builds `pdf` (`jspdf`), `docx` (`docx`), `json`, `xml` and `md` (Markdown) in the browser, in the language chosen in the dialog.
 
+An entry may also set `output` to a self-closing component tag, such as `<ShortBio slug="rsotolongo" :locale="selectedLocale" />`. The result dialog renders that component (`BusinessCard` or `ShortBio`); a `:` attribute reads its value from the dialog state (`selectedLocale`).
+
 ## File viewer indentation
 
 The content API trims every line, so `src/services/indent.ts` rebuilds indentation when a file is shown: bracket depth for PHP, C#, TypeScript, JavaScript, CSS, JSON and Terraform, and tag depth for XML, HTML and Vue. It is a best-effort approximation, not a formatter, and leaves other file types as received.

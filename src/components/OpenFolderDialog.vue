@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 
-defineProps<{ folders: string[]; loading: boolean }>()
+defineProps<{ folders: { name: string; label: string }[]; loading: boolean }>()
 const emit = defineEmits<{ select: [index: number]; close: [] }>()
 
 const dialog = ref<HTMLDialogElement>()
@@ -42,7 +42,7 @@ function dismissFromBackdrop(event: MouseEvent) {
       <p v-else-if="!folders.length">No applications are available.</p>
       <fieldset v-else>
         <legend>Applications</legend>
-        <label v-for="(name, index) in folders" :key="name" @dblclick="openFolder(index)">
+        <label v-for="(folder, index) in folders" :key="folder.name" @dblclick="openFolder(index)">
           <input
             v-model="selected"
             type="radio"
@@ -56,7 +56,7 @@ function dismissFromBackdrop(event: MouseEvent) {
               d="M1 2h7l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1Z"
             />
           </svg>
-          <span>{{ name }}</span>
+          <span>{{ folder.label }}</span>
           <svg class="selection-mark" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
             <path d="m3 8 3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" />
           </svg>
