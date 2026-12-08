@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { toJpeg, toPng } from 'html-to-image'
 import TerminalPanel from '../src/components/TerminalPanel.vue'
+import { loadFullBio } from '../src/services/fullBioElement'
+import { exportFullBio } from '../src/services/fullBioExport'
+import { loadFullBioProfile } from '../src/services/fullBioProfile'
 import { loadShortBio } from '../src/services/shortBioElement'
 import { exportBio } from '../src/services/shortBioExport'
 import { loadBioProfile } from '../src/services/shortBioProfile'
@@ -14,6 +17,9 @@ vi.mock('html-to-image', () => ({
 vi.mock('qrcode', () => ({
   toDataURL: vi.fn().mockResolvedValue('data:image/png;base64,cXI='),
 }))
+vi.mock('../src/services/fullBioElement', () => ({ loadFullBio: vi.fn() }))
+vi.mock('../src/services/fullBioExport', () => ({ exportFullBio: vi.fn() }))
+vi.mock('../src/services/fullBioProfile', () => ({ loadFullBioProfile: vi.fn() }))
 vi.mock('../src/services/shortBioElement', () => ({ loadShortBio: vi.fn() }))
 vi.mock('../src/services/shortBioExport', () => ({ exportBio: vi.fn() }))
 vi.mock('../src/services/shortBioProfile', () => ({ loadBioProfile: vi.fn() }))
@@ -158,6 +164,32 @@ describe('TerminalPanel', () => {
     wrapper.unmount()
   })
 
+  it('renders the FullBio element after npm run start and follows the chosen language', async () => {
+    vi.mocked(loadFullBio).mockResolvedValue()
+    const wrapper = mount(TerminalPanel, { props: { application: 'FullBio' } })
+    const show = vi.fn()
+    const dialog = wrapper.get('dialog')
+    dialog.element.showModal = show
+    await wrapper.get('input').setValue('npm run start')
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    await nextTick()
+
+    expect(show).toHaveBeenCalledOnce()
+    expect(dialog.classes()).toContain('full-bio-result')
+    expect(wrapper.get('h2').text()).toBe('Full Bio (TypeScript/React)')
+    expect(loadFullBio).toHaveBeenCalledOnce()
+    const bio = dialog.get('full-bio')
+    expect(bio.attributes('slug')).toBe('rsotolongo')
+    expect(bio.attributes('locale')).toBe('en')
+
+    await wrapper.get('button[role=combobox]').trigger('click')
+    await wrapper.findAll('[role=option]')[1].trigger('click')
+    expect(dialog.get('full-bio').attributes('locale')).toBe('es')
+    expect(wrapper.get('[role=log]').text()).toContain('http://localhost:4200/')
+    wrapper.unmount()
+  })
+
   it('downloads the card in the format chosen from the arrow menu', async () => {
     const wrapper = mount(TerminalPanel, { props: { application: 'BusinessCard' } })
     const dialog = wrapper.get('dialog')
@@ -212,6 +244,40 @@ describe('TerminalPanel', () => {
       expect(exportBio).toHaveBeenCalledWith('pdf', expect.anything())
       expect(link.mock.contexts[0]).toMatchObject({
         download: 'Ricardo-Sotolongo-short-bio-es.pdf',
+      })
+    } finally {
+      link.mockRestore()
+      vi.unstubAllGlobals()
+    }
+    wrapper.unmount()
+  })
+
+  it('exports the FullBio profile in the first listed format and the chosen language', async () => {
+    vi.mocked(loadFullBio).mockResolvedValue()
+    vi.mocked(loadFullBioProfile).mockResolvedValue({ fullName: 'Ricardo Sotolongo' } as never)
+    vi.mocked(exportFullBio).mockResolvedValue(new Blob(['x']))
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }),
+    )
+    const wrapper = mount(TerminalPanel, { props: { application: 'FullBio' } })
+    const dialog = wrapper.get('dialog')
+    dialog.element.showModal = vi.fn()
+    await wrapper.get('input').setValue('npm run start')
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    await nextTick()
+    await wrapper.get('button[role=combobox]').trigger('click')
+    await wrapper.findAll('[role=option]')[1].trigger('click')
+
+    const link = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    try {
+      await dialog.get('.download-main').trigger('click')
+      await vi.waitFor(() => expect(link).toHaveBeenCalledOnce())
+      expect(loadFullBioProfile).toHaveBeenCalledWith('rsotolongo', 'es')
+      expect(exportFullBio).toHaveBeenCalledWith('pdf', expect.anything())
+      expect(link.mock.contexts[0]).toMatchObject({
+        download: 'Ricardo-Sotolongo-full-bio-es.pdf',
       })
     } finally {
       link.mockRestore()
@@ -291,7 +357,7 @@ describe('TerminalPanel', () => {
     await vi.runAllTimersAsync()
     await nextTick()
 
-    expect(wrapper.get('h2').text()).toBe('AppsContent (PHP/Laravel)')
+    expect(wrapper.get('h2').text()).toBe('Apps Content (PHP/Laravel)')
     expect(wrapper.find('[role=combobox]').exists()).toBe(false)
     wrapper.unmount()
   })

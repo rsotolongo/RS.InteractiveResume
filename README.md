@@ -15,7 +15,7 @@ Clone with `git clone --recurse-submodules`, or run `git submodule update --init
 | `npm test`          | Unit tests (Vitest)                           |
 | `npm run test:e2e`  | Playwright end-to-end and accessibility tests |
 
-## Business Card and Short Bio
+## Business Card, Short Bio and Full Bio
 
 `vendor/RS.ResumeApps` is a git submodule tracking the `dist` branch of `rsotolongo/RS.ResumeApps`, which holds one folder per app.
 
@@ -23,7 +23,9 @@ Clone with `git clone --recurse-submodules`, or run `git submodule update --init
 
 `ShortBio/` holds the ShortBio Angular build. Running `ng serve` in the ShortBio terminal opens a dialog with `<app-bio slug="rsotolongo">`, its `locale` following the dialog's language picker. `src/services/shortBioElement.ts` finds the hashed `ShortBio/browser/main-*.js` with `import.meta.glob` and imports it only when the dialog opens, which registers the `app-bio` custom element; `vite.config.ts` tells Vue to treat `app-bio` as a custom element. The element renders in a shadow root, so its styles and the workspace styles stay apart, and it requests `/v1/profile/{slug}` through the dev server proxy, falling back to its bundled profile.
 
-To pick up newer Business Card or ShortBio output, run `git submodule update --remote vendor/RS.ResumeApps` and commit the new submodule commit.
+`FullBio/` holds the FullBio React build. Running `npm run start` in the FullBio terminal opens a dialog with `<full-bio slug="rsotolongo">`, its `locale` following the language picker. `src/services/fullBioElement.ts` loads the hashed `FullBio/browser/main-*.js` the same way, registering the `full-bio` custom element, which `vite.config.ts` also treats as a custom element.
+
+To pick up newer Business Card, ShortBio or FullBio output, run `git submodule update --remote vendor/RS.ResumeApps` and commit the new submodule commit.
 
 ## API endpoints
 
@@ -31,9 +33,9 @@ The app requests `/v1/content` and `/v1/profile/{slug}` from the same origin. Vi
 
 ## Downloads
 
-Each entry in `src/data/terminalCommands.js` may list `downloadFormats`. The result dialog's Download button saves the shown content in the first format; its arrow lists the others. Business Card exports `png` and `jpg` with `html-to-image`. Short Bio loads the profile and builds `pdf` (`jspdf`), `docx` (`docx`), `json`, `xml` and `md` (Markdown) in the browser, in the language chosen in the dialog.
+Each entry in `src/data/terminalCommands.js` may list `downloadFormats`. The result dialog's Download button saves the shown content in the first format; its arrow lists the others. Business Card exports `png` and `jpg` with `html-to-image`. Short Bio and Full Bio load the profile and build `pdf` (`jspdf`), `docx` (`docx`), `json`, `xml` and `md` (Markdown) in the browser, in the language chosen in the dialog. Short Bio exports its condensed sections. Full Bio exports every section the screen shows, in the same order, labels and sorting (`fullBioDocument.ts` mirrors the FullBio sections), with the same heading style in PDF and DOCX; its JSON and XML hold the whole profile.
 
-An entry may also set `output` to a self-closing component tag, such as `<ShortBio slug="rsotolongo" :locale="selectedLocale" />`. The result dialog renders that component (`BusinessCard` or `ShortBio`); a `:` attribute reads its value from the dialog state (`selectedLocale`).
+An entry may also set `output` to a self-closing component tag, such as `<ShortBio slug="rsotolongo" :locale="selectedLocale" />`. The result dialog renders that component (`BusinessCard`, `ShortBio` or `FullBio`); a `:` attribute reads its value from the dialog state (`selectedLocale`).
 
 ## File viewer indentation
 

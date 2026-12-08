@@ -1,7 +1,7 @@
 const terminalCommands = [
     {
         application: "AppsContent",
-        name: "AppsContent (PHP/Laravel)",
+        name: "Apps Content (PHP/Laravel)",
         commands: [
             {
                 input: "caddy run --config Caddyfile.local --adapter caddyfile",
@@ -776,8 +776,364 @@ const terminalCommands = [
         ]
     },
     {
+        application: "FullBio",
+        name: "Full Bio (TypeScript/React)",
+        locales: ["en", "es"],
+        downloadFormats: ["pdf", "docx", "json", "xml", "md"],
+        output: '<FullBio slug="rsotolongo" :locale="selectedLocale" />',
+        commands: [
+            {
+                input: "npm run start",
+                description: "Simulate starting the development server.",
+                output: [
+                    "> full-bio@0.0.0 start",
+                    "> vite",
+                    "",
+                    [
+                        { text: "  " },
+                        { text: "VITE", color: "green", bold: true },
+                        { text: " v8.4.1", color: "green" },
+                        { text: "  " },
+                        { text: "ready in ", dim: true },
+                        { text: "311", bold: true },
+                        { text: " ms" },
+                    ],
+                    "",
+                    [
+                        { text: "  " },
+                        { text: "➜", color: "green" },
+                        { text: "  " },
+                        { text: "Local", bold: true },
+                        { text: ":   " },
+                        { text: "http://localhost:", color: "cyan" },
+                        { text: "4200", color: "cyan", bold: true },
+                        { text: "/", color: "cyan" },
+                    ],
+                    [
+                        { text: "  ", dim: true },
+                        { text: "➜", dim: true, color: "green" },
+                        { text: "  ", dim: true },
+                        { text: "Network", dim: true, bold: true },
+                        { text: ": use ", dim: true },
+                        { text: "--host", bold: true },
+                        { text: " to expose", dim: true },
+                    ],
+                ],
+                instructions: [
+                    "showResultDialog = true",
+                ]
+            },
+            {
+                input: "npm run build",
+                description: "Type-check and build the production bundle.",
+                output: [
+                    "> full-bio@0.0.0 build",
+                    "> tsc -p tsconfig.app.json --noEmit && vite build",
+                    "",
+                    [
+                        { text: "vite v8.4.1 ", color: "cyan" },
+                        { text: "building client environment for production...", color: "green" },
+                    ],
+                    "transforming...",
+                    [
+                        { text: "✓", color: "green" },
+                        { text: " 29 modules transformed." },
+                    ],
+                    "rendering chunks...",
+                    "computing gzip size...",
+                    [
+                        { text: "dist/FullBio/browser/", dim: true },
+                        { text: "index.html                         ", color: "green" },
+                        { text: "  0.50 kB", bold: true, dim: true },
+                        { text: " │ gzip:  0.31 kB", dim: true },
+                    ],
+                    [
+                        { text: "dist/FullBio/browser/", dim: true },
+                        { text: "index-DIeskAPX.css                 ", color: "magenta" },
+                        { text: "  0.16 kB", bold: true, dim: true },
+                        { text: " │ gzip:  0.15 kB", dim: true },
+                    ],
+                    [
+                        { text: "dist/FullBio/browser/", dim: true },
+                        { text: "profileResponse.en-f8nahbqf.js     ", color: "cyan" },
+                        { text: " 42.87 kB", bold: true, dim: true },
+                        { text: " │ gzip: 12.02 kB", dim: true },
+                    ],
+                    [
+                        { text: "dist/FullBio/browser/", dim: true },
+                        { text: "profileResponse.es-DAuL2NcN.js     ", color: "cyan" },
+                        { text: " 47.28 kB", bold: true, dim: true },
+                        { text: " │ gzip: 12.88 kB", dim: true },
+                    ],
+                    [
+                        { text: "dist/FullBio/browser/", dim: true },
+                        { text: "main-bO7Z_8I1.js                   ", color: "cyan" },
+                        { text: "235.59 kB", bold: true, dim: true },
+                        { text: " │ gzip: 73.88 kB", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: "✓ built in 236ms", color: "green" },
+                    ],
+                ]
+            },
+            {
+                input: "npm run preview",
+                description: "Simulate serving the production bundle.",
+                output: [
+                    "> full-bio@0.0.0 preview",
+                    "> vite preview",
+                    "",
+                    [
+                        { text: "  " },
+                        { text: "➜", color: "green" },
+                        { text: "  " },
+                        { text: "Local", bold: true },
+                        { text: ":   " },
+                        { text: "http://localhost:", color: "cyan" },
+                        { text: "4173", color: "cyan", bold: true },
+                        { text: "/", color: "cyan" },
+                    ],
+                    [
+                        { text: "  ", dim: true },
+                        { text: "➜", dim: true, color: "green" },
+                        { text: "  ", dim: true },
+                        { text: "Network", dim: true, bold: true },
+                        { text: ": use ", dim: true },
+                        { text: "--host", bold: true },
+                        { text: " to expose", dim: true },
+                    ],
+                ],
+                instructions: [
+                    "showResultDialog = true",
+                ]
+            },
+            {
+                input: "npm run format",
+                description: "Format project files with Prettier.",
+                output: [
+                    "> full-bio@0.0.0 format",
+                    "> prettier --write .",
+                    "",
+                    [
+                        { text: ".prettierrc", color: "muted" },
+                        { text: " 23ms (unchanged)" },
+                    ],
+                    [
+                        { text: "e2e/resume.spec.ts", color: "muted" },
+                        { text: " 67ms (unchanged)" },
+                    ],
+                    [
+                        { text: "e2e/tsconfig.json", color: "muted" },
+                        { text: " 2ms (unchanged)" },
+                    ],
+                    [
+                        { text: "eslint.config.js", color: "muted" },
+                        { text: " 7ms (unchanged)" },
+                    ],
+                    [
+                        { text: "index.html", color: "muted" },
+                        { text: " 20ms (unchanged)" },
+                    ],
+                    [
+                        { text: "package.json", color: "muted" },
+                        { text: " 2ms (unchanged)" },
+                    ],
+                    [
+                        { text: "playwright.config.ts", color: "muted" },
+                        { text: " 2ms (unchanged)" },
+                    ],
+                    [
+                        { text: "README.md", color: "muted" },
+                        { text: " 47ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/components/Bio.test.tsx", color: "muted" },
+                        { text: " 25ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/components/Bio.tsx", color: "muted" },
+                        { text: " 14ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/components/ResumeHeader.tsx", color: "muted" },
+                        { text: " 4ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/components/ResumeSection.tsx", color: "muted" },
+                        { text: " 7ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/components/sections.tsx", color: "muted" },
+                        { text: " 48ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/data/profileResponse.en.d.ts", color: "muted" },
+                        { text: " 1ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/data/profileResponse.es.d.ts", color: "muted" },
+                        { text: " 1ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/full-bio-element.test.ts", color: "muted" },
+                        { text: " 5ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/full-bio-element.ts", color: "muted" },
+                        { text: " 6ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/main.ts", color: "muted" },
+                        { text: " 1ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/profile/profile-fallbacks.ts", color: "muted" },
+                        { text: " 3ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/profile/profile-format.test.ts", color: "muted" },
+                        { text: " 4ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/profile/profile-format.ts", color: "muted" },
+                        { text: " 6ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/profile/profile-service.test.ts", color: "muted" },
+                        { text: " 8ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/profile/profile-service.ts", color: "muted" },
+                        { text: " 10ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/profile/profile.ts", color: "muted" },
+                        { text: " 6ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/profile/use-profile.ts", color: "muted" },
+                        { text: " 4ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/styles/bio.css", color: "muted" },
+                        { text: " 30ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/styles/document.css", color: "muted" },
+                        { text: " 2ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/testing/profile-fixture.ts", color: "muted" },
+                        { text: " 6ms (unchanged)" },
+                    ],
+                    [
+                        { text: "src/translation/translations.ts", color: "muted" },
+                        { text: " 6ms (unchanged)" },
+                    ],
+                    [
+                        { text: "tsconfig.app.json", color: "muted" },
+                        { text: " 1ms (unchanged)" },
+                    ],
+                    [
+                        { text: "tsconfig.json", color: "muted" },
+                        { text: " 1ms (unchanged)" },
+                    ],
+                    [
+                        { text: "tsconfig.node.json", color: "muted" },
+                        { text: " 1ms (unchanged)" },
+                    ],
+                    [
+                        { text: "vite.config.ts", color: "muted" },
+                        { text: " 8ms (unchanged)" },
+                    ],
+                ]
+            },
+            {
+                input: "npm run format:check",
+                description: "Check project formatting with Prettier.",
+                output: [
+                    "> full-bio@0.0.0 format:check",
+                    "> prettier --check .",
+                    "",
+                    "Checking formatting...",
+                    "All matched files use Prettier code style!",
+                ]
+            },
+            {
+                input: "npm run lint",
+                description: "Check code with ESLint.",
+                output: [
+                    "> full-bio@0.0.0 lint",
+                    "> eslint . --max-warnings 0",
+                ]
+            },
+            {
+                input: "npm run typecheck",
+                description: "Type-check the app, tooling and e2e sources.",
+                output: [
+                    "> full-bio@0.0.0 typecheck",
+                    "> tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p e2e/tsconfig.json",
+                ]
+            },
+            {
+                input: "npm run test",
+                description: "Run the FullBio unit tests.",
+                output: [
+                    "> full-bio@0.0.0 test",
+                    "> vitest run",
+                    "",
+                    [
+                        { text: " RUN ", bold: true, color: "black", background: "cyan" },
+                        { text: " " },
+                        { text: "v5.1.2 ", color: "cyan" },
+                        { text: "./RS.ResumeApps/FullBio", color: "muted" },
+                    ],
+                    "",
+                    [
+                        { text: " Test Files ", dim: true },
+                        { text: " " },
+                        { text: "4 passed", bold: true, color: "green" },
+                        { text: " (4)", color: "muted" },
+                    ],
+                    [
+                        { text: "      Tests ", dim: true },
+                        { text: " " },
+                        { text: "28 passed", bold: true, color: "green" },
+                        { text: " (28)", color: "muted" },
+                    ],
+                    "   Start at  {{time24}}",
+                    [
+                        { text: "   Duration ", dim: true },
+                        { text: " 2.40s" },
+                        { text: " (environment 83%, tests 9%, import 6%, transform 1%, worker 1%)", dim: true },
+                    ],
+                ]
+            },
+            {
+                input: "npm run test:e2e",
+                description: "Run the FullBio end-to-end tests.",
+                output: [
+                    "> full-bio@0.0.0 test:e2e",
+                    "> playwright test",
+                    "",
+                    "Running 6 tests using 1 worker",
+                    "",
+                    [{ text: "  " }, { text: "✓", color: "green" }, { text: "  1 e2e/resume.spec.ts:9:3 › renders every section accessibly at 1280px (2.2s)" }],
+                    [{ text: "  " }, { text: "✓", color: "green" }, { text: "  2 e2e/resume.spec.ts:9:3 › renders every section accessibly at 320px (1.3s)" }],
+                    [{ text: "  " }, { text: "✓", color: "green" }, { text: "  3 e2e/resume.spec.ts:55:1 › uses the profile photo as the favicon (147ms)" }],
+                    [{ text: "  " }, { text: "✓", color: "green" }, { text: "  4 e2e/resume.spec.ts:66:1 › renders the live profile from the API (126ms)" }],
+                    [{ text: "  " }, { text: "✓", color: "green" }, { text: "  5 e2e/resume.spec.ts:102:1 › logs the API failure and shows the bundled profile (192ms)" }],
+                    [{ text: "  " }, { text: "✓", color: "green" }, { text: "  6 e2e/resume.spec.ts:114:1 › reloads the profile when the locale attribute changes (272ms)" }],
+                    "",
+                    [{ text: "  " }, { text: "6 passed", color: "green", bold: true }, { text: " (8.5s)", color: "muted" }],
+                ]
+            }
+        ]
+    },
+    {
         application: "LinkedInProfile",
-        name: "LinkedInProfile (C#/.NET)",
+        name: "LinkedIn Profile (C#/.NET)",
         commands: [
             {
                 input: "dotnet build",

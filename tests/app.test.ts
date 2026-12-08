@@ -71,12 +71,13 @@ describe('App', () => {
       await showPicker()
       const dialog = wrapper.get('dialog[open]')
       expect(dialog.findAll('label').map((label) => label.text())).toEqual([
-        'AppsContent (PHP/Laravel)',
+        'Apps Content (PHP/Laravel)',
         'Business Card (TypeScript/Vue)',
-        'LinkedInProfile (C#/.NET)',
+        'Full Bio (TypeScript/React)',
+        'LinkedIn Profile (C#/.NET)',
         'Short Bio (TypeScript/Angular)',
       ])
-      expect(dialog.findAll('label .folder-icon')).toHaveLength(4)
+      expect(dialog.findAll('label .folder-icon')).toHaveLength(5)
       expect(dialog.get('button[type=submit]').attributes('disabled')).toBeDefined()
       expect(wrapper.get('.explorer').text()).toContain('No folder opened')
 

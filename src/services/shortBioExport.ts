@@ -82,7 +82,7 @@ function xmlItemName(name: string): string {
   return name.replace(/s$/, '')
 }
 
-function xmlNode(name: string, value: unknown, depth: number): string {
+export function xmlNode(name: string, value: unknown, depth: number): string {
   const pad = '  '.repeat(depth)
   const children = (nodes: [string, unknown][]) =>
     nodes.map(([key, child]) => xmlNode(key, child, depth + 1)).join(NL)
@@ -104,7 +104,7 @@ export function toXml(profile: BioProfile): string {
 
 const markdownUrl = /(https?:\/\/[^\s<>]*[^\s<>.,;:!?)\]]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/
 
-function markdownEscape(value: string): string {
+export function markdownEscape(value: string): string {
   return value
     .replace(/\r\n?/g, NL)
     .replace(/\n(?:[ \t]*\n){2,}/g, NL + NL)

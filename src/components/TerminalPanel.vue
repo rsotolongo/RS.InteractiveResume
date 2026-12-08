@@ -9,10 +9,13 @@ import BusinessCard from '../../vendor/RS.ResumeApps/BusinessCard/components/Bus
 import { parseComponentOutput } from '../services/componentOutput'
 import { saveBlob, saveLink } from '../services/download'
 import { resolveOutput } from '../services/placeholders'
+import { exportFullBio } from '../services/fullBioExport'
+import { loadFullBioProfile } from '../services/fullBioProfile'
 import { exportBio } from '../services/shortBioExport'
 import { loadBioProfile } from '../services/shortBioProfile'
 import DownloadButton from './DownloadButton.vue'
 import SelectMenu from './SelectMenu.vue'
+import FullBio from './FullBio.vue'
 import ShortBio from './ShortBio.vue'
 import TerminalOutputLineView from './TerminalOutputLine.vue'
 
@@ -34,7 +37,7 @@ const localeOptions = computed(() =>
 )
 const downloadFormats = computed(() => applicationEntry.value?.downloadFormats ?? [])
 const selectedLocale = ref('en')
-const resultComponents: Record<string, Component> = { BusinessCard, ShortBio }
+const resultComponents: Record<string, Component> = { BusinessCard, FullBio, ShortBio }
 const resultComponent = computed(() => {
   const parsed = parseComponentOutput(applicationEntry.value?.output ?? '', {
     selectedLocale: selectedLocale.value,
@@ -111,18 +114,23 @@ async function exportCard(format: string, fileName: string) {
 }
 
 async function exportBioFile(format: string, fileName: string) {
-  const profile = await loadBioProfile('rsotolongo', selectedLocale.value)
-  saveBlob(await exportBio(format, profile), fileName)
+  const blob =
+    props.application === 'FullBio'
+      ? await exportFullBio(format, await loadFullBioProfile('rsotolongo', selectedLocale.value))
+      : await exportBio(format, await loadBioProfile('rsotolongo', selectedLocale.value))
+  saveBlob(blob, fileName)
 }
+
+const downloadNames: Record<string, string> = { ShortBio: 'short-bio', FullBio: 'full-bio' }
 
 async function downloadResult(format: string) {
   if (!downloading.value) {
     downloadError.value = false
     downloading.value = true
-    const base =
-      'Ricardo-Sotolongo-' + (props.application === 'ShortBio' ? 'short-bio' : 'business-card')
+    const bioName = props.application ? downloadNames[props.application] : undefined
+    const base = 'Ricardo-Sotolongo-' + (bioName ?? 'business-card')
     try {
-      if (props.application === 'ShortBio') {
+      if (bioName) {
         await exportBioFile(format, `${base}-${selectedLocale.value}.${format}`)
       } else {
         await exportCard(format, `${base}.${format}`)
@@ -237,6 +245,7 @@ function submit() {
     :class="{
       'business-card-result': application === 'BusinessCard',
       'short-bio-result': application === 'ShortBio',
+      'full-bio-result': application === 'FullBio',
     }"
     aria-labelledby="terminal-result-title"
     @click.self="dismissResultBackdrop"
@@ -374,7 +383,8 @@ dialog {
 .business-card-result {
   width: min(800px, calc(100% - 32px));
 }
-.short-bio-result {
+.short-bio-result,
+.full-bio-result {
   width: min(900px, calc(100% - 32px));
 }
 dialog[open] {
