@@ -1217,6 +1217,48 @@ const terminalCommands = [
         ]
     },
     {
+        application: "LowLevel",
+        name: "Low Level (x86-64 Assembly)",
+        commands: [
+            {
+                input: "jwasm -win64 -Fo contact.obj contact_windows.asm",
+                description: "Assemble the Windows x64 source into an object file.",
+                output: [
+                    "JWasm v2.21, Nov  8 2026, Masm-compatible assembler.",
+                    "Portions Copyright (c) 1992-2002 Sybase, Inc. All Rights Reserved.",
+                    "Source code is available under the Sybase Open Watcom Public License.",
+                    "",
+                    [
+                        { text: "contact_windows.asm: 43 lines, 2 passes, 0 ms, " },
+                        { text: "0 warnings, 0 errors", color: "green" },
+                    ],
+                ]
+            },
+            {
+                input: "golink /console /entry _start contact.obj kernel32.dll",
+                description: "Link the object file into a console executable.",
+                output: [
+                    "",
+                    "GoLink.Exe Version 1.0.4.6  Copyright Jeremy Gordon 2002-2025   info@goprog.com",
+                    "Output file: contact.exe",
+                    "Format: X64   Size: 2,560 bytes",
+                ]
+            },
+            {
+                input: "contact",
+                description: "Run the executable to print the contact card as JSON.",
+                output: [
+                    "{",
+                    "    name: \"Ricardo Sotolongo\",",
+                    "    email: \"rsotolongo@ricardosotolongo.com\",",
+                    "    phone: \"+1 (786) 361-8810\",",
+                    "    portfolio: \"https://github.com/rsotolongo\"",
+                    "}",
+                ]
+            }
+        ]
+    },
+    {
         application: "ShortBio",
         name: "Short Bio (TypeScript/Angular)",
         locales: ["en", "es"],

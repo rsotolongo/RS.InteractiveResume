@@ -75,6 +75,7 @@ describe('App', () => {
         'Business Card (TypeScript/Vue)',
         'Full Bio (TypeScript/React)',
         'LinkedIn Profile (C#/.NET)',
+        'Low Level (x86-64 Assembly)',
         'Short Bio (TypeScript/Angular)',
       ])
       expect(dialog.findAll('label .folder-icon')).toHaveLength(5)
