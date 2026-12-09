@@ -75,11 +75,11 @@ describe('App', () => {
         'Business Card (TypeScript/Vue)',
         'Candidate Inference (Prolog)',
         'Full Bio (TypeScript/React)',
-        'GitHub Repositories (TypeScript/Fastify)',
+        'GitHub Repositories (TypeScript/Node.js/Fastify)',
         'LinkedIn Profile (C#/.NET)',
         'Low Level (x86-64 Assembly)',
-        'Markup Utils (C/Pascal/XSLT)',
-        'Portfolio Landing (JavaScript)',
+        'Markup Utils (C/Pascal/Bash/XSLT/XSD)',
+        'Portfolio Landing (JavaScript/HTML/CSS/Jquery)',
         'Short Bio (TypeScript/Angular)',
       ])
       expect(dialog.findAll('label .folder-icon')).toHaveLength(10)
