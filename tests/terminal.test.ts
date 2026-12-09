@@ -71,9 +71,9 @@ describe('TerminalPanel', () => {
     ).toEqual(['', 'BusinessCard> npm run build'])
     expect(log.get('.prompt-label').text()).toBe('BusinessCard>')
     expect(log.text()).toContain('> build')
-    expect(log.text()).not.toContain('> vite build')
+    expect(log.text()).not.toContain('> vue-tsc --noEmit && vite build')
     await vi.advanceTimersByTimeAsync(75)
-    expect(log.text()).toContain('> vite build')
+    expect(log.text()).toContain('> vue-tsc --noEmit && vite build')
     expect(input.element.readOnly).toBe(true)
     expect(document.activeElement).toBe(input.element)
     const transcript = log.element as HTMLElement

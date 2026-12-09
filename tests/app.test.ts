@@ -73,12 +73,16 @@ describe('App', () => {
       expect(dialog.findAll('label').map((label) => label.text())).toEqual([
         'Apps Content (PHP/Laravel)',
         'Business Card (TypeScript/Vue)',
+        'Candidate Inference (Prolog)',
         'Full Bio (TypeScript/React)',
+        'GitHub Repositories (TypeScript/Fastify)',
         'LinkedIn Profile (C#/.NET)',
         'Low Level (x86-64 Assembly)',
+        'Markup Utils (C/Pascal/XSLT)',
+        'Portfolio Landing (JavaScript)',
         'Short Bio (TypeScript/Angular)',
       ])
-      expect(dialog.findAll('label .folder-icon')).toHaveLength(5)
+      expect(dialog.findAll('label .folder-icon')).toHaveLength(10)
       expect(dialog.get('button[type=submit]').attributes('disabled')).toBeDefined()
       expect(wrapper.get('.explorer').text()).toContain('No folder opened')
 

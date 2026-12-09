@@ -4,6 +4,7 @@ const pad = (value: number) => String(value).padStart(2, '0')
 
 const clock = (now: Date): Record<string, string> => ({
   iso: now.toISOString(),
+  epoch: String(now.getTime()),
   time: `${now.getHours() % 12 || 12}:${pad(now.getMinutes())}:${pad(now.getSeconds())} ${now.getHours() < 12 ? 'AM' : 'PM'}`,
   time24: [now.getHours(), now.getMinutes(), now.getSeconds()].map(pad).join(':'),
 })

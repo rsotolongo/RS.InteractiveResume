@@ -23,6 +23,10 @@ describe('resolveOutput', () => {
     expect(resolveOutput(['{{time}}'], new Date(2026, 0, 1, hour))).toEqual([expected])
   })
 
+  it('resolveOutput_epochToken_usesTheGivenMomentInMilliseconds', () => {
+    expect(resolveOutput(['{{epoch}}'], now)).toEqual([String(now.getTime())])
+  })
+
   it('resolveOutput_unknownToken_isLeftUntouched', () => {
     expect(resolveOutput(['{{nope}}'], now)).toEqual(['{{nope}}'])
   })
