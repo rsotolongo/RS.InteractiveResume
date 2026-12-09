@@ -108,12 +108,14 @@ function portfolioLandingFiles(): Plugin {
 
 export default defineConfig(({ mode }) => ({
   server: { proxy: apiProxies(mode) },
+  // Browser code reads MARKUP_UTILS_BASE_URL to link the XML downloads.
+  envPrefix: ['VITE_', 'MARKUP_UTILS_'],
   plugins: [
     portfolioLandingFiles(),
     vue({
       template: {
         compilerOptions: {
-          isCustomElement: (tag) => ['app-bio', 'full-bio', 'portfolio-landing'].includes(tag),
+          isCustomElement: (tag) => ['short-bio', 'full-bio', 'portfolio-landing'].includes(tag),
         },
       },
     }),

@@ -1,6 +1,5 @@
+import { exportProfile, joinMarkdown, markdownEscape, NL, xmlDocument } from './sharedExport'
 import type { BioEntry, BioProfile } from './shortBioProfile'
-
-export type BioFormat = 'pdf' | 'docx' | 'json' | 'xml' | 'md'
 
 type Block =
   | { kind: 'title' | 'subtitle' | 'text' | 'bullet'; text: string }
@@ -68,53 +67,6 @@ export function documentBlocks(profile: BioProfile): Block[] {
   ]
 }
 
-function xmlEscape(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-}
-
-const NL = '\n'
-
-function xmlItemName(name: string): string {
-  return name.replace(/s$/, '')
-}
-
-export function xmlNode(name: string, value: unknown, depth: number): string {
-  const pad = '  '.repeat(depth)
-  const children = (nodes: [string, unknown][]) =>
-    nodes.map(([key, child]) => xmlNode(key, child, depth + 1)).join(NL)
-  const wrap = (body: string) =>
-    body ? `${pad}<${name}>${NL}${body}${NL}${pad}</${name}>` : `${pad}<${name}/>`
-
-  if (Array.isArray(value)) return wrap(children(value.map((item) => [xmlItemName(name), item])))
-  if (value !== null && typeof value === 'object') return wrap(children(Object.entries(value)))
-  return `${pad}<${name}>${value === null ? '' : xmlEscape(String(value))}</${name}>`
-}
-
-export function toJson(profile: BioProfile): string {
-  return JSON.stringify(profile, null, 2) + '\n'
-}
-
-export function toXml(profile: BioProfile): string {
-  return '<?xml version="1.0" encoding="UTF-8"?>\n' + xmlNode('profile', profile, 0) + '\n'
-}
-
-const markdownUrl = /(https?:\/\/[^\s<>]*[^\s<>.,;:!?)\]]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/
-
-export function markdownEscape(value: string): string {
-  return value
-    .replace(/\r\n?/g, NL)
-    .replace(/\n(?:[ \t]*\n){2,}/g, NL + NL)
-    .split(markdownUrl)
-    .map((part, index) =>
-      index % 2 ? `<${part}>` : part.replace(/[\\`*_[\]<>]/g, (char) => `\\${char}`),
-    )
-    .join('')
-}
-
 function markdownChunk(block: Block): string {
   const text = markdownEscape(block.text)
   const detail = 'detail' in block && block.detail ? NL + NL + markdownEscape(block.detail) : ''
@@ -129,19 +81,12 @@ function markdownChunk(block: Block): string {
   return chunks[block.kind]
 }
 
+export function toXml(profile: BioProfile): string {
+  return xmlDocument('short', profile)
+}
+
 export function toMarkdown(profile: BioProfile): string {
-  const chunks: string[] = []
-  let previous: Block['kind'] | null = null
-  for (const block of documentBlocks(profile)) {
-    const chunk = markdownChunk(block)
-    if (block.kind === 'bullet' && previous === 'bullet') {
-      chunks[chunks.length - 1] += NL + chunk
-    } else {
-      chunks.push(chunk)
-    }
-    previous = block.kind
-  }
-  return chunks.join(NL + NL) + NL
+  return joinMarkdown(documentBlocks(profile), markdownChunk)
 }
 
 async function toPdf(profile: BioProfile): Promise<Blob> {
@@ -219,13 +164,6 @@ async function toDocx(profile: BioProfile): Promise<Blob> {
   return Packer.toBlob(new Document({ sections: [{ children: paragraphs }] }))
 }
 
-export async function exportBio(format: string, profile: BioProfile): Promise<Blob> {
-  let blob: Blob
-  if (format === 'pdf') blob = await toPdf(profile)
-  else if (format === 'docx') blob = await toDocx(profile)
-  else if (format === 'json') blob = new Blob([toJson(profile)], { type: 'application/json' })
-  else if (format === 'xml') blob = new Blob([toXml(profile)], { type: 'application/xml' })
-  else if (format === 'md') blob = new Blob([toMarkdown(profile)], { type: 'text/markdown' })
-  else throw new RangeError('Unsupported download format: ' + format)
-  return blob
+export function exportBio(format: string, profile: BioProfile): Promise<Blob> {
+  return exportProfile(format, profile, { pdf: toPdf, docx: toDocx, xml: toXml, md: toMarkdown })
 }

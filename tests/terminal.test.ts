@@ -162,13 +162,13 @@ describe('TerminalPanel', () => {
     expect(dialog.classes()).toContain('short-bio-output')
     expect(wrapper.get('h2').text()).toBe('Short Bio (TypeScript/Angular)')
     expect(loadShortBio).toHaveBeenCalledOnce()
-    const bio = dialog.get('app-bio')
+    const bio = dialog.get('short-bio')
     expect(bio.attributes('slug')).toBe('rsotolongo')
     expect(bio.attributes('locale')).toBe('en')
 
     await wrapper.get('button[role=combobox]').trigger('click')
     await wrapper.findAll('[role=option]')[1].trigger('click')
-    expect(dialog.get('app-bio').attributes('locale')).toBe('es')
+    expect(dialog.get('short-bio').attributes('locale')).toBe('es')
     expect(dialog.findAll('[role=menuitem]').map((item) => item.text())).toEqual([
       'PDF',
       'DOCX',
@@ -314,7 +314,7 @@ describe('TerminalPanel', () => {
     await nextTick()
 
     expect(wrapper.get('[role=alert]').text()).toBe('Could not load the short bio.')
-    expect(wrapper.find('app-bio').exists()).toBe(false)
+    expect(wrapper.find('short-bio').exists()).toBe(false)
     expect(logged).toHaveBeenCalledWith('short_bio_load_failed', failure)
     wrapper.unmount()
   })

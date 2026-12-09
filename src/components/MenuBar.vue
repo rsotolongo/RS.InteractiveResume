@@ -2,7 +2,8 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import profile from '../images/profile.jpg'
 
-const emit = defineEmits<{ openFolder: []; preferences: []; about: [] }>()
+defineProps<{ canCloseFolder: boolean }>()
+const emit = defineEmits<{ openFolder: []; closeFolder: []; preferences: []; about: [] }>()
 
 const helpLinks = [
   { label: 'Blog', href: 'https://blog.ricardosotolongo.com' },
@@ -60,6 +61,11 @@ onBeforeUnmount(() => {
       <ul v-if="open === 'file'" id="file-menu" class="dropdown">
         <li>
           <button @click="run(() => emit('openFolder'))">Open Folder</button>
+        </li>
+        <li>
+          <button :disabled="!canCloseFolder" @click="run(() => emit('closeFolder'))">
+            Close Folder
+          </button>
         </li>
         <li>
           <button @click="run(() => emit('preferences'))">Preferences</button>
@@ -158,11 +164,15 @@ button {
   text-decoration: none;
 }
 @media (hover: hover) {
-  .dropdown button:hover,
+  .dropdown button:enabled:hover,
   .dropdown a:hover {
     background: var(--accent);
     color: #fff;
   }
+}
+.dropdown button:disabled {
+  color: var(--fg-dim);
+  cursor: default;
 }
 @media (max-width: 767px) {
   .menubar {

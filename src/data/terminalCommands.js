@@ -128,7 +128,8 @@ const terminalCommands = [
                         { text: "  " },
                         { text: "Press Ctrl+C to stop the server", color: "yellow", bold: true },
                     ],
-                ]
+                ],
+                default: true
             },
             {
                 input: "php artisan test",
@@ -868,7 +869,8 @@ const terminalCommands = [
                     "    \"phone\":\"+1 (786) 361-8810\",",
                     "    \"portfolio\":\"https://github.com/rsotolongo\"",
                     "}",
-                ]
+                ],
+                default: true
             }
         ]
     },
@@ -1430,7 +1432,8 @@ const terminalCommands = [
                         { text: "i  logging:", color: "cyan", bold: true },
                         { text: " Stopping Logging Emulator" },
                     ],
-                ]
+                ],
+                default: true
             },
             {
                 input: "npm run dev:cloud",
@@ -2554,7 +2557,8 @@ const terminalCommands = [
                         { text: "succeeded", color: "green", bold: true },
                         { text: " in 26.7s" },
                     ],
-                ]
+                ],
+                default: true
             },
             {
                 input: "dotnet clean",
@@ -2671,7 +2675,8 @@ const terminalCommands = [
                     "    phone: \"+1 (786) 361-8810\",",
                     "    portfolio: \"https://github.com/rsotolongo\"",
                     "}",
-                ]
+                ],
+                default: true
             }
         ]
     },
@@ -2812,7 +2817,8 @@ const terminalCommands = [
                     "docker run --rm -p 127.0.0.1:31451:8080 markup-utils:build",
                     "[{{httpd}}] [mpm_event:notice] [pid 1:tid 1] AH00489: Apache/2.4.71 (Unix) configured -- resuming normal operations",
                     "[{{httpd}}] [core:notice] [pid 1:tid 1] AH00094: Command line: 'httpd -D FOREGROUND'",
-                ]
+                ],
+                default: true
             },
             {
                 input: "caddy run --config Caddyfile.local --adapter caddyfile",

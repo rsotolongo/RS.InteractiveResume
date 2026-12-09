@@ -15,13 +15,17 @@ Clone with `git clone --recurse-submodules`, or run `git submodule update --init
 | `npm test`          | Unit tests (Vitest)                           |
 | `npm run test:e2e`  | Playwright end-to-end and accessibility tests |
 
+## Workspace
+
+**File → Open Folder** loads an application and **File → Close Folder** unloads it. The **Run** button under Explorer enters, in the terminal, the first command of the open application whose `instructions` include `showOutputDialog = true`, or else the command marked `default: true`; it is disabled when the open application has neither, or none is open.
+
 ## Business Card, Short Bio, Full Bio and Portfolio Landing
 
 `vendor/RS.ResumeApps` is a git submodule tracking the `dist` branch of `rsotolongo/RS.ResumeApps`, which holds one folder per app.
 
 `BusinessCard/` holds the Business Card sources: `components/BusinessCard.vue`, `services/profileService.ts` and the fallback `data/profileResponse.{en,es}.js` with their `.d.ts`. `TerminalPanel.vue` imports the component from the submodule and this app compiles it. The fallback files have no `export`, so `vite.config.ts` appends `export { profileResponse }` to them.
 
-`ShortBio/` holds the ShortBio Angular build. Running `npm run start` or `ng serve` in the ShortBio terminal opens a dialog with `<app-bio slug="rsotolongo">`, its `locale` following the dialog's language picker. `src/services/shortBioElement.ts` finds the hashed `ShortBio/browser/main-*.js` with `import.meta.glob` and imports it only when the dialog opens, which registers the `app-bio` custom element; `vite.config.ts` tells Vue to treat `app-bio` as a custom element. The element renders in a shadow root, so its styles and the workspace styles stay apart, and it requests `/v1/profile/{slug}` through the dev server proxy, falling back to its bundled profile.
+`ShortBio/` holds the ShortBio Angular build. Running `npm run start` or `ng serve` in the ShortBio terminal opens a dialog with `<short-bio slug="rsotolongo">`, its `locale` following the dialog's language picker. `src/services/shortBioElement.ts` finds the hashed `ShortBio/browser/main-*.js` with `import.meta.glob` and imports it only when the dialog opens, which registers the `short-bio` custom element; `vite.config.ts` tells Vue to treat `short-bio` as a custom element. The element renders in a shadow root, so its styles and the workspace styles stay apart, and it requests `/v1/profile/{slug}` through the dev server proxy, falling back to its bundled profile.
 
 `FullBio/` holds the FullBio React build. Running `npm run start` in the FullBio terminal opens a dialog with `<full-bio slug="rsotolongo">`, its `locale` following the language picker. `src/services/fullBioElement.ts` loads the hashed `FullBio/browser/main-*.js` the same way, registering the `full-bio` custom element, which `vite.config.ts` also treats as a custom element.
 
@@ -35,7 +39,7 @@ The app requests `/v1/content`, `/v1/profile/{slug}` and `/v1/repositories/{slug
 
 ## Downloads
 
-Each entry in `src/data/terminalCommands.js` may list `downloadFormats`. The result dialog's Download button saves the shown content in the first format; its arrow lists the others. Business Card exports `png` and `jpg` with `html-to-image`. Short Bio and Full Bio load the profile and build `pdf` (`jspdf`), `docx` (`docx`), `json`, `xml` and `md` (Markdown) in the browser, in the language chosen in the dialog. Short Bio exports its condensed sections. Full Bio exports every section the screen shows, in the same order, labels and sorting (`fullBioDocument.ts` mirrors the FullBio sections), with the same heading style in PDF and DOCX; its JSON and XML hold the whole profile.
+Each entry in `src/data/terminalCommands.js` may list `downloadFormats`. The result dialog's Download button saves the shown content in the first format; its arrow lists the others. Business Card exports `png` and `jpg` with `html-to-image`. Short Bio and Full Bio load the profile and build `pdf` (`jspdf`), `docx` (`docx`), `json`, `xml` and `md` (Markdown) in the browser, in the language chosen in the dialog. Short Bio exports its condensed sections. Full Bio exports every section the screen shows, in the same order, labels and sorting (`fullBioDocument.ts` mirrors the FullBio sections), with the same heading style in PDF and DOCX; its JSON and XML hold the whole profile. Every XML download links the MarkupUtils stylesheet (`/xslt/{short,full}-bio-{en,es}`) and schema (`/xsd/{short,full}-bio`) under `MARKUP_UTILS_BASE_URL`, which is built into the app (`.env.development` for `npm run dev`, `.env.production` for builds). `src/services/sharedExport.ts` holds what both bio exports share.
 
 An entry may also set `outputDialog` to a self-closing component tag, such as `<ShortBio slug="rsotolongo" :locale="selectedLocale" />`. The result dialog renders that component (`BusinessCard`, `ShortBio`, `FullBio` or `portfolio-landing`) when a command whose `instructions` include `showOutputDialog = true` finishes; a `:` attribute reads its value from the dialog state (`selectedLocale`).
 

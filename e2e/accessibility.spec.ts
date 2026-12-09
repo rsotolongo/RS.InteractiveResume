@@ -118,7 +118,7 @@ for (const viewport of [
     await command.press('Enter')
 
     const result = page.getByRole('dialog', { name: 'Short Bio' })
-    const bio = result.locator('app-bio')
+    const bio = result.locator('short-bio')
     await expect(bio.getByRole('heading', { level: 1 })).toHaveText('Ricardo Sotolongo')
     await expect(bio.getByRole('heading', { level: 2 }).first()).toHaveText('Summary')
     await expect(result.getByRole('button', { name: 'Close' })).toBeFocused()

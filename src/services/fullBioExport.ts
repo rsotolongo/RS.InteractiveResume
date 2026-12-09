@@ -1,17 +1,12 @@
 import { fullBioBlocks, type FullBioBlock, type Run } from './fullBioDocument'
 import type { FullBioProfile } from './fullBioProfile'
-import { markdownEscape, xmlNode } from './shortBioExport'
+import { exportProfile, joinMarkdown, markdownEscape, NL, xmlDocument } from './sharedExport'
 
-const NL = '\n'
 const NAVY = [31, 56, 100] as const
 const GREY = 64
 
-export function toJson(profile: FullBioProfile): string {
-  return JSON.stringify(profile, null, 2) + NL
-}
-
 export function toXml(profile: FullBioProfile): string {
-  return '<?xml version="1.0" encoding="UTF-8"?>' + NL + xmlNode('profile', profile, 0) + NL
+  return xmlDocument('full', profile)
 }
 
 function markdownRuns(runs: Run[], italic: boolean): string {
@@ -44,18 +39,7 @@ function markdownChunk(block: FullBioBlock): string {
 }
 
 export function toMarkdown(profile: FullBioProfile): string {
-  const chunks: string[] = []
-  let previous: FullBioBlock['kind'] | null = null
-  for (const block of fullBioBlocks(profile)) {
-    const chunk = markdownChunk(block)
-    if (block.kind === 'bullet' && previous === 'bullet') {
-      chunks[chunks.length - 1] += NL + chunk
-    } else {
-      chunks.push(chunk)
-    }
-    previous = block.kind
-  }
-  return chunks.join(NL + NL) + NL
+  return joinMarkdown(fullBioBlocks(profile), markdownChunk)
 }
 
 type Pdf = InstanceType<typeof import('jspdf').jsPDF>
@@ -238,13 +222,6 @@ async function toDocx(profile: FullBioProfile): Promise<Blob> {
   )
 }
 
-export async function exportFullBio(format: string, profile: FullBioProfile): Promise<Blob> {
-  let blob: Blob
-  if (format === 'pdf') blob = await toPdf(profile)
-  else if (format === 'docx') blob = await toDocx(profile)
-  else if (format === 'json') blob = new Blob([toJson(profile)], { type: 'application/json' })
-  else if (format === 'xml') blob = new Blob([toXml(profile)], { type: 'application/xml' })
-  else if (format === 'md') blob = new Blob([toMarkdown(profile)], { type: 'text/markdown' })
-  else throw new RangeError('Unsupported download format: ' + format)
-  return blob
+export function exportFullBio(format: string, profile: FullBioProfile): Promise<Blob> {
+  return exportProfile(format, profile, { pdf: toPdf, docx: toDocx, xml: toXml, md: toMarkdown })
 }

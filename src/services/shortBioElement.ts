@@ -10,17 +10,17 @@ export async function loadShortBio(): Promise<void> {
     )
   }
   await entries[0]()
-  await Promise.race([customElements.whenDefined('app-bio'), elementTimeout()])
+  await Promise.race([customElements.whenDefined('short-bio'), elementTimeout()])
 }
 
-// A ShortBio build that predates the custom element never defines app-bio, so stop waiting.
+// A ShortBio build that predates the custom element never defines short-bio, so stop waiting.
 function elementTimeout(): Promise<never> {
   return new Promise((_, reject) =>
     window.setTimeout(
       () =>
         reject(
           new Error(
-            'The ShortBio build did not define <app-bio>. Run git submodule update --remote vendor/RS.ResumeApps.',
+            'The ShortBio build did not define <short-bio>. Run git submodule update --remote vendor/RS.ResumeApps.',
           ),
         ),
       5000,

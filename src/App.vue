@@ -69,6 +69,15 @@ const explorerOpen = ref(false)
 const isMobile = ref(false)
 const activityBar = ref<InstanceType<typeof ActivityBar>>()
 const editor = ref<InstanceType<typeof EditorArea>>()
+const bottomPanel = ref<InstanceType<typeof BottomPanel>>()
+const runCommand = computed(() => {
+  const commands =
+    terminalCommands.find(({ application }) => application === folder.value?.name)?.commands ?? []
+  const dialogCommand = commands.find(({ instructions }) =>
+    instructions?.includes('showOutputDialog = true'),
+  )
+  return (dialogCommand ?? commands.find((command) => command.default))?.input
+})
 
 const { size: explorerWidth, set: setExplorerWidth } = useStoredSize('explorerWidth', 260)
 const { size: storedBottomHeight, set: setBottomHeight } = useStoredSize('bottomHeight', 200)
@@ -115,6 +124,29 @@ const openFolder = (index: number) => {
   }
 }
 
+const closeFolder = () => {
+  folder.value = null
+  openFiles.value = []
+  selectedFile.value = null
+  try {
+    localStorage.removeItem(LAST_APPLICATION_KEY)
+  } catch {
+    /* Preferences are optional when browser storage is unavailable. */
+  }
+}
+
+async function runApplication() {
+  const command = runCommand.value
+  if (command) {
+    // On mobile the open explorer hides the terminal, and a dialog inside a hidden parent never shows.
+    if (isMobile.value) {
+      explorerOpen.value = false
+      await nextTick()
+    }
+    bottomPanel.value?.execute(command)
+  }
+}
+
 const openFile = async (file: TreeNode) => {
   if (!openFiles.value.includes(file)) openFiles.value.push(file)
   selectedFile.value = file
@@ -149,6 +181,8 @@ const closeFile = (file: TreeNode) => {
     <header>
       <h1 class="visually-hidden">Ricardo Sotolongo</h1>
       <MenuBar
+        :can-close-folder="folder !== null"
+        @close-folder="closeFolder"
         @open-folder="showFolderPicker = true"
         @preferences="showPreferences = true"
         @about="showAbout = true"
@@ -159,6 +193,8 @@ const closeFile = (file: TreeNode) => {
       <ActivityBar
         ref="activityBar"
         :explorer-open="explorerOpen"
+        :can-run="runCommand !== undefined"
+        @run="runApplication"
         @toggle-explorer="explorerOpen = !explorerOpen"
       />
 
@@ -208,7 +244,7 @@ const closeFile = (file: TreeNode) => {
           class="bottom"
           :style="isMobile ? undefined : { height: bottomHeight + 'px' }"
         >
-          <BottomPanel :application="folder?.name ?? null" :auto-focus="false" />
+          <BottomPanel ref="bottomPanel" :application="folder?.name ?? null" :auto-focus="false" />
         </div>
       </div>
     </main>

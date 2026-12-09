@@ -21,6 +21,7 @@ declare module '*/data/terminalCommands.js' {
     description: string
     output: TerminalOutputLine[]
     instructions?: string[]
+    default?: true
   }
 
   export interface TerminalApplication {

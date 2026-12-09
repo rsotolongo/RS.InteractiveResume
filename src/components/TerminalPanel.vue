@@ -150,6 +150,15 @@ async function downloadOutput(format: string) {
   }
 }
 
+defineExpose({
+  execute(command: string) {
+    if (!busy.value) {
+      input.value = command
+      submit()
+    }
+  },
+})
+
 watchPostEffect(() => {
   if (props.autoFocus) focusPrompt()
 })

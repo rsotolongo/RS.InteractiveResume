@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeAll, beforeEach, afterEach, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import App from '../src/App.vue'
+import { terminalCommands } from '../src/data/terminalCommands.js'
 import ExplorerNode from '../src/components/ExplorerNode.vue'
 import type { TreeNode } from '../src/types'
 import Splitter from '../src/components/Splitter.vue'
@@ -323,5 +324,87 @@ describe('ActivityBar', () => {
     expect(wrapper.get('.side').attributes('hidden')).toBeDefined()
     await wrapper.find('button[aria-label=Explorer]').trigger('click')
     expect(wrapper.get('.explorer').isVisible()).toBe(true)
+  })
+})
+
+describe('Run and Close Folder', () => {
+  beforeEach(() => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 503 }))
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    localStorage.removeItem('lastApplication')
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+  })
+
+  async function mountApp(application?: string) {
+    if (application) localStorage.setItem('lastApplication', application)
+    const wrapper = mount(App)
+    await flushPromises()
+    return wrapper
+  }
+
+  const runButton = (wrapper: Awaited<ReturnType<typeof mountApp>>) =>
+    wrapper.get<HTMLButtonElement>('button[aria-label="Run"]')
+
+  const closeFolder = async (wrapper: Awaited<ReturnType<typeof mountApp>>) => {
+    await wrapper.findAll('button.top')[0].trigger('click')
+    return wrapper.findAll<HTMLButtonElement>('.dropdown button')[1]
+  }
+
+  it('run_noApplicationOpened_isDisabled', async () => {
+    const wrapper = await mountApp()
+    expect(runButton(wrapper).element.disabled).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('run_applicationWithoutOutputCommand_executesItsDefaultCommand', async () => {
+    const wrapper = await mountApp('AppsContent')
+    vi.useFakeTimers()
+    HTMLDialogElement.prototype.showModal = vi.fn()
+    await runButton(wrapper).trigger('click')
+    await vi.runAllTimersAsync()
+    expect(wrapper.get('[role=log]').text()).toContain('AppsContent> php artisan serve')
+    expect(HTMLDialogElement.prototype.showModal).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('run_applicationWithoutOutputOrDefaultCommand_isDisabled', async () => {
+    const appsContent = terminalCommands.find(({ application }) => application === 'AppsContent')!
+    const commands = appsContent.commands
+    appsContent.commands = commands.filter((command) => !command.default)
+    const wrapper = await mountApp('AppsContent')
+    expect(runButton(wrapper).element.disabled).toBe(true)
+    appsContent.commands = commands
+    wrapper.unmount()
+  })
+
+  it('run_applicationOpened_executesFirstOutputDialogCommand', async () => {
+    const wrapper = await mountApp('BusinessCard')
+    vi.useFakeTimers()
+    HTMLDialogElement.prototype.showModal = vi.fn()
+    await runButton(wrapper).trigger('click')
+    await vi.runAllTimersAsync()
+    expect(wrapper.get('[role=log]').text()).toContain('BusinessCard> npm run dev')
+    expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledOnce()
+    wrapper.unmount()
+  })
+
+  it('closeFolder_noApplicationOpened_isDisabled', async () => {
+    const wrapper = await mountApp()
+    const button = await closeFolder(wrapper)
+    expect(button.text()).toBe('Close Folder')
+    expect(button.element.disabled).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('closeFolder_applicationOpened_clearsAndForgetsIt', async () => {
+    const wrapper = await mountApp('BusinessCard')
+    await (await closeFolder(wrapper)).trigger('click')
+    expect(wrapper.get('.explorer').text()).toContain('No folder opened')
+    expect(localStorage.getItem('lastApplication')).toBeNull()
+    expect(runButton(wrapper).element.disabled).toBe(true)
+    wrapper.unmount()
   })
 })

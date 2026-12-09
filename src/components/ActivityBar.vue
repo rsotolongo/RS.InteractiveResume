@@ -5,8 +5,8 @@ const explorerButton = ref<HTMLButtonElement>()
 
 defineExpose({ focusExplorer: () => explorerButton.value?.focus() })
 
-defineProps<{ explorerOpen: boolean }>()
-defineEmits<{ toggleExplorer: [] }>()
+defineProps<{ explorerOpen: boolean; canRun: boolean }>()
+defineEmits<{ toggleExplorer: []; run: [] }>()
 </script>
 
 <template>
@@ -37,6 +37,28 @@ defineEmits<{ toggleExplorer: [] }>()
       </svg>
       <span aria-hidden="true">Explorer</span>
     </button>
+    <button
+      type="button"
+      class="item"
+      title="Run"
+      aria-label="Run"
+      :disabled="!canRun"
+      @click="$emit('run')"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+      >
+        <path d="M7 4l13 8-13 8z" />
+      </svg>
+      <span aria-hidden="true">Run</span>
+    </button>
   </nav>
 </template>
 
@@ -64,9 +86,13 @@ defineEmits<{ toggleExplorer: [] }>()
   color: var(--fg-strong);
 }
 @media (hover: hover) {
-  .item:hover {
+  .item:enabled:hover {
     color: var(--fg-strong);
   }
+}
+.item:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .item.active {
   border-left-color: var(--fg-strong);

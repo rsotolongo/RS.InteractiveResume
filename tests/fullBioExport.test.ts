@@ -9,7 +9,10 @@ const headings = (profile: FullBioProfile) =>
     .map((block) => block.text)
 
 describe('Full Bio export', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  })
 
   async function bundled(locale: string): Promise<FullBioProfile> {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
@@ -68,6 +71,16 @@ describe('Full Bio export', () => {
     expect(markdown).toContain('**Tools and technologies used:** ')
     expect(markdown).toContain('## Recommendations')
     expect(markdown).not.toMatch(/\n{3,}| +\n/)
+  })
+
+  it.each(['en', 'es'] as const)('toXml_%s_linksTheStylesheetAndSchema', async (locale) => {
+    const base = 'https://markup.example'
+    vi.stubEnv('MARKUP_UTILS_BASE_URL', base + '/')
+    const xml = toXml(await bundled(locale))
+    expect(xml).toContain(
+      `?>\n<?xml-stylesheet type="text/xsl" href="${base}/xslt/full-bio-${locale}"?>\n<profile `,
+    )
+    expect(xml).toContain(`xsi:noNamespaceSchemaLocation="${base}/xsd/full-bio"`)
   })
 
   it('toXml_bundledProfile_includesSectionsMissingFromShortBio', async () => {

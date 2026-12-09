@@ -18,5 +18,5 @@ onMounted(async () => {
 
 <template>
   <p v-if="failed" class="error" role="alert">Could not load the short bio.</p>
-  <app-bio v-else :slug="slug" :locale="locale" />
+  <short-bio v-else :slug="slug" :locale="locale" />
 </template>

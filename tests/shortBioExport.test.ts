@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { documentBlocks, exportBio, toMarkdown, toXml } from '../src/services/shortBioExport'
 import { toBioProfile } from '../src/services/shortBioProfile'
 
@@ -60,6 +60,18 @@ describe('toBioProfile', () => {
 })
 
 describe('ShortBio export', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  it.each(['en', 'es'])('toXml_%s_linksTheStylesheetAndSchema', (locale) => {
+    const base = 'https://markup.example'
+    vi.stubEnv('MARKUP_UTILS_BASE_URL', base + '/')
+    const xml = toXml({ ...profile(), locale })
+    expect(xml).toContain(
+      `?>\n<?xml-stylesheet type="text/xsl" href="${base}/xslt/short-bio-${locale}"?>\n<profile `,
+    )
+    expect(xml).toContain(`xsi:noNamespaceSchemaLocation="${base}/xsd/short-bio"`)
+  })
+
   it('toXml_specialCharacters_areEscaped', () => {
     const xml = toXml(profile())
     expect(xml).toContain('<fullName>Ricardo &lt;Sotolongo&gt; &amp; Co</fullName>')
