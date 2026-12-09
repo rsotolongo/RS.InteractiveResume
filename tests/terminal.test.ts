@@ -94,6 +94,22 @@ describe('TerminalPanel', () => {
     wrapper.unmount()
   })
 
+  it('opens the portfolio landing element after the serve output finishes', async () => {
+    vi.useFakeTimers()
+    HTMLDialogElement.prototype.showModal = vi.fn()
+    const wrapper = mount(TerminalPanel, { props: { application: 'PortfolioLanding' } })
+    await wrapper.get('input').setValue('npm run serve')
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+
+    const element = wrapper.get('dialog portfolio-landing')
+    expect(element.attributes('slug')).toBe('rsotolongo')
+    expect(element.attributes('api-url')).toBe(window.location.origin)
+    expect(wrapper.get('dialog').classes()).toContain('portfolio-landing-output')
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+
   it('opens the configured result dialog after the output finishes', async () => {
     const wrapper = mount(TerminalPanel, { props: { application: 'BusinessCard' } })
     const show = vi.fn()
@@ -116,7 +132,7 @@ describe('TerminalPanel', () => {
 
     const link = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     try {
-      const download = dialog.get('.result-actions button[type=button]')
+      const download = dialog.get('.output-actions button[type=button]')
       await vi.waitFor(() => expect(download.attributes('disabled')).toBeUndefined())
       await download.trigger('click')
       await vi.waitFor(() => expect(link).toHaveBeenCalledOnce())
@@ -143,7 +159,7 @@ describe('TerminalPanel', () => {
     await nextTick()
 
     expect(show).toHaveBeenCalledOnce()
-    expect(dialog.classes()).toContain('short-bio-result')
+    expect(dialog.classes()).toContain('short-bio-output')
     expect(wrapper.get('h2').text()).toBe('Short Bio (TypeScript/Angular)')
     expect(loadShortBio).toHaveBeenCalledOnce()
     const bio = dialog.get('app-bio')
@@ -176,7 +192,7 @@ describe('TerminalPanel', () => {
     await nextTick()
 
     expect(show).toHaveBeenCalledOnce()
-    expect(dialog.classes()).toContain('full-bio-result')
+    expect(dialog.classes()).toContain('full-bio-output')
     expect(wrapper.get('h2').text()).toBe('Full Bio (TypeScript/React)')
     expect(loadFullBio).toHaveBeenCalledOnce()
     const bio = dialog.get('full-bio')
@@ -314,7 +330,7 @@ describe('TerminalPanel', () => {
 
     expect(wrapper.get('h2').text()).toBe('Short Bio (TypeScript/Angular)')
     const trigger = wrapper.get('button[role=combobox]')
-    expect(wrapper.get('label[for=terminal-result-locale]').text()).toBe('Language:')
+    expect(wrapper.get('label[for=terminal-output-locale]').text()).toBe('Language:')
     expect(trigger.text()).toBe('English')
     await trigger.trigger('click')
     const options = wrapper.findAll('[role=option]')
@@ -463,19 +479,20 @@ describe('TerminalPanel', () => {
     [
       'BusinessCard',
       [
-        'npm audit',
-        'npm install',
         'npm run build',
-        'npm run dev',
-        'npm run preview',
-        'npm run test',
         'npm run clean',
+        'npm run dev',
         'npm run format',
         'npm run format:check',
         'npm run lint',
+        'npm run preview',
         'npm run rebuild',
+        'npm run test',
         'npm run test:e2e',
         'npm run typecheck',
+        'npm audit',
+        'npm install',
+        'npm test',
       ],
     ],
     ['LinkedInProfile', ['dotnet build', 'dotnet clean', 'dotnet test']],

@@ -19,6 +19,13 @@ describe('parseComponentOutput', () => {
     ).toEqual({ slug: 'a', locale: 'es' })
   })
 
+  it('parseComponentOutput_CustomElement_ReturnsTagAndProps', () => {
+    expect(parseComponentOutput('<portfolio-landing slug="a" />', {})).toEqual({
+      tag: 'portfolio-landing',
+      props: { slug: 'a' },
+    })
+  })
+
   it.each(['', 'plain text', '<div />', '<ShortBio><b/></ShortBio>'])(
     'parseComponentOutput_NotASelfClosingComponent_ReturnsUndefined',
     (markup) => {

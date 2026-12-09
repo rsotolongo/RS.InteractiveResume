@@ -3,7 +3,8 @@ export interface ComponentOutput {
   props: Record<string, string>
 }
 
-const elementPattern = /^<([A-Z][A-Za-z0-9]*)((?:\s+:?[A-Za-z][\w-]*="[^"]*")*)\s*\/>$/
+const elementPattern =
+  /^<([A-Z][A-Za-z0-9]*|[a-z][a-z0-9]*(?:-[a-z0-9]+)+)((?:\s+:?[A-Za-z][\w-]*="[^"]*")*)\s*\/>$/
 const attributePattern = /(:?)([A-Za-z][\w-]*)="([^"]*)"/g
 
 export function parseComponentOutput(

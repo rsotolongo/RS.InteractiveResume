@@ -320,27 +320,8 @@ const terminalCommands = [
         application: "BusinessCard",
         name: "Business Card (TypeScript/Vue)",
         downloadFormats: ["png", "jpg"],
-        output: '<BusinessCard slug="rsotolongo" portfolioUrl="https://github.com/rsotolongo" />',
+        outputDialog: '<BusinessCard slug="rsotolongo" portfolioUrl="https://github.com/rsotolongo" />',
         commands: [
-            {
-                input: "npm audit",
-                description: "Audit npm dependencies for vulnerabilities.",
-                output: [
-                    "found 0 vulnerabilities",
-                ]
-            },
-            {
-                input: "npm install",
-                description: "Install npm dependencies.",
-                output: [
-                    "up to date, audited 210 packages in 1s",
-                    "",
-                    "46 packages are looking for funding",
-                    "  run `npm fund` for details",
-                    "",
-                    "found 0 vulnerabilities",
-                ]
-            },
             {
                 input: "npm run build",
                 description: "Build the production bundle.",
@@ -395,6 +376,14 @@ const terminalCommands = [
                 ]
             },
             {
+                input: "npm run clean",
+                description: "Remove the production build artifacts.",
+                output: [
+                    "> clean",
+                    "> rimraf dist",
+                ]
+            },
+            {
                 input: "npm run dev",
                 description: "Simulate starting the development server.",
                 output: [
@@ -441,85 +430,7 @@ const terminalCommands = [
                     ],
                 ],
                 instructions: [
-                    "showResultDialog = true",
-                ]
-            },
-            {
-                input: "npm run preview",
-                description: "Simulate serving the production bundle.",
-                output: [
-                    "> preview",
-                    "> vite preview",
-                    "",
-                    [
-                        { text: "  " },
-                        { text: "➜", color: "green" },
-                        { text: "  " },
-                        { text: "Local", bold: true },
-                        { text: ":   " },
-                        { text: "http://localhost:", color: "cyan" },
-                        { text: "4173", color: "cyan", bold: true },
-                        { text: "/", color: "cyan" },
-                    ],
-                    [
-                        { text: "  ", dim: true },
-                        { text: "➜", color: "green", dim: true },
-                        { text: "  ", dim: true },
-                        { text: "Network", bold: true, dim: true },
-                        { text: ": use ", dim: true },
-                        { text: "--host", bold: true },
-                        { text: " to expose", dim: true },
-                    ],
-                ],
-                instructions: [
-                    "showResultDialog = true",
-                ]
-            },
-            {
-                input: "npm run test",
-                description: "Run the BusinessCard tests.",
-                output: [
-                    "> test",
-                    "> node scripts/test.js",
-                    "",
-                    "",
-                    [
-                        { text: " RUN ", color: "black", background: "cyan", bold: true },
-                        { text: " " },
-                        { text: "v5.1.2 ", color: "cyan" },
-                        { text: ".", color: "muted" },
-                    ],
-                    "",
-                    "",
-                    [
-                        { text: " Test Files ", dim: true },
-                        { text: " " },
-                        { text: "2 passed", color: "green", bold: true },
-                        { text: " (2)", color: "muted" },
-                    ],
-                    [
-                        { text: "      Tests ", dim: true },
-                        { text: " " },
-                        { text: "11 passed", color: "green", bold: true },
-                        { text: " (11)", color: "muted" },
-                    ],
-                    [
-                        { text: "   Start at ", dim: true },
-                        { text: " {{time24}}" },
-                    ],
-                    [
-                        { text: "   Duration ", dim: true },
-                        { text: " 727ms" },
-                        { text: " (tests 63%, import 33%, transform 2%, worker 1%)", dim: true },
-                    ],
-                ]
-            },
-            {
-                input: "npm run clean",
-                description: "Remove the production build artifacts.",
-                output: [
-                    "> clean",
-                    "> rimraf dist",
+                    "showOutputDialog = true",
                 ]
             },
             {
@@ -627,6 +538,37 @@ const terminalCommands = [
                 ]
             },
             {
+                input: "npm run preview",
+                description: "Simulate serving the production bundle.",
+                output: [
+                    "> preview",
+                    "> vite preview",
+                    "",
+                    [
+                        { text: "  " },
+                        { text: "➜", color: "green" },
+                        { text: "  " },
+                        { text: "Local", bold: true },
+                        { text: ":   " },
+                        { text: "http://localhost:", color: "cyan" },
+                        { text: "4173", color: "cyan", bold: true },
+                        { text: "/", color: "cyan" },
+                    ],
+                    [
+                        { text: "  ", dim: true },
+                        { text: "➜", color: "green", dim: true },
+                        { text: "  ", dim: true },
+                        { text: "Network", bold: true, dim: true },
+                        { text: ": use ", dim: true },
+                        { text: "--host", bold: true },
+                        { text: " to expose", dim: true },
+                    ],
+                ],
+                instructions: [
+                    "showOutputDialog = true",
+                ]
+            },
+            {
                 input: "npm run rebuild",
                 description: "Clean and build the production bundle.",
                 output: [
@@ -684,6 +626,45 @@ const terminalCommands = [
                     "",
                     [
                         { text: "✓ built in 735ms", color: "green" },
+                    ],
+                ]
+            },
+            {
+                input: "npm run test",
+                description: "Run the BusinessCard tests.",
+                output: [
+                    "> test",
+                    "> node scripts/test.js",
+                    "",
+                    "",
+                    [
+                        { text: " RUN ", color: "black", background: "cyan", bold: true },
+                        { text: " " },
+                        { text: "v5.1.2 ", color: "cyan" },
+                        { text: ".", color: "muted" },
+                    ],
+                    "",
+                    "",
+                    [
+                        { text: " Test Files ", dim: true },
+                        { text: " " },
+                        { text: "2 passed", color: "green", bold: true },
+                        { text: " (2)", color: "muted" },
+                    ],
+                    [
+                        { text: "      Tests ", dim: true },
+                        { text: " " },
+                        { text: "11 passed", color: "green", bold: true },
+                        { text: " (11)", color: "muted" },
+                    ],
+                    [
+                        { text: "   Start at ", dim: true },
+                        { text: " {{time24}}" },
+                    ],
+                    [
+                        { text: "   Duration ", dim: true },
+                        { text: " 727ms" },
+                        { text: " (tests 63%, import 33%, transform 2%, worker 1%)", dim: true },
                     ],
                 ]
             },
@@ -812,6 +793,64 @@ const terminalCommands = [
                     "> typecheck",
                     "> vue-tsc --noEmit",
                 ]
+            },
+            {
+                input: "npm audit",
+                description: "Audit npm dependencies for vulnerabilities.",
+                output: [
+                    "found 0 vulnerabilities",
+                ]
+            },
+            {
+                input: "npm install",
+                description: "Install npm dependencies.",
+                output: [
+                    "up to date, audited 210 packages in 780ms",
+                    "",
+                    "46 packages are looking for funding",
+                    "  run `npm fund` for details",
+                    "",
+                    "found 0 vulnerabilities",
+                ]
+            },
+            {
+                input: "npm test",
+                description: "Run the project tests through npm.",
+                output: [
+                    "> test",
+                    "> node scripts/test.js",
+                    "",
+                    "",
+                    [
+                        { text: " RUN ", color: "black", background: "cyan", bold: true },
+                        { text: " " },
+                        { text: "v5.1.2 ", color: "cyan" },
+                        { text: ".", color: "muted" },
+                    ],
+                    "",
+                    "",
+                    [
+                        { text: " Test Files ", dim: true },
+                        { text: " " },
+                        { text: "2 passed", color: "green", bold: true },
+                        { text: " (2)", color: "muted" },
+                    ],
+                    [
+                        { text: "      Tests ", dim: true },
+                        { text: " " },
+                        { text: "11 passed", color: "green", bold: true },
+                        { text: " (11)", color: "muted" },
+                    ],
+                    [
+                        { text: "   Start at ", dim: true },
+                        { text: " {{time24}}" },
+                    ],
+                    [
+                        { text: "   Duration ", dim: true },
+                        { text: " 782ms" },
+                        { text: " (tests 56%, import 35%, transform 9%, worker 1%)", dim: true },
+                    ],
+                ]
             }
         ]
     },
@@ -838,7 +877,7 @@ const terminalCommands = [
         name: "Full Bio (TypeScript/React)",
         locales: ["en", "es"],
         downloadFormats: ["pdf", "docx", "json", "xml", "md"],
-        output: '<FullBio slug="rsotolongo" :locale="selectedLocale" />',
+        outputDialog: '<FullBio slug="rsotolongo" :locale="selectedLocale" />',
         commands: [
             {
                 input: "npm run start",
@@ -879,7 +918,7 @@ const terminalCommands = [
                     ],
                 ],
                 instructions: [
-                    "showResultDialog = true",
+                    "showOutputDialog = true",
                 ]
             },
             {
@@ -964,7 +1003,7 @@ const terminalCommands = [
                     ],
                 ],
                 instructions: [
-                    "showResultDialog = true",
+                    "showOutputDialog = true",
                 ]
             },
             {
@@ -1244,12 +1283,70 @@ const terminalCommands = [
                         { text: " (8.4s)", dim: true },
                     ],
                 ]
+            },
+            {
+                input: "npm audit",
+                description: "Audit npm dependencies for vulnerabilities.",
+                output: [
+                    "found 0 vulnerabilities",
+                ]
+            },
+            {
+                input: "npm install",
+                description: "Install npm dependencies.",
+                output: [
+                    "up to date, audited 222 packages in 760ms",
+                    "",
+                    "56 packages are looking for funding",
+                    "  run `npm fund` for details",
+                    "",
+                    "found 0 vulnerabilities",
+                ]
+            },
+            {
+                input: "npm test",
+                description: "Run the project tests through npm.",
+                output: [
+                    "> full-bio@0.0.0 test",
+                    "> vitest run",
+                    "",
+                    "",
+                    [
+                        { text: " RUN ", color: "black", background: "cyan", bold: true },
+                        { text: " " },
+                        { text: "v5.1.2 ", color: "cyan" },
+                        { text: ".", color: "muted" },
+                    ],
+                    "",
+                    "",
+                    [
+                        { text: " Test Files ", dim: true },
+                        { text: " " },
+                        { text: "4 passed", color: "green", bold: true },
+                        { text: " (4)", color: "muted" },
+                    ],
+                    [
+                        { text: "      Tests ", dim: true },
+                        { text: " " },
+                        { text: "28 passed", color: "green", bold: true },
+                        { text: " (28)", color: "muted" },
+                    ],
+                    [
+                        { text: "   Start at ", dim: true },
+                        { text: " {{time24}}" },
+                    ],
+                    [
+                        { text: "   Duration ", dim: true },
+                        { text: " 1.56s" },
+                        { text: " (environment 75%, tests 16%, import 6%, transform 2%, worker 1%)", dim: true },
+                    ],
+                ]
             }
         ]
     },
     {
         application: "GitHubRepositories",
-        name: "GitHub Repositories (TypeScript/Fastify)",
+        name: "GitHub Repositories (TypeScript/Node.js/Fastify)",
         commands: [
             {
                 input: "npm run dev",
@@ -1336,9 +1433,27 @@ const terminalCommands = [
                 ]
             },
             {
+                input: "npm run dev:cloud",
+                description: "Start the API with file watching against Firestore.",
+                output: [
+                    "> github-repositories@0.0.0 dev:cloud",
+                    "> tsx watch src/server.ts",
+                    "",
+                    "{\"level\":30,\"time\":{{epoch}},\"pid\":498005,\"hostname\":\"localhost\",\"msg\":\"Server listening at http://127.0.0.1:61350\"}",
+                    "{\"level\":30,\"time\":{{epoch}},\"pid\":498005,\"hostname\":\"localhost\",\"msg\":\"Server listening at http://192.168.1.10:61350\"}",
+                    "{\"level\":30,\"time\":{{epoch}},\"pid\":498005,\"hostname\":\"localhost\",\"msg\":\"Server listening at http://172.17.0.1:61350\"}",
+                    " ",
+                ]
+            },
+            {
                 input: "npm run seed",
                 description: "Replace the screenshots collection with the seed file.",
-                output: []
+                output: [
+                    "> github-repositories@0.0.0 seed",
+                    "> bash terraform/seed-firestore.sh",
+                    "",
+                    "Seeded 3 screenshot documents, removed 0 others.",
+                ]
             },
             {
                 input: "npm run build",
@@ -1346,6 +1461,19 @@ const terminalCommands = [
                 output: [
                     "> github-repositories@0.0.0 build",
                     "> tsc -p tsconfig.build.json",
+                ]
+            },
+            {
+                input: "npm run start",
+                description: "Start the built API.",
+                output: [
+                    "> github-repositories@0.0.0 start",
+                    "> node dist/src/server.js",
+                    "",
+                    "{\"level\":30,\"time\":{{epoch}},\"pid\":498919,\"hostname\":\"localhost\",\"msg\":\"Server listening at http://127.0.0.1:61350\"}",
+                    "{\"level\":30,\"time\":{{epoch}},\"pid\":498919,\"hostname\":\"localhost\",\"msg\":\"Server listening at http://192.168.1.10:61350\"}",
+                    "{\"level\":30,\"time\":{{epoch}},\"pid\":498919,\"hostname\":\"localhost\",\"msg\":\"Server listening at http://172.17.0.1:61350\"}",
+                    " ",
                 ]
             },
             {
@@ -2238,14 +2366,134 @@ const terminalCommands = [
                 ]
             },
             {
-                input: "npm run dev:cloud",
-                description: "Start the API with file watching against Firestore.",
-                output: []
+                input: "npm audit",
+                description: "Audit npm dependencies for vulnerabilities.",
+                output: [
+                    "found 0 vulnerabilities",
+                ]
             },
             {
-                input: "npm run start",
-                description: "Start the built API.",
-                output: []
+                input: "npm install",
+                description: "Install npm dependencies.",
+                output: [
+                    "up to date, audited 828 packages in 2s",
+                    "",
+                    "168 packages are looking for funding",
+                    "  run `npm fund` for details",
+                    "found 0 vulnerabilities",
+                ]
+            },
+            {
+                input: "npm test",
+                description: "Run the project tests through npm.",
+                output: [
+                    "> github-repositories@0.0.0 test",
+                    "> firebase emulators:exec --only firestore --project demo-github-repositories \"vitest run\"",
+                    "",
+                    [
+                        { text: "i  emulators:", color: "cyan", bold: true },
+                        { text: " Starting emulators: firestore" },
+                    ],
+                    [
+                        { text: "i  emulators:", color: "cyan", bold: true },
+                        { text: " Detected demo project ID \"demo-github-repositories\", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail." },
+                    ],
+                    [
+                        { text: "⚠  firestore:", color: "yellow", bold: true },
+                        { text: " Cloud Firestore Emulator does not support multiple databases yet." },
+                    ],
+                    [
+                        { text: "⚠  firestore:", color: "yellow", bold: true },
+                        { text: " Did not find a Cloud Firestore rules file specified in a firebase.json config file." },
+                    ],
+                    [
+                        { text: "⚠  firestore:", color: "yellow", bold: true },
+                        { text: " The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration." },
+                    ],
+                    [
+                        { text: "i  firestore:", color: "cyan", bold: true },
+                        { text: " Firestore Emulator logging to " },
+                        { text: "firestore-debug.log", bold: true },
+                    ],
+                    [
+                        { text: "✔  firestore:", color: "green", bold: true },
+                        { text: " Firestore Emulator was started in standard edition." },
+                    ],
+                    [
+                        { text: "✔  firestore:", color: "green", bold: true },
+                        { text: " Firestore Emulator UI websocket is running on 9150." },
+                    ],
+                    [
+                        { text: "i ", color: "cyan", bold: true },
+                        { text: " Running script: " },
+                        { text: "vitest run", bold: true },
+                    ],
+                    "",
+                    [
+                        { text: " RUN ", color: "black", background: "cyan", bold: true },
+                        { text: " " },
+                        { text: "v5.1.2 ", color: "cyan" },
+                        { text: ".", color: "muted" },
+                    ],
+                    "",
+                    "",
+                    [
+                        { text: " Test Files ", dim: true },
+                        { text: " " },
+                        { text: "10 passed", color: "green", bold: true },
+                        { text: " (10)", color: "muted" },
+                    ],
+                    [
+                        { text: "      Tests ", dim: true },
+                        { text: " " },
+                        { text: "125 passed", color: "green", bold: true },
+                        { text: " (125)", color: "muted" },
+                    ],
+                    [
+                        { text: "   Start at ", dim: true },
+                        { text: " {{time24}}" },
+                    ],
+                    [
+                        { text: "   Duration ", dim: true },
+                        { text: " 7.42s" },
+                        { text: " (tests 63%, import 34%, transform 2%, worker 1%)", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: "    Isolate ", dim: true },
+                        { text: " " },
+                        { text: "10 workers spawned", color: "yellow" },
+                        { text: " · ~114ms startup each (spawn + environment, per file)", dim: true },
+                    ],
+                    [
+                        { text: "            ", dim: true },
+                        { text: " " },
+                        { text: "at least ~1.02s faster with ", dim: true },
+                        { text: "isolate: false", color: "yellow" },
+                        { text: " — reuses workers across files instead of one per file", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: "✔ ", color: "green", bold: true },
+                        { text: " Script exited successfully (code 0)" },
+                    ],
+                    [
+                        { text: "i  emulators:", color: "cyan", bold: true },
+                        { text: " Shutting down emulators." },
+                    ],
+                    [
+                        { text: "i  firestore:", color: "cyan", bold: true },
+                        { text: " Stopping Firestore Emulator" },
+                    ],
+                    [
+                        { text: "i  hub:", color: "cyan", bold: true },
+                        { text: " Stopping emulator hub" },
+                    ],
+                    [
+                        { text: "i  logging:", color: "cyan", bold: true },
+                        { text: " Stopping Logging Emulator" },
+                    ],
+                ]
             }
         ]
     },
@@ -2429,7 +2677,7 @@ const terminalCommands = [
     },
     {
         application: "MarkupUtils",
-        name: "Markup Utils (C/Pascal/XSLT)",
+        name: "Markup Utils (C/Pascal/Bash/XSLT/XSD)",
         commands: [
             {
                 input: "make",
@@ -2562,9 +2810,8 @@ const terminalCommands = [
                     "#21 unpacking to docker.io/library/markup-utils:build done",
                     "#21 DONE 0.1s",
                     "docker run --rm -p 127.0.0.1:31451:8080 markup-utils:build",
-                    "[Wed Dec 09 14:01:00.644741 2026] [mpm_event:notice] [pid 1:tid 1] AH00489: Apache/2.4.71 (Unix) configured -- resuming normal operations",
-                    "[Wed Dec 09 14:01:00.644807 2026] [core:notice] [pid 1:tid 1] AH00094: Command line: 'httpd -D FOREGROUND'",
-                    "[Wed Dec 09 14:01:24.079851 2026] [mpm_event:notice] [pid 1:tid 1] AH00492: caught SIGWINCH, shutting down gracefully",
+                    "[{{httpd}}] [mpm_event:notice] [pid 1:tid 1] AH00489: Apache/2.4.71 (Unix) configured -- resuming normal operations",
+                    "[{{httpd}}] [core:notice] [pid 1:tid 1] AH00094: Command line: 'httpd -D FOREGROUND'",
                 ]
             },
             {
@@ -2641,7 +2888,8 @@ const terminalCommands = [
     },
     {
         application: "PortfolioLanding",
-        name: "Portfolio Landing (JavaScript)",
+        name: "Portfolio Landing (JavaScript/HTML/CSS/Jquery)",
+        outputDialog: '<portfolio-landing slug="rsotolongo" />',
         commands: [
             {
                 input: "npm run format",
@@ -2713,6 +2961,104 @@ const terminalCommands = [
                 output: [
                     "> serve",
                     "> node scripts/serve.js",
+                ],
+                instructions: [
+                    "showOutputDialog = true",
+                ]
+            },
+            {
+                input: "npm run test",
+                description: "Run the Playwright end-to-end tests.",
+                output: [
+                    "> test",
+                    "> playwright test",
+                    "",
+                    "",
+                    [
+                        { text: "Running ", dim: true },
+                        { text: "9" },
+                        { text: " tests using ", dim: true },
+                        { text: "1" },
+                        { text: " worker", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "1 ", dim: true },
+                        { text: "e2e/landing.spec.js:37:1 › live repositories render as linked cards in two columns" },
+                        { text: " (948ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "2 ", dim: true },
+                        { text: "e2e/landing.spec.js:64:1 › the image link opens the repository without adding a keyboard stop" },
+                        { text: " (159ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "3 ", dim: true },
+                        { text: "e2e/landing.spec.js:79:3 › falls back to repositoriesResponse.js when the API fails" },
+                        { text: " (106ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "4 ", dim: true },
+                        { text: "e2e/landing.spec.js:79:3 › falls back to repositoriesResponse.js when the API returns an invalid payload" },
+                        { text: " (141ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "5 ", dim: true },
+                        { text: "e2e/landing.spec.js:91:1 › shows an alert when the API and the fallback both fail" },
+                        { text: " (151ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "6 ", dim: true },
+                        { text: "e2e/landing.spec.js:98:1 › a single column fits a 320px viewport" },
+                        { text: " (145ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "7 ", dim: true },
+                        { text: "e2e/landing.spec.js:110:1 › screenshots from the API host use the scheme of the configured API URL" },
+                        { text: " (134ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "8 ", dim: true },
+                        { text: "e2e/landing.spec.js:128:1 › the slug attribute selects the profile requested from the API" },
+                        { text: " (168ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "9 ", dim: true },
+                        { text: "e2e/landing.spec.js:143:1 › a missing slug shows an alert and makes no API request" },
+                        { text: " (168ms)", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: "  9 passed", color: "green" },
+                        { text: " (3.6s)", dim: true },
+                    ],
                 ]
             },
             {
@@ -2809,6 +3155,120 @@ const terminalCommands = [
                         { text: " (3.4s)", dim: true },
                     ],
                 ]
+            },
+            {
+                input: "npm audit",
+                description: "Audit npm dependencies for vulnerabilities.",
+                output: [
+                    "found 0 vulnerabilities",
+                ]
+            },
+            {
+                input: "npm install",
+                description: "Install npm dependencies.",
+                output: [
+                    "up to date, audited 87 packages in 490ms",
+                    "",
+                    "19 packages are looking for funding",
+                    "  run `npm fund` for details",
+                    "",
+                    "found 0 vulnerabilities",
+                ]
+            },
+            {
+                input: "npm test",
+                description: "Run the project tests through npm.",
+                output: [
+                    "> test",
+                    "> playwright test",
+                    "",
+                    "",
+                    [
+                        { text: "Running ", dim: true },
+                        { text: "9" },
+                        { text: " tests using ", dim: true },
+                        { text: "1" },
+                        { text: " worker", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "1 ", dim: true },
+                        { text: "e2e/landing.spec.js:37:1 › live repositories render as linked cards in two columns" },
+                        { text: " (830ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "2 ", dim: true },
+                        { text: "e2e/landing.spec.js:64:1 › the image link opens the repository without adding a keyboard stop" },
+                        { text: " (179ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "3 ", dim: true },
+                        { text: "e2e/landing.spec.js:79:3 › falls back to repositoriesResponse.js when the API fails" },
+                        { text: " (171ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "4 ", dim: true },
+                        { text: "e2e/landing.spec.js:79:3 › falls back to repositoriesResponse.js when the API returns an invalid payload" },
+                        { text: " (114ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "5 ", dim: true },
+                        { text: "e2e/landing.spec.js:91:1 › shows an alert when the API and the fallback both fail" },
+                        { text: " (124ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "6 ", dim: true },
+                        { text: "e2e/landing.spec.js:98:1 › a single column fits a 320px viewport" },
+                        { text: " (142ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "7 ", dim: true },
+                        { text: "e2e/landing.spec.js:110:1 › screenshots from the API host use the scheme of the configured API URL" },
+                        { text: " (142ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "8 ", dim: true },
+                        { text: "e2e/landing.spec.js:128:1 › the slug attribute selects the profile requested from the API" },
+                        { text: " (150ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "9 ", dim: true },
+                        { text: "e2e/landing.spec.js:143:1 › a missing slug shows an alert and makes no API request" },
+                        { text: " (124ms)", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: "  9 passed", color: "green" },
+                        { text: " (3.0s)", dim: true },
+                    ],
+                ]
             }
         ]
     },
@@ -2817,12 +3277,15 @@ const terminalCommands = [
         name: "Short Bio (TypeScript/Angular)",
         locales: ["en", "es"],
         downloadFormats: ["pdf", "docx", "json", "xml", "md"],
-        output: '<ShortBio slug="rsotolongo" :locale="selectedLocale" />',
+        outputDialog: '<ShortBio slug="rsotolongo" :locale="selectedLocale" />',
         commands: [
             {
-                input: "ng serve",
+                input: "npm run start",
                 description: "Simulate starting the development server.",
                 output: [
+                    "> short-bio@0.0.0 start",
+                    "> ng serve",
+                    "",
                     [
                         { text: "❯", color: "yellow" },
                         { text: " Building..." },
@@ -2907,18 +3370,10 @@ const terminalCommands = [
                         { text: " | ", dim: true },
                     ],
                     "",
-                    "Application bundle generation complete. [1.994 seconds] - {{iso}}",
+                    "Application bundle generation complete. [1.820 seconds] - {{iso}}",
                     "",
                     "Watch mode enabled. Watching for file changes...",
                     "NOTE: Raw file sizes do not reflect development server per-request transformations.",
-                    [
-                        { text: "{{time}}", dim: true },
-                        { text: " " },
-                        { text: "[vite]", color: "cyan", bold: true },
-                        { text: " " },
-                        { text: "(client)", color: "muted", dim: true },
-                        { text: " Re-optimizing dependencies because lockfile has changed" },
-                    ],
                     [
                         { text: "  " },
                         { text: "➜", color: "green" },
@@ -2931,13 +3386,16 @@ const terminalCommands = [
                     ],
                 ],
                 instructions: [
-                    "showResultDialog = true",
+                    "showOutputDialog = true",
                 ]
             },
             {
-                input: "ng build",
-                description: "Build the ShortBio production bundle.",
+                input: "npm run build",
+                description: "Build the project.",
                 output: [
+                    "> short-bio@0.0.0 build",
+                    "> ng build",
+                    "",
                     [
                         { text: "❯", color: "yellow" },
                         { text: " Building..." },
@@ -3036,134 +3494,9 @@ const terminalCommands = [
                         { text: "9.44 kB", color: "cyan" },
                     ],
                     "",
-                    "Application bundle generation complete. [2.535 seconds] - {{iso}}",
+                    "Application bundle generation complete. [2.234 seconds] - {{iso}}",
                     "",
                     "Output location: dist/ShortBio",
-                ]
-            },
-            {
-                input: "ng e2e",
-                description: "Run the ShortBio end-to-end tests.",
-                output: [
-                    "Initial chunk files | Names              |  Raw size | Estimated transfer size",
-                    "main-UFUJXB6P.js    | main               | 186.16 kB |                53.91 kB",
-                    "chunk-2NFLSA4Y.js   | -                  | 449 bytes |               449 bytes",
-                    "styles-YOIMXC3T.css | styles             | 228 bytes |               228 bytes",
-                    "",
-                    "                    | Initial total      | 186.84 kB |                54.59 kB",
-                    "",
-                    "Lazy chunk files    | Names              |  Raw size | Estimated transfer size",
-                    "chunk-SAVTW3ZA.js   | profileResponse-es |  26.99 kB |                 7.78 kB",
-                    "chunk-I27STHVW.js   | profileResponse-en |  23.72 kB |                 6.48 kB",
-                    "",
-                    "Application bundle generation complete. [1.807 seconds] - {{iso}}",
-                    "",
-                    "Watch mode enabled. Watching for file changes...",
-                    "NOTE: Raw file sizes do not reflect development server per-request transformations.",
-                    [
-                        { text: "  " },
-                        { text: "➜", color: "green" },
-                        { text: "  Local:   http://localhost:4300/" },
-                    ],
-                    [
-                        { text: "  " },
-                        { text: "➜", color: "green" },
-                        { text: "  press h + enter to show help" },
-                    ],
-                    "",
-                    "Running 6 tests using 1 worker",
-                    "",
-                    [
-                        { text: "  " },
-                        { text: "✓", color: "green" },
-                        { text: "  1 e2e/resume.spec.ts:9:3 › renders the bundled profile accessibly at 1280px (979ms)" },
-                    ],
-                    [
-                        { text: "  " },
-                        { text: "✓", color: "green" },
-                        { text: "  2 e2e/resume.spec.ts:9:3 › renders the bundled profile accessibly at 320px (701ms)" },
-                    ],
-                    [
-                        { text: "  " },
-                        { text: "✓", color: "green" },
-                        { text: "  3 e2e/resume.spec.ts:50:1 › uses the profile photo as the favicon (164ms)" },
-                    ],
-                    [
-                        { text: "  " },
-                        { text: "✓", color: "green" },
-                        { text: "  4 e2e/resume.spec.ts:62:1 › prints on a single US Letter page (370ms)" },
-                    ],
-                    [
-                        { text: "  " },
-                        { text: "✓", color: "green" },
-                        { text: "  5 e2e/resume.spec.ts:72:1 › renders the live profile from the API (135ms)" },
-                    ],
-                    [
-                        { text: "  " },
-                        { text: "✓", color: "green" },
-                        { text: "  6 e2e/resume.spec.ts:99:1 › logs the API failure and shows the bundled profile (180ms)" },
-                    ],
-                    "",
-                    [
-                        { text: "  " },
-                        { text: "6 passed", color: "green", bold: true },
-                        { text: " (8.5s)", color: "muted" },
-                    ],
-                ]
-            },
-            {
-                input: "ng lint",
-                description: "Lint the ShortBio sources.",
-                output: [
-                    "Linting \"ShortBio\"...",
-                    "",
-                    "All files pass linting.",
-                ]
-            },
-            {
-                input: "ng test",
-                description: "Run the ShortBio unit tests.",
-                output: [
-                    [
-                        { text: "❯", color: "yellow" },
-                        { text: " Building..." },
-                    ],
-                    [
-                        { text: "✔", color: "green" },
-                        { text: " Building..." },
-                    ],
-                    "Application bundle generation complete. [2.287 seconds] - {{iso}}",
-                    "",
-                    "",
-                    [
-                        { text: " RUN ", color: "black", background: "cyan", bold: true },
-                        { text: " " },
-                        { text: "v5.1.2 ", color: "cyan" },
-                        { text: ".", color: "muted" },
-                    ],
-                    "",
-                    "",
-                    [
-                        { text: " Test Files ", dim: true },
-                        { text: " " },
-                        { text: "6 passed", color: "green", bold: true },
-                        { text: " (6)", color: "muted" },
-                    ],
-                    [
-                        { text: "      Tests ", dim: true },
-                        { text: " " },
-                        { text: "42 passed", color: "green", bold: true },
-                        { text: " (42)", color: "muted" },
-                    ],
-                    [
-                        { text: "   Start at ", dim: true },
-                        { text: " {{time24}}" },
-                    ],
-                    [
-                        { text: "   Duration ", dim: true },
-                        { text: " 2.22s" },
-                        { text: " (environment 55%, setup 33%, tests 7%, transform 2%, import 2%, worker 1%)", dim: true },
-                    ],
                 ]
             },
             {
@@ -3453,11 +3786,73 @@ const terminalCommands = [
                 ]
             },
             {
+                input: "npm run lint",
+                description: "Lint the sources.",
+                output: [
+                    "> short-bio@0.0.0 lint",
+                    "> ng lint --max-warnings 0",
+                    "",
+                    "",
+                    "Linting \"ShortBio\"...",
+                    "",
+                    "All files pass linting.",
+                ]
+            },
+            {
                 input: "npm run typecheck",
                 description: "Type-check the project without emitting files.",
                 output: [
                     "> short-bio@0.0.0 typecheck",
                     "> tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p e2e/tsconfig.json",
+                ]
+            },
+            {
+                input: "npm run test",
+                description: "Run the tests.",
+                output: [
+                    "> short-bio@0.0.0 test",
+                    "> ng test --watch=false",
+                    "",
+                    [
+                        { text: "❯", color: "yellow" },
+                        { text: " Building..." },
+                    ],
+                    [
+                        { text: "✔", color: "green" },
+                        { text: " Building..." },
+                    ],
+                    "Application bundle generation complete. [2.021 seconds] - {{iso}}",
+                    "",
+                    "",
+                    [
+                        { text: " RUN ", color: "black", background: "cyan", bold: true },
+                        { text: " " },
+                        { text: "v5.1.2 ", color: "cyan" },
+                        { text: ".", color: "muted" },
+                    ],
+                    "",
+                    "",
+                    [
+                        { text: " Test Files ", dim: true },
+                        { text: " " },
+                        { text: "6 passed", color: "green", bold: true },
+                        { text: " (6)", color: "muted" },
+                    ],
+                    [
+                        { text: "      Tests ", dim: true },
+                        { text: " " },
+                        { text: "42 passed", color: "green", bold: true },
+                        { text: " (42)", color: "muted" },
+                    ],
+                    [
+                        { text: "   Start at ", dim: true },
+                        { text: " {{time24}}" },
+                    ],
+                    [
+                        { text: "   Duration ", dim: true },
+                        { text: " 1.93s" },
+                        { text: " (environment 58%, setup 30%, tests 8%, transform 2%, import 1%, worker 1%)", dim: true },
+                    ],
                 ]
             },
             {
@@ -3573,6 +3968,571 @@ const terminalCommands = [
                     [
                         { text: "  6 passed", color: "green" },
                         { text: " (7.9s)", dim: true },
+                    ],
+                ]
+            },
+            {
+                input: "ng serve",
+                description: "Simulate starting the development server.",
+                output: [
+                    [
+                        { text: "❯", color: "yellow" },
+                        { text: " Building..." },
+                    ],
+                    [
+                        { text: "✔", color: "green" },
+                        { text: " Building..." },
+                    ],
+                    [
+                        { text: "Initial chunk files", bold: true },
+                        { text: " | ", dim: true },
+                        { text: "Names", bold: true },
+                        { text: "             " },
+                        { text: " | ", dim: true },
+                        { text: " " },
+                        { text: "Raw size", bold: true },
+                    ],
+                    [
+                        { text: "main.js", color: "green" },
+                        { text: "            " },
+                        { text: " | main", dim: true },
+                        { text: "              " },
+                        { text: " | ", dim: true },
+                        { text: " " },
+                        { text: "60.29 kB", color: "cyan" },
+                        { text: " | ", dim: true },
+                    ],
+                    [
+                        { text: "chunk-VUJOFXKG.js", color: "green" },
+                        { text: "  " },
+                        { text: " | -", dim: true },
+                        { text: "                 " },
+                        { text: " | ", dim: true },
+                        { text: "987 bytes", color: "cyan" },
+                        { text: " | ", dim: true },
+                    ],
+                    [
+                        { text: "styles.css", color: "green" },
+                        { text: "         " },
+                        { text: " | styles", dim: true },
+                        { text: "            " },
+                        { text: " | ", dim: true },
+                        { text: "413 bytes", color: "cyan" },
+                        { text: " | ", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: " ", bold: true },
+                        { text: "                  " },
+                        { text: " | ", dim: true },
+                        { text: "Initial total", bold: true },
+                        { text: "     " },
+                        { text: " | ", dim: true },
+                        { text: " " },
+                        { text: "61.69 kB", bold: true },
+                    ],
+                    "",
+                    [
+                        { text: "Lazy chunk files", bold: true },
+                        { text: "   " },
+                        { text: " | ", dim: true },
+                        { text: "Names", bold: true },
+                        { text: "             " },
+                        { text: " | ", dim: true },
+                        { text: " " },
+                        { text: "Raw size", bold: true },
+                    ],
+                    [
+                        { text: "chunk-6452T663.js", color: "green" },
+                        { text: "  " },
+                        { text: " | profileResponse-es | ", dim: true },
+                        { text: " " },
+                        { text: "52.00 kB", color: "cyan" },
+                        { text: " | ", dim: true },
+                    ],
+                    [
+                        { text: "chunk-55WKRCKU.js", color: "green" },
+                        { text: "  " },
+                        { text: " | profileResponse-en | ", dim: true },
+                        { text: " " },
+                        { text: "46.34 kB", color: "cyan" },
+                        { text: " | ", dim: true },
+                    ],
+                    "",
+                    "Application bundle generation complete. [1.994 seconds] - {{iso}}",
+                    "",
+                    "Watch mode enabled. Watching for file changes...",
+                    "NOTE: Raw file sizes do not reflect development server per-request transformations.",
+                    [
+                        { text: "{{time}}", dim: true },
+                        { text: " " },
+                        { text: "[vite]", color: "cyan", bold: true },
+                        { text: " " },
+                        { text: "(client)", color: "muted", dim: true },
+                        { text: " Re-optimizing dependencies because lockfile has changed" },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "➜", color: "green" },
+                        { text: "  " },
+                        { text: "Local", bold: true },
+                        { text: ":   " },
+                        { text: "http://localhost:", color: "cyan" },
+                        { text: "4200", color: "cyan", bold: true },
+                        { text: "/", color: "cyan" },
+                    ],
+                ],
+                instructions: [
+                    "showOutputDialog = true",
+                ]
+            },
+            {
+                input: "ng build",
+                description: "Build the ShortBio production bundle.",
+                output: [
+                    [
+                        { text: "❯", color: "yellow" },
+                        { text: " Building..." },
+                    ],
+                    [
+                        { text: "✔", color: "green" },
+                        { text: " Building..." },
+                    ],
+                    [
+                        { text: "Initial chunk files", bold: true },
+                        { text: " | ", dim: true },
+                        { text: "Names", bold: true },
+                        { text: "             " },
+                        { text: " | ", dim: true },
+                        { text: " " },
+                        { text: "Raw size", bold: true },
+                        { text: " | ", dim: true },
+                        { text: "Estimated transfer size", bold: true },
+                    ],
+                    [
+                        { text: "main-2RFXG676.js", color: "green" },
+                        { text: "   " },
+                        { text: " | main", dim: true },
+                        { text: "              " },
+                        { text: " | ", dim: true },
+                        { text: "186.82 kB", color: "cyan" },
+                        { text: " | ", dim: true },
+                        { text: "               " },
+                        { text: "54.09 kB", color: "cyan" },
+                    ],
+                    [
+                        { text: "chunk-2NFLSA4Y.js", color: "green" },
+                        { text: "  " },
+                        { text: " | -", dim: true },
+                        { text: "                 " },
+                        { text: " | ", dim: true },
+                        { text: "449 bytes", color: "cyan" },
+                        { text: " | ", dim: true },
+                        { text: "              " },
+                        { text: "449 bytes", color: "cyan" },
+                    ],
+                    [
+                        { text: "styles-YOIMXC3T.css", color: "green" },
+                        { text: " | styles", dim: true },
+                        { text: "            " },
+                        { text: " | ", dim: true },
+                        { text: "228 bytes", color: "cyan" },
+                        { text: " | ", dim: true },
+                        { text: "              " },
+                        { text: "228 bytes", color: "cyan" },
+                    ],
+                    "",
+                    [
+                        { text: " ", bold: true },
+                        { text: "                  " },
+                        { text: " | ", dim: true },
+                        { text: "Initial total", bold: true },
+                        { text: "     " },
+                        { text: " | ", dim: true },
+                        { text: "187.50 kB", bold: true },
+                        { text: " | ", dim: true },
+                        { text: "               " },
+                        { text: "54.77 kB", bold: true },
+                    ],
+                    "",
+                    [
+                        { text: "Lazy chunk files", bold: true },
+                        { text: "   " },
+                        { text: " | ", dim: true },
+                        { text: "Names", bold: true },
+                        { text: "             " },
+                        { text: " | ", dim: true },
+                        { text: " " },
+                        { text: "Raw size", bold: true },
+                        { text: " | ", dim: true },
+                        { text: "Estimated transfer size", bold: true },
+                    ],
+                    [
+                        { text: "chunk-2FJWHTSU.js", color: "green" },
+                        { text: "  " },
+                        { text: " | profileResponse-es | ", dim: true },
+                        { text: " " },
+                        { text: "48.64 kB", color: "cyan" },
+                        { text: " | ", dim: true },
+                        { text: "               " },
+                        { text: "11.12 kB", color: "cyan" },
+                    ],
+                    [
+                        { text: "chunk-57V2YCZP.js", color: "green" },
+                        { text: "  " },
+                        { text: " | profileResponse-en | ", dim: true },
+                        { text: " " },
+                        { text: "42.98 kB", color: "cyan" },
+                        { text: " | ", dim: true },
+                        { text: "                " },
+                        { text: "9.44 kB", color: "cyan" },
+                    ],
+                    "",
+                    "Application bundle generation complete. [2.535 seconds] - {{iso}}",
+                    "",
+                    "Output location: dist/ShortBio",
+                ]
+            },
+            {
+                input: "ng lint",
+                description: "Lint the ShortBio sources.",
+                output: [
+                    "Linting \"ShortBio\"...",
+                    "",
+                    "All files pass linting.",
+                ]
+            },
+            {
+                input: "ng test",
+                description: "Run the ShortBio unit tests.",
+                output: [
+                    [
+                        { text: "❯", color: "yellow" },
+                        { text: " Building..." },
+                    ],
+                    [
+                        { text: "✔", color: "green" },
+                        { text: " Building..." },
+                    ],
+                    "Application bundle generation complete. [2.287 seconds] - {{iso}}",
+                    "",
+                    "",
+                    [
+                        { text: " RUN ", color: "black", background: "cyan", bold: true },
+                        { text: " " },
+                        { text: "v5.1.2 ", color: "cyan" },
+                        { text: ".", color: "muted" },
+                    ],
+                    "",
+                    "",
+                    [
+                        { text: " Test Files ", dim: true },
+                        { text: " " },
+                        { text: "6 passed", color: "green", bold: true },
+                        { text: " (6)", color: "muted" },
+                    ],
+                    [
+                        { text: "      Tests ", dim: true },
+                        { text: " " },
+                        { text: "42 passed", color: "green", bold: true },
+                        { text: " (42)", color: "muted" },
+                    ],
+                    [
+                        { text: "   Start at ", dim: true },
+                        { text: " {{time24}}" },
+                    ],
+                    [
+                        { text: "   Duration ", dim: true },
+                        { text: " 2.22s" },
+                        { text: " (environment 55%, setup 33%, tests 7%, transform 2%, import 2%, worker 1%)", dim: true },
+                    ],
+                ]
+            },
+            {
+                input: "ng e2e",
+                description: "Run the ShortBio end-to-end tests.",
+                output: [
+                    [
+                        { text: "❯", color: "yellow" },
+                        { text: " Building..." },
+                    ],
+                    [
+                        { text: "✔", color: "green" },
+                        { text: " Building..." },
+                    ],
+                    [
+                        { text: "Initial chunk files", bold: true },
+                        { text: " | ", dim: true },
+                        { text: "Names", bold: true },
+                        { text: "             " },
+                        { text: " | ", dim: true },
+                        { text: " " },
+                        { text: "Raw size", bold: true },
+                        { text: " | ", dim: true },
+                        { text: "Estimated transfer size", bold: true },
+                    ],
+                    [
+                        { text: "main-2RFXG676.js", color: "green" },
+                        { text: "   " },
+                        { text: " | main", dim: true },
+                        { text: "              " },
+                        { text: " | ", dim: true },
+                        { text: "186.82 kB", color: "cyan" },
+                        { text: " | ", dim: true },
+                        { text: "               " },
+                        { text: "54.09 kB", color: "cyan" },
+                    ],
+                    [
+                        { text: "chunk-2NFLSA4Y.js", color: "green" },
+                        { text: "  " },
+                        { text: " | -", dim: true },
+                        { text: "                 " },
+                        { text: " | ", dim: true },
+                        { text: "449 bytes", color: "cyan" },
+                        { text: " | ", dim: true },
+                        { text: "              " },
+                        { text: "449 bytes", color: "cyan" },
+                    ],
+                    [
+                        { text: "styles-YOIMXC3T.css", color: "green" },
+                        { text: " | styles", dim: true },
+                        { text: "            " },
+                        { text: " | ", dim: true },
+                        { text: "228 bytes", color: "cyan" },
+                        { text: " | ", dim: true },
+                        { text: "              " },
+                        { text: "228 bytes", color: "cyan" },
+                    ],
+                    "",
+                    [
+                        { text: " ", bold: true },
+                        { text: "                  " },
+                        { text: " | ", dim: true },
+                        { text: "Initial total", bold: true },
+                        { text: "     " },
+                        { text: " | ", dim: true },
+                        { text: "187.50 kB", bold: true },
+                        { text: " | ", dim: true },
+                        { text: "               " },
+                        { text: "54.77 kB", bold: true },
+                    ],
+                    "",
+                    [
+                        { text: "Lazy chunk files", bold: true },
+                        { text: "   " },
+                        { text: " | ", dim: true },
+                        { text: "Names", bold: true },
+                        { text: "             " },
+                        { text: " | ", dim: true },
+                        { text: " " },
+                        { text: "Raw size", bold: true },
+                        { text: " | ", dim: true },
+                        { text: "Estimated transfer size", bold: true },
+                    ],
+                    [
+                        { text: "chunk-2FJWHTSU.js", color: "green" },
+                        { text: "  " },
+                        { text: " | profileResponse-es | ", dim: true },
+                        { text: " " },
+                        { text: "48.64 kB", color: "cyan" },
+                        { text: " | ", dim: true },
+                        { text: "               " },
+                        { text: "11.12 kB", color: "cyan" },
+                    ],
+                    [
+                        { text: "chunk-57V2YCZP.js", color: "green" },
+                        { text: "  " },
+                        { text: " | profileResponse-en | ", dim: true },
+                        { text: " " },
+                        { text: "42.98 kB", color: "cyan" },
+                        { text: " | ", dim: true },
+                        { text: "                " },
+                        { text: "9.44 kB", color: "cyan" },
+                    ],
+                    "",
+                    "Application bundle generation complete. [3.101 seconds] - {{iso}}",
+                    "",
+                    "Watch mode enabled. Watching for file changes...",
+                    "NOTE: Raw file sizes do not reflect development server per-request transformations.",
+                    [
+                        { text: "  " },
+                        { text: "➜", color: "green" },
+                        { text: "  " },
+                        { text: "Local", bold: true },
+                        { text: ":   " },
+                        { text: "http://localhost:", color: "cyan" },
+                        { text: "4300", color: "cyan", bold: true },
+                        { text: "/", color: "cyan" },
+                    ],
+                    "",
+                    [
+                        { text: "Running ", dim: true },
+                        { text: "6" },
+                        { text: " tests using ", dim: true },
+                        { text: "1" },
+                        { text: " worker", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: "{{time}}", color: "yellow", bold: true, dim: true },
+                        { text: " [vite] ", color: "yellow", bold: true },
+                        { text: "(client)", color: "yellow", bold: true, dim: true },
+                        { text: " ", color: "yellow", bold: true },
+                        { text: "[console.warn] ", color: "yellow", bold: true, dim: true },
+                        { text: "short_bio_profile_request_failed { kind: \"server\", status: 503, durationMs: 14 }", color: "yellow", bold: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "1 ", dim: true },
+                        { text: "e2e/resume.spec.ts:9:3 › renders the bundled profile accessibly at 1280px" },
+                        { text: " (1.3s)", dim: true },
+                    ],
+                    [
+                        { text: "{{time}}", color: "yellow", bold: true, dim: true },
+                        { text: " [vite] ", color: "yellow", bold: true },
+                        { text: "(client)", color: "yellow", bold: true, dim: true },
+                        { text: " ", color: "yellow", bold: true },
+                        { text: "[console.warn] ", color: "yellow", bold: true, dim: true },
+                        { text: "short_bio_profile_request_failed { kind: \"server\", status: 503, durationMs: 10 }", color: "yellow", bold: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "2 ", dim: true },
+                        { text: "e2e/resume.spec.ts:9:3 › renders the bundled profile accessibly at 320px" },
+                        { text: " (1.1s)", dim: true },
+                    ],
+                    [
+                        { text: "{{time}}", color: "yellow", bold: true, dim: true },
+                        { text: " [vite] ", color: "yellow", bold: true },
+                        { text: "(client)", color: "yellow", bold: true, dim: true },
+                        { text: " ", color: "yellow", bold: true },
+                        { text: "[console.warn] ", color: "yellow", bold: true, dim: true },
+                        { text: "short_bio_profile_request_failed { kind: \"server\", status: 503, durationMs: 21 }", color: "yellow", bold: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "3 ", dim: true },
+                        { text: "e2e/resume.spec.ts:50:1 › uses the profile photo as the favicon" },
+                        { text: " (280ms)", dim: true },
+                    ],
+                    [
+                        { text: "{{time}}", color: "yellow", bold: true, dim: true },
+                        { text: " [vite] ", color: "yellow", bold: true },
+                        { text: "(client)", color: "yellow", bold: true, dim: true },
+                        { text: " ", color: "yellow", bold: true },
+                        { text: "[console.warn] ", color: "yellow", bold: true, dim: true },
+                        { text: "short_bio_profile_request_failed { kind: \"server\", status: 503, durationMs: 9 }", color: "yellow", bold: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "4 ", dim: true },
+                        { text: "e2e/resume.spec.ts:62:1 › prints on a single US Letter page" },
+                        { text: " (228ms)", dim: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "5 ", dim: true },
+                        { text: "e2e/resume.spec.ts:72:1 › renders the live profile from the API" },
+                        { text: " (136ms)", dim: true },
+                    ],
+                    [
+                        { text: "{{time}}", color: "yellow", bold: true, dim: true },
+                        { text: " [vite] ", color: "yellow", bold: true },
+                        { text: "(client)", color: "yellow", bold: true, dim: true },
+                        { text: " ", color: "yellow", bold: true },
+                        { text: "[console.warn] ", color: "yellow", bold: true, dim: true },
+                        { text: "short_bio_profile_request_failed { kind: \"server\", status: 503, durationMs: 12 }", color: "yellow", bold: true },
+                    ],
+                    [
+                        { text: "  " },
+                        { text: "✓", color: "green" },
+                        { text: "  " },
+                        { text: "6 ", dim: true },
+                        { text: "e2e/resume.spec.ts:99:1 › logs the API failure and shows the bundled profile" },
+                        { text: " (202ms)", dim: true },
+                    ],
+                    "",
+                    [
+                        { text: "  6 passed", color: "green" },
+                        { text: " (4.6s)", dim: true },
+                    ],
+                ]
+            },
+            {
+                input: "npm audit",
+                description: "Audit npm dependencies for vulnerabilities.",
+                output: [
+                    "found 0 vulnerabilities",
+                ]
+            },
+            {
+                input: "npm install",
+                description: "Install npm dependencies.",
+                output: [
+                    "up to date, audited 401 packages in 810ms",
+                    "",
+                    "121 packages are looking for funding",
+                    "  run `npm fund` for details",
+                    "",
+                    "found 0 vulnerabilities",
+                ]
+            },
+            {
+                input: "npm test",
+                description: "Run the project tests through npm.",
+                output: [
+                    "> short-bio@0.0.0 test",
+                    "> ng test --watch=false",
+                    "",
+                    [
+                        { text: "❯", color: "yellow" },
+                        { text: " Building..." },
+                    ],
+                    [
+                        { text: "✔", color: "green" },
+                        { text: " Building..." },
+                    ],
+                    "Application bundle generation complete. [2.444 seconds] - {{iso}}",
+                    "",
+                    "",
+                    [
+                        { text: " RUN ", color: "black", background: "cyan", bold: true },
+                        { text: " " },
+                        { text: "v5.1.2 ", color: "cyan" },
+                        { text: ".", color: "muted" },
+                    ],
+                    "",
+                    "",
+                    [
+                        { text: " Test Files ", dim: true },
+                        { text: " " },
+                        { text: "6 passed", color: "green", bold: true },
+                        { text: " (6)", color: "muted" },
+                    ],
+                    [
+                        { text: "      Tests ", dim: true },
+                        { text: " " },
+                        { text: "42 passed", color: "green", bold: true },
+                        { text: " (42)", color: "muted" },
+                    ],
+                    [
+                        { text: "   Start at ", dim: true },
+                        { text: " {{time24}}" },
+                    ],
+                    [
+                        { text: "   Duration ", dim: true },
+                        { text: " 1.73s" },
+                        { text: " (environment 62%, setup 26%, tests 8%, transform 3%, worker 1%, import 1%)", dim: true },
                     ],
                 ]
             }

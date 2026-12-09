@@ -1,8 +1,10 @@
 import { defineConfig } from 'vitest/config'
-import { loadEnv } from 'vite'
+import { loadEnv, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
+import { join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 interface ApplicationFolder {
   name: string
@@ -62,10 +64,15 @@ const foldersModule = applications.map(
 )
 
 function apiProxies(mode: string) {
-  const env = loadEnv(mode, process.cwd(), ['CONTENT_API_BASE_URL', 'PROFILE_API_BASE_URL'])
+  const env = loadEnv(mode, process.cwd(), [
+    'CONTENT_API_BASE_URL',
+    'PROFILE_API_BASE_URL',
+    'REPOSITORIES_API_BASE_URL',
+  ])
   const targets = {
     '/v1/content': env.CONTENT_API_BASE_URL || 'https://localhost:61100',
     '/v1/profile': env.PROFILE_API_BASE_URL || 'https://localhost:61200',
+    '/v1/repositories': env.REPOSITORIES_API_BASE_URL || 'https://localhost:61300',
   }
 
   return Object.fromEntries(
@@ -76,12 +83,38 @@ function apiProxies(mode: string) {
   )
 }
 
+// portfolio-landing.js is a classic script that loads its assets relative to its own URL, so the
+// build ships the folder unbundled under the path the dev server already serves it from.
+const portfolioLandingPath = 'vendor/RS.ResumeApps/PortfolioLanding'
+
+function portfolioLandingFiles(): Plugin {
+  return {
+    name: 'portfolio-landing-files',
+    generateBundle() {
+      const root = new URL(`./${portfolioLandingPath}/`, import.meta.url)
+      for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
+        if (entry.isFile()) {
+          const path = join(entry.parentPath, entry.name)
+          this.emitFile({
+            type: 'asset',
+            fileName: `${portfolioLandingPath}/${relative(fileURLToPath(root), path)}`,
+            source: readFileSync(path),
+          })
+        }
+      }
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => ({
   server: { proxy: apiProxies(mode) },
   plugins: [
+    portfolioLandingFiles(),
     vue({
       template: {
-        compilerOptions: { isCustomElement: (tag) => tag === 'app-bio' || tag === 'full-bio' },
+        compilerOptions: {
+          isCustomElement: (tag) => ['app-bio', 'full-bio', 'portfolio-landing'].includes(tag),
+        },
       },
     }),
     {

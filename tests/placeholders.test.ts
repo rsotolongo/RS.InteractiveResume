@@ -27,6 +27,16 @@ describe('resolveOutput', () => {
     expect(resolveOutput(['{{epoch}}'], now)).toEqual([String(now.getTime())])
   })
 
+  it('resolveOutput_httpdToken_formatsTheUtcApacheLogTimestamp', () => {
+    const moment = new Date(Date.UTC(2026, 11, 9, 14, 1, 0, 644))
+    expect(resolveOutput(['[{{httpd}}]'], moment)).toEqual(['[Wed Dec 09 14:01:00.644000 2026]'])
+  })
+
+  it('resolveOutput_isoFileToken_replacesColonsAndDotsWithUnderscores', () => {
+    const moment = new Date(Date.UTC(2026, 11, 9, 16, 30, 11, 320))
+    expect(resolveOutput(['{{isoFile}}'], moment)).toEqual(['2026-12-09T16_30_11_320Z'])
+  })
+
   it('resolveOutput_unknownToken_isLeftUntouched', () => {
     expect(resolveOutput(['{{nope}}'], now)).toEqual(['{{nope}}'])
   })

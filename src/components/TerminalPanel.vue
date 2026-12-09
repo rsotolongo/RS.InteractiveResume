@@ -16,6 +16,7 @@ import { loadBioProfile } from '../services/shortBioProfile'
 import DownloadButton from './DownloadButton.vue'
 import SelectMenu from './SelectMenu.vue'
 import FullBio from './FullBio.vue'
+import PortfolioLanding from './PortfolioLanding.vue'
 import ShortBio from './ShortBio.vue'
 import TerminalOutputLineView from './TerminalOutputLine.vue'
 
@@ -30,19 +31,24 @@ const applicationEntry = computed(() =>
   terminalCommands.find((entry) => entry.application === props.application),
 )
 const commands = computed(() => applicationEntry.value?.commands ?? [])
-const resultTitle = computed(() => applicationEntry.value?.name ?? props.application)
+const outputTitle = computed(() => applicationEntry.value?.name ?? props.application)
 const locales = computed(() => applicationEntry.value?.locales ?? [])
 const localeOptions = computed(() =>
   locales.value.map((code) => ({ value: code, label: localeNames[code] ?? code })),
 )
 const downloadFormats = computed(() => applicationEntry.value?.downloadFormats ?? [])
 const selectedLocale = ref('en')
-const resultComponents: Record<string, Component> = { BusinessCard, FullBio, ShortBio }
-const resultComponent = computed(() => {
-  const parsed = parseComponentOutput(applicationEntry.value?.output ?? '', {
+const outputComponents: Record<string, Component> = {
+  BusinessCard,
+  FullBio,
+  ShortBio,
+  'portfolio-landing': PortfolioLanding,
+}
+const outputComponent = computed(() => {
+  const parsed = parseComponentOutput(applicationEntry.value?.outputDialog ?? '', {
     selectedLocale: selectedLocale.value,
   })
-  const component = parsed && resultComponents[parsed.tag]
+  const component = parsed && outputComponents[parsed.tag]
   return component ? { component, props: parsed.props } : undefined
 })
 const generalCommands = {
@@ -60,10 +66,10 @@ const commandInput = ref<HTMLInputElement>()
 const lines = ref<(OutputLine | { command: string })[]>([])
 const busy = ref(false)
 const transcript = ref<HTMLDivElement>()
-const resultDialog = ref<HTMLDialogElement>()
-const result = ref<TerminalCommand>()
+const outputDialog = ref<HTMLDialogElement>()
+const outputCommand = ref<TerminalCommand>()
 const businessCard = ref<InstanceType<typeof BusinessCard>>()
-const setResultComponent = (instance: unknown) => {
+const setOutputComponent = (instance: unknown) => {
   businessCard.value = instance as InstanceType<typeof BusinessCard> | undefined
 }
 const downloading = ref(false)
@@ -73,8 +79,8 @@ let timer: number | undefined
 watch(
   () => lines.value.length,
   () => {
-    const output = transcript.value
-    if (output && document.activeElement !== output) output.scrollTop = output.scrollHeight
+    const log = transcript.value
+    if (log && document.activeElement !== log) log.scrollTop = log.scrollHeight
   },
   { flush: 'post' },
 )
@@ -85,14 +91,14 @@ function focusPrompt() {
   }
 }
 
-function closeResult() {
-  result.value = undefined
+function closeOutputDialog() {
+  outputCommand.value = undefined
   selectedLocale.value = 'en'
   downloadError.value = false
 }
 
-function dismissResultBackdrop(event: MouseEvent) {
-  const dialog = resultDialog.value
+function dismissOutputBackdrop(event: MouseEvent) {
+  const dialog = outputDialog.value
   const bounds = dialog?.getBoundingClientRect()
   if (
     bounds &&
@@ -123,7 +129,7 @@ async function exportBioFile(format: string, fileName: string) {
 
 const downloadNames: Record<string, string> = { ShortBio: 'short-bio', FullBio: 'full-bio' }
 
-async function downloadResult(format: string) {
+async function downloadOutput(format: string) {
   if (!downloading.value) {
     downloadError.value = false
     downloading.value = true
@@ -136,7 +142,7 @@ async function downloadResult(format: string) {
         await exportCard(format, `${base}.${format}`)
       }
     } catch (error) {
-      console.error('result_download_failed', { format, error })
+      console.error('output_download_failed', { format, error })
       downloadError.value = true
     } finally {
       downloading.value = false
@@ -157,9 +163,9 @@ function printOutput(output: OutputLine[], index: number, command?: TerminalComm
   } else {
     if (lines.value.at(-1) !== '') lines.value.push('')
     busy.value = false
-    if (command?.instructions?.includes('showResultDialog = true')) {
-      result.value = command
-      resultDialog.value?.showModal()
+    if (command?.instructions?.includes('showOutputDialog = true')) {
+      outputCommand.value = command
+      outputDialog.value?.showModal()
     }
   }
 }
@@ -241,44 +247,45 @@ function submit() {
   </div>
 
   <dialog
-    ref="resultDialog"
+    ref="outputDialog"
     :class="{
-      'business-card-result': application === 'BusinessCard',
-      'short-bio-result': application === 'ShortBio',
-      'full-bio-result': application === 'FullBio',
+      'business-card-output': application === 'BusinessCard',
+      'short-bio-output': application === 'ShortBio',
+      'full-bio-output': application === 'FullBio',
+      'portfolio-landing-output': application === 'PortfolioLanding',
     }"
-    aria-labelledby="terminal-result-title"
-    @click.self="dismissResultBackdrop"
-    @close="closeResult"
+    aria-labelledby="terminal-output-title"
+    @click.self="dismissOutputBackdrop"
+    @close="closeOutputDialog"
   >
-    <div class="result-header">
-      <h2 id="terminal-result-title">{{ resultTitle }}</h2>
+    <div class="output-header">
+      <h2 id="terminal-output-title">{{ outputTitle }}</h2>
       <div v-if="locales.length > 1" class="locale-picker">
-        <label for="terminal-result-locale">Language:</label>
-        <SelectMenu id="terminal-result-locale" v-model="selectedLocale" :options="localeOptions" />
+        <label for="terminal-output-locale">Language:</label>
+        <SelectMenu id="terminal-output-locale" v-model="selectedLocale" :options="localeOptions" />
       </div>
     </div>
-    <div class="result-content" role="group" aria-label="Result contents" tabindex="0">
+    <div class="output-content" role="group" aria-label="Result contents" tabindex="0">
       <component
-        :is="resultComponent.component"
-        v-if="result && resultComponent"
-        :ref="setResultComponent"
-        v-bind="resultComponent.props"
+        :is="outputComponent.component"
+        v-if="outputCommand && outputComponent"
+        :ref="setOutputComponent"
+        v-bind="outputComponent.props"
       />
       <pre
-        v-else-if="result"
-      ><template v-for="(line, index) in result.output" :key="index"><TerminalOutputLineView :line="line" />{{ index < result.output.length - 1 ? '\n' : '' }}</template></pre>
+        v-else-if="outputCommand"
+      ><template v-for="(line, index) in outputCommand.output" :key="index"><TerminalOutputLineView :line="line" />{{ index < outputCommand.output.length - 1 ? '\n' : '' }}</template></pre>
     </div>
     <p v-if="downloadError" class="error" role="alert">
-      Could not download the {{ resultTitle?.toLowerCase() }}.
+      Could not download the {{ outputTitle?.toLowerCase() }}.
     </p>
-    <form method="dialog" class="result-actions">
+    <form method="dialog" class="output-actions">
       <DownloadButton
         v-if="downloadFormats.length"
         :formats="downloadFormats"
         :busy="downloading"
         :disabled="application === 'BusinessCard' && !businessCard?.downloadTarget"
-        @download="downloadResult"
+        @download="downloadOutput"
       />
       <button type="submit" autofocus>Close</button>
     </form>
@@ -380,18 +387,19 @@ dialog {
   border: 1px solid var(--control-border);
   border-radius: 8px;
 }
-.business-card-result {
+.business-card-output {
   width: min(800px, calc(100% - 32px));
 }
-.short-bio-result,
-.full-bio-result {
+.short-bio-output,
+.full-bio-output,
+.portfolio-landing-output {
   width: min(900px, calc(100% - 32px));
 }
 dialog[open] {
   display: flex;
   flex-direction: column;
 }
-.result-content {
+.output-content {
   min-height: 0;
   overflow: auto;
   scrollbar-color: var(--scroll-thumb) transparent;
@@ -404,7 +412,7 @@ h2 {
   margin: 0;
   font-size: 16px;
 }
-.result-header {
+.output-header {
   display: flex;
   flex: none;
   flex-wrap: wrap;
@@ -425,7 +433,7 @@ pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.result-actions {
+.output-actions {
   display: flex;
   flex: none;
   flex-wrap: wrap;
@@ -433,15 +441,15 @@ pre {
   gap: 8px;
   margin-top: 12px;
 }
-.result-actions button {
+.output-actions button {
   min-width: var(--control-min-width);
   min-height: var(--control-height);
 }
-.result-actions button[type='submit'] {
+.output-actions button[type='submit'] {
   background: var(--accent);
   color: #fff;
 }
-.result-actions button:disabled {
+.output-actions button:disabled {
   opacity: 0.55;
   cursor: default;
 }
