@@ -8,6 +8,7 @@ import globals from 'globals'
 export default [
   {
     ignores: [
+      '.remember/**',
       'dist/**',
       'test-results/**',
       'playwright-report/**',
