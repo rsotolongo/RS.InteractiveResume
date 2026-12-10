@@ -39,6 +39,34 @@ function records(value: unknown): JsonRecord[] {
   return Array.isArray(value) ? value.filter(isRecord) : []
 }
 
+// The export must match the one page <short-bio> shows; these mirror the limits in its build.
+const experienceLimit = 2
+const highlightLimit = 3
+const projectLimit = 1
+const educationLimit = 1
+
+function latest(value: unknown, key: string, limit: number): JsonRecord[] {
+  return records(value)
+    .sort((a, b) => String(b[key] ?? '').localeCompare(String(a[key] ?? '')))
+    .slice(0, limit)
+}
+
+// Ordered as the element lists them: by category group, then ungrouped, keeping source order.
+function coreSkillNames(source: JsonRecord): string[] {
+  const groups = records(source.categoryGroups).map((group) =>
+    Array.isArray(group.categories) ? group.categories : [],
+  )
+  const rank = (skill: JsonRecord) => {
+    const index = groups.findIndex((categories) => categories.includes(skill.category))
+    return index < 0 ? groups.length : index
+  }
+  return records(source.skills)
+    .filter((skill) => skill.core === true)
+    .sort((a, b) => rank(a) - rank(b))
+    .map((skill) => text(skill.name))
+    .filter((name): name is string => name !== null)
+}
+
 function monthYear(isoDate: string | null, locale: string): string | null {
   const date = isoDate ? new Date(isoDate + 'T00:00:00Z') : null
   return date && !Number.isNaN(date.getTime())
@@ -63,7 +91,10 @@ function toExperience(item: JsonRecord, locale: string): BioEntry {
       monthYear(text(item.endDate), locale),
       ongoing,
     ),
-    details: [text(item.summary), ...(Array.isArray(item.highlights) ? item.highlights : [])]
+    details: [
+      item.summary,
+      ...(Array.isArray(item.highlights) ? item.highlights.slice(0, highlightLimit) : []),
+    ]
       .map(text)
       .filter((line): line is string => line !== null),
   }
@@ -115,12 +146,14 @@ export function toBioProfile(value: unknown, locale: string): BioProfile | null 
           websiteUrl: text(contact.websiteUrl),
         },
         summary: summary ? text(summary.body) : null,
-        skills: records(source.skills)
-          .map((skill) => text(skill.name))
-          .filter((name): name is string => name !== null),
-        experiences: records(source.experiences).map((item) => toExperience(item, locale)),
-        projects: records(source.projects).map((item) => toProject(item, locale)),
-        educations: records(source.educations).map(toEducation),
+        skills: coreSkillNames(source),
+        experiences: latest(source.experiences, 'startDate', experienceLimit).map((item) =>
+          toExperience(item, locale),
+        ),
+        projects: latest(source.projects, 'startDate', projectLimit).map((item) =>
+          toProject(item, locale),
+        ),
+        educations: latest(source.educations, 'startYear', educationLimit).map(toEducation),
       }
     : null
 }

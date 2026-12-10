@@ -12,7 +12,10 @@ const source = {
     { kind: 'Summary', body: 'Builds things.' },
     { kind: 'Specialty', body: 'Ignored.' },
   ],
-  skills: [{ name: 'C#' }, { name: 'Vue' }],
+  skills: [
+    { name: 'C#', core: true },
+    { name: 'Vue', core: true },
+  ],
   experiences: [
     {
       companyName: 'Zillow',
@@ -56,6 +59,52 @@ describe('toBioProfile', () => {
       details: ['Shipped'],
     })
     expect(parsed.educations[0]).toMatchObject({ title: 'Ph.D. - CS', period: '2007 - 2011' })
+  })
+})
+
+describe('toBioProfile one-page limits', () => {
+  const years = ['2019', '2023', '2021']
+  const limited = toBioProfile(
+    {
+      fullName: 'A',
+      categoryGroups: [
+        { name: 'First', categories: ['a', 'c'] },
+        { name: 'Second', categories: ['b'] },
+      ],
+      skills: [
+        { name: 'two', category: 'b', core: true },
+        { name: 'hidden', category: 'a', core: false },
+        { name: 'ungrouped', category: 'x', core: true },
+        { name: 'one', category: 'c', core: true },
+        { name: 'one-b', category: 'a', core: true },
+      ],
+      experiences: years.map((year) => ({
+        title: year,
+        startDate: `${year}-01-01`,
+        summary: 'Platform',
+        highlights: ['h1', 'h2', 'h3', 'h4'],
+      })),
+      projects: years.map((year) => ({ name: year, startDate: `${year}-01-01` })),
+      educations: years.map((year) => ({ degree: year, startYear: Number(year) })),
+    },
+    'en',
+  )
+
+  it('toBioProfile_manyExperiences_keepsTwoLatestWithThreeHighlights', () => {
+    expect(limited?.experiences.map((entry) => entry.title)).toEqual(['2023', '2021'])
+    expect(limited?.experiences[0].details).toEqual(['Platform', 'h1', 'h2', 'h3'])
+  })
+
+  it('toBioProfile_manyProjects_keepsLatest', () => {
+    expect(limited?.projects.map((entry) => entry.title)).toEqual(['2023'])
+  })
+
+  it('toBioProfile_manyEducations_keepsLatest', () => {
+    expect(limited?.educations.map((entry) => entry.title)).toEqual(['2023'])
+  })
+
+  it('toBioProfile_skills_keepsCoreSkillsInGroupOrder', () => {
+    expect(limited?.skills).toEqual(['one', 'one-b', 'two', 'ungrouped'])
   })
 })
 
