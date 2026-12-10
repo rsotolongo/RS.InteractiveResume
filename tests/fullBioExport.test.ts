@@ -83,6 +83,20 @@ describe('Full Bio export', () => {
     expect(xml).toContain(`xsi:noNamespaceSchemaLocation="${base}/xsd/full-bio"`)
   })
 
+  it('toMarkdown_skills_labelsCategoryByNameWithCoreSkillsFirst', async () => {
+    const profile: FullBioProfile = {
+      ...(await bundled('en')),
+      skills: [
+        { name: 'C#', category: 'languages', core: false },
+        { name: 'TypeScript', category: 'languages', core: true },
+      ],
+      skillCategories: [
+        { slug: 'languages', name: 'Programming Languages', description: 'Programming Languages' },
+      ],
+    }
+    expect(toMarkdown(profile)).toContain('- **Programming Languages:** TypeScript, C#\n')
+  })
+
   it('toXml_bundledProfile_includesSectionsMissingFromShortBio', async () => {
     const xml = toXml(await bundled('en'))
     expect(xml).toContain('<certifications>')

@@ -348,6 +348,7 @@ class Builder {
   }
 
   private skills(): FullBioBlock[] {
+    const names = new Map((this.profile.skillCategories ?? []).map((c) => [c.slug, c.name]))
     const groups = new Map<string | null, FullBioProfile['skills']>()
     for (const skill of this.profile.skills) {
       groups.set(skill.category, [...(groups.get(skill.category) ?? []), skill])
@@ -357,9 +358,9 @@ class Builder {
       bullets(
         [...groups].map(([category, members]) =>
           labeled(
-            category ?? this.t.otherSkills,
+            category === null ? this.t.otherSkills : (names.get(category) ?? category),
             [...members]
-              .sort((a, b) => Number(b.highlight) - Number(a.highlight))
+              .sort((a, b) => Number(b.core) - Number(a.core))
               .map((skill) => skill.name)
               .join(', '),
           ),

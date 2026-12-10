@@ -38,7 +38,9 @@ export interface FullBioProfile {
     endYear: number | null
     details: string[]
   }[]
-  skills: { name: string; category: string | null; highlight: boolean }[]
+  skills: { name: string; category: string | null; core: boolean }[]
+  // Optional while the bundled fallback in vendor/RS.ResumeApps predates the category slugs.
+  skillCategories?: { slug: string; name: string; description: string }[]
   languages: { code: string; name: string | null; proficiency: string }[]
   certifications: {
     name: string
