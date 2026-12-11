@@ -98,7 +98,7 @@ describe('TerminalPanel', () => {
     vi.useFakeTimers()
     HTMLDialogElement.prototype.showModal = vi.fn()
     const wrapper = mount(TerminalPanel, { props: { application: 'PortfolioLanding' } })
-    await wrapper.get('input').setValue('npm run serve')
+    await wrapper.get('input').setValue('npm run dev')
     await wrapper.get('form').trigger('submit')
     await vi.runAllTimersAsync()
 
@@ -180,13 +180,13 @@ describe('TerminalPanel', () => {
     wrapper.unmount()
   })
 
-  it('renders the FullBio element after npm run start and follows the chosen language', async () => {
+  it('renders the FullBio element after npm run dev and follows the chosen language', async () => {
     vi.mocked(loadFullBio).mockResolvedValue()
     const wrapper = mount(TerminalPanel, { props: { application: 'FullBio' } })
     const show = vi.fn()
     const dialog = wrapper.get('dialog')
     dialog.element.showModal = show
-    await wrapper.get('input').setValue('npm run start')
+    await wrapper.get('input').setValue('npm run dev')
     await wrapper.get('form').trigger('submit')
     await vi.runAllTimersAsync()
     await nextTick()
@@ -279,7 +279,7 @@ describe('TerminalPanel', () => {
     const wrapper = mount(TerminalPanel, { props: { application: 'FullBio' } })
     const dialog = wrapper.get('dialog')
     dialog.element.showModal = vi.fn()
-    await wrapper.get('input').setValue('npm run start')
+    await wrapper.get('input').setValue('npm run dev')
     await wrapper.get('form').trigger('submit')
     await vi.runAllTimersAsync()
     await nextTick()

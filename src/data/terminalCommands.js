@@ -882,10 +882,10 @@ const terminalCommands = [
         outputDialog: '<FullBio slug="rsotolongo" :locale="selectedLocale" />',
         commands: [
             {
-                input: "npm run start",
+                input: "npm run dev",
                 description: "Simulate starting the development server.",
                 output: [
-                    "> full-bio@0.0.0 start",
+                    "> full-bio@0.0.0 dev",
                     "> vite",
                     "",
                     "",
@@ -2962,10 +2962,10 @@ const terminalCommands = [
                 ]
             },
             {
-                input: "npm run serve",
+                input: "npm run dev",
                 description: "Serve the landing page locally.",
                 output: [
-                    "> serve",
+                    "> dev",
                     "> node scripts/serve.js",
                 ],
                 instructions: [
@@ -3286,10 +3286,10 @@ const terminalCommands = [
         outputDialog: '<ShortBio slug="rsotolongo" :locale="selectedLocale" />',
         commands: [
             {
-                input: "npm run start",
+                input: "npm run dev",
                 description: "Simulate starting the development server.",
                 output: [
-                    "> short-bio@0.0.0 start",
+                    "> short-bio@0.0.0 dev",
                     "> ng serve",
                     "",
                     [
@@ -3502,105 +3502,7 @@ const terminalCommands = [
                     "",
                     "Application bundle generation complete. [2.234 seconds] - {{iso}}",
                     "",
-                    "Output location: dist/ShortBio",
-                ]
-            },
-            {
-                input: "npm run watch",
-                description: "Rebuild the development configuration on every change.",
-                output: [
-                    "> short-bio@0.0.0 watch",
-                    "> ng build --watch --configuration development",
-                    "",
-                    [
-                        { text: "❯", color: "yellow" },
-                        { text: " Building..." },
-                    ],
-                    [
-                        { text: "✔", color: "green" },
-                        { text: " Building..." },
-                    ],
-                    [
-                        { text: "Initial chunk files", bold: true },
-                        { text: " | ", dim: true },
-                        { text: "Names", bold: true },
-                        { text: "             " },
-                        { text: " | ", dim: true },
-                        { text: " " },
-                        { text: "Raw size", bold: true },
-                    ],
-                    [
-                        { text: "main.js", color: "green" },
-                        { text: "            " },
-                        { text: " | main", dim: true },
-                        { text: "              " },
-                        { text: " | ", dim: true },
-                        { text: "  " },
-                        { text: "1.28 MB", color: "cyan" },
-                        { text: " | ", dim: true },
-                    ],
-                    [
-                        { text: "chunk-GOMI4DH3.js", color: "green" },
-                        { text: "  " },
-                        { text: " | -", dim: true },
-                        { text: "                 " },
-                        { text: " | ", dim: true },
-                        { text: "  " },
-                        { text: "1.42 kB", color: "cyan" },
-                        { text: " | ", dim: true },
-                    ],
-                    [
-                        { text: "styles.css", color: "green" },
-                        { text: "         " },
-                        { text: " | styles", dim: true },
-                        { text: "            " },
-                        { text: " | ", dim: true },
-                        { text: "413 bytes", color: "cyan" },
-                        { text: " | ", dim: true },
-                    ],
-                    "",
-                    [
-                        { text: " ", bold: true },
-                        { text: "                  " },
-                        { text: " | ", dim: true },
-                        { text: "Initial total", bold: true },
-                        { text: "     " },
-                        { text: " | ", dim: true },
-                        { text: "  " },
-                        { text: "1.28 MB", bold: true },
-                    ],
-                    "",
-                    [
-                        { text: "Lazy chunk files", bold: true },
-                        { text: "   " },
-                        { text: " | ", dim: true },
-                        { text: "Names", bold: true },
-                        { text: "             " },
-                        { text: " | ", dim: true },
-                        { text: " " },
-                        { text: "Raw size", bold: true },
-                    ],
-                    [
-                        { text: "chunk-BLSKMTCL.js", color: "green" },
-                        { text: "  " },
-                        { text: " | profileResponse-es | ", dim: true },
-                        { text: " " },
-                        { text: "52.00 kB", color: "cyan" },
-                        { text: " | ", dim: true },
-                    ],
-                    [
-                        { text: "chunk-QIOKP3PX.js", color: "green" },
-                        { text: "  " },
-                        { text: " | profileResponse-en | ", dim: true },
-                        { text: " " },
-                        { text: "46.34 kB", color: "cyan" },
-                        { text: " | ", dim: true },
-                    ],
-                    "",
-                    "Application bundle generation complete. [2.090 seconds] - {{iso}}",
-                    "",
-                    "Watch mode enabled. Watching for file changes...",
-                    "Output location: dist/ShortBio",
+                    "Output location: dist",
                 ]
             },
             {
@@ -4196,7 +4098,7 @@ const terminalCommands = [
                     "",
                     "Application bundle generation complete. [2.535 seconds] - {{iso}}",
                     "",
-                    "Output location: dist/ShortBio",
+                    "Output location: dist",
                 ]
             },
             {
