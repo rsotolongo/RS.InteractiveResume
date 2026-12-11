@@ -27,4 +27,11 @@ describe('FilePreview', () => {
     const wrapper = await preview('a.php', 'class A\n{\nfoo();\n}')
     expect(wrapper.get('pre').text()).toContain('\n    foo();')
   })
+
+  it('filePreview_pascalFile_rendersHighlightedContent', async () => {
+    const wrapper = await preview('uA.pas', "unit uA;\nbegin\n  S := 'x'; // note\nend.")
+    expect(wrapper.find('.hljs-keyword').exists()).toBe(true)
+    expect(wrapper.find('.hljs-string').exists()).toBe(true)
+    expect(wrapper.find('.hljs-comment').exists()).toBe(true)
+  })
 })

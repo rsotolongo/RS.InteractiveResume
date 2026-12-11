@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import hljs from 'highlight.js/lib/core'
 import csharp from 'highlight.js/lib/languages/csharp'
 import css from 'highlight.js/lib/languages/css'
+import delphi from 'highlight.js/lib/languages/delphi'
 import dockerfile from 'highlight.js/lib/languages/dockerfile'
 import ini from 'highlight.js/lib/languages/ini'
 import javascript from 'highlight.js/lib/languages/javascript'
@@ -19,6 +20,7 @@ import { reindent } from '../services/indent'
 for (const [name, grammar] of Object.entries({
   csharp,
   css,
+  delphi,
   dockerfile,
   ini,
   javascript,

@@ -1,4 +1,6 @@
-type Family = 'braces' | 'tags'
+import { indentPascal } from './pascalIndent'
+
+type Family = 'braces' | 'tags' | 'pascal'
 
 interface Rules {
   family: Family
@@ -22,6 +24,8 @@ const tags = (unit: string, extra: Partial<Rules> = {}): Rules => ({
   ...extra,
 })
 
+const pascal = (unit: string): Rules => ({ family: 'pascal', unit })
+
 const rulesByExtension: Record<string, Rules> = {
   php: braces('    ', { hashComments: true }),
   cs: braces('    '),
@@ -35,6 +39,11 @@ const rulesByExtension: Record<string, Rules> = {
   local: braces('	', { hashComments: true, continuation: false }),
   tf: braces('  ', { hashComments: true, continuation: false }),
   hcl: braces('  ', { hashComments: true, continuation: false }),
+  pas: pascal('  '),
+  pp: pascal('  '),
+  inc: pascal('  '),
+  lpr: pascal('  '),
+  dpr: pascal('  '),
   xml: tags('  '),
   csproj: tags('  '),
   props: tags('  '),
@@ -251,6 +260,14 @@ function indentTagLines(lines: string[], rules: Rules): string[] {
   })
 }
 
+function indentByFamily(lines: string[], rules: Rules): string[] {
+  let result: string[]
+  if (rules.family === 'pascal') result = indentPascal(lines, rules.unit)
+  else if (rules.family === 'braces') result = indentBraceLines(lines, rules)
+  else result = indentTagLines(lines, rules)
+  return result
+}
+
 export function reindent(fileName: string, content: string): string {
   const extension = fileName.toLowerCase().split('.').pop() ?? ''
   const name = fileName.toLowerCase()
@@ -261,9 +278,7 @@ export function reindent(fileName: string, content: string): string {
   let result = content
 
   if (rules) {
-    result = (
-      rules.family === 'braces' ? indentBraceLines(lines, rules) : indentTagLines(lines, rules)
-    ).join('\n')
+    result = indentByFamily(lines, rules).join('\n')
   }
   return result
 }

@@ -35,17 +35,17 @@ To pick up newer Business Card, ShortBio, FullBio or PortfolioLanding output, ru
 
 ## API endpoints
 
-The app requests `/v1/content`, `/v1/profile/{slug}` and `/v1/repositories/{slug}` from the same origin. Vite proxies them using `CONTENT_API_BASE_URL`, `PROFILE_API_BASE_URL` and `REPOSITORIES_API_BASE_URL`: `.env.development` points at the local APIs (`npm run dev`), `.env.production` at the deployed ones (`npm run preview`). Put overrides in `.env.local`.
+The app requests `/v1/content`, `/v1/profile/{slug}` and `/v1/repositories/{slug}` from the same origin. Vite proxies them using `CONTENT_API_BASE_URL`, `PROFILE_API_BASE_URL` and `REPOSITORIES_API_BASE_URL`: `.env.development` points at the local APIs (`npm run dev`), `.env.production` at the deployed ones (`npm run preview`). Put overrides in `.env.local`. The DevTools dialog also posts to `/ws`, `/v1/summarize` and `/v1/compare`, proxied the same way to `SKILLS_CATALOG_BASE_URL`, `SKILLS_SUMMARIZER_API_BASE_URL` and `EXPERIENCE_COMPARER_API_BASE_URL`; the values in `.env.production` end in a path, so the proxy needs plain origins like those in `.env.development`.
 
 ## Downloads
 
 Each entry in `src/data/terminalCommands.js` may list `downloadFormats`. The result dialog's Download button saves the shown content in the first format; its arrow lists the others. Business Card exports `png` and `jpg` with `html-to-image`. Short Bio and Full Bio load the profile and build `pdf` (`jspdf`), `docx` (`docx`), `json`, `xml` and `md` (Markdown) in the browser, in the language chosen in the dialog. Short Bio exports what its one-page element shows: the 2 latest experiences with 3 highlights each, the latest project and education, and the core skills (`shortBioProfile.ts` mirrors those limits). Full Bio exports every section the screen shows, in the same order, labels and sorting (`fullBioDocument.ts` mirrors the FullBio sections), with the same heading style in PDF and DOCX; its JSON and XML hold the whole profile. Every XML download links the MarkupUtils stylesheet (`/xslt/{short,full}-bio-{en,es}`) and schema (`/xsd/{short,full}-bio`) under `MARKUP_UTILS_BASE_URL`, which is built into the app (`.env.development` for `npm run dev`, `.env.production` for builds). `src/services/sharedExport.ts` holds what both bio exports share.
 
-An entry may also set `outputDialog` to a self-closing component tag, such as `<ShortBio slug="rsotolongo" :locale="selectedLocale" />`. The result dialog renders that component (`BusinessCard`, `ShortBio`, `FullBio` or `portfolio-landing`) when a command whose `instructions` include `showOutputDialog = true` finishes; a `:` attribute reads its value from the dialog state (`selectedLocale`).
+An entry may also set `outputDialog` to a self-closing component tag, such as `<ShortBio slug="rsotolongo" :locale="selectedLocale" />`. The result dialog renders that component (`BusinessCard`, `DevTools`, `ShortBio`, `FullBio` or `portfolio-landing`) when a command whose `instructions` include `showOutputDialog = true` finishes; a `:` attribute reads its value from the dialog state (`selectedLocale`).
 
 ## File viewer indentation
 
-The content API trims every line, so `src/services/indent.ts` rebuilds indentation when a file is shown: bracket depth for PHP, C#, TypeScript, JavaScript, CSS, JSON and Terraform, and tag depth for XML, HTML and Vue. It is a best-effort approximation, not a formatter, and leaves other file types as received.
+The content API trims every line, so `src/services/indent.ts` rebuilds indentation when a file is shown: bracket depth for PHP, C#, TypeScript, JavaScript, CSS, JSON and Terraform, tag depth for XML, HTML and Vue, and `begin`/`end`, `try`, `case`, class and section depth for Pascal (`.pas`, `.pp`, `.inc`, `.lpr`, `.dpr`; `src/services/pascalIndent.ts`). It is a best-effort approximation, not a formatter, and leaves other file types as received.
 
 ## Mobile
 
