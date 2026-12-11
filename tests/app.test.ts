@@ -75,6 +75,7 @@ describe('App', () => {
         'Apps Content (PHP/Laravel)',
         'Business Card (TypeScript/Vue)',
         'Candidate Inference (Prolog)',
+        'DevTools (Lazarus/Free Pascal)',
         'Experience Comparer (TypeScript/Next.js/RAG)',
         'Full Bio (TypeScript/React)',
         'GitHub Repositories (TypeScript/Node.js/Fastify)',
@@ -86,7 +87,7 @@ describe('App', () => {
         'Skills Catalog (Java/Spring Boot/SOAP)',
         'Skills Summarizer (Python/FastAPI/AI/LLM)',
       ])
-      expect(dialog.findAll('label .folder-icon')).toHaveLength(13)
+      expect(dialog.findAll('label .folder-icon')).toHaveLength(14)
       expect(dialog.get('button[type=submit]').attributes('disabled')).toBeDefined()
       expect(wrapper.get('.explorer').text()).toContain('No folder opened')
 

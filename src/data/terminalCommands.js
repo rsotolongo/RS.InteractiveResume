@@ -945,6 +945,64 @@ const terminalCommands = [
         ]
     },
     {
+        application: "DevTools",
+        name: "DevTools (Lazarus/Free Pascal)",
+        outputDialog: '<DevTools />',
+        commands: [
+            {
+                input: "lazbuild --ws=gtk2 -B DevTools.lpi",
+                description: "Rebuild the desktop app with the GTK2 widgetset.",
+                output: [
+                    "Free Pascal Compiler version 3.2.2+dfsg-49 [2026/02/27] for x86_64",
+                    "Copyright (c) 1993-2021 by Florian Klaempfl and others",
+                    "(1002) Target OS: Linux for x86-64",
+                    "(3104) Compiling DevTools.lpr",
+                    "(3104) Compiling ./src/uMainForm.pas",
+                    "(3104) Compiling ./src/uModels.pas",
+                    "(3104) Compiling ./src/uSettings.pas",
+                    "(3104) Compiling ./src/uCatalogClient.pas",
+                    "(3104) Compiling ./src/uHttp.pas",
+                    "(3104) Compiling ./src/uJsonClients.pas",
+                    "(3104) Compiling ./src/uWorker.pas",
+                    "(9015) Linking DevTools",
+                    [
+                        { text: "(1008) 1111 lines compiled, 2.4 sec", color: "green" },
+                    ],
+                ]
+            },
+            {
+                input: "lazbuild --ws=qt5 -B DevTools.lpi",
+                description: "Rebuild the desktop app with the Qt5 widgetset.",
+                output: [
+                    "Free Pascal Compiler version 3.2.2+dfsg-49 [2026/02/27] for x86_64",
+                    "Copyright (c) 1993-2021 by Florian Klaempfl and others",
+                    "(1002) Target OS: Linux for x86-64",
+                    "(3104) Compiling DevTools.lpr",
+                    "(3104) Compiling ./src/uMainForm.pas",
+                    "(3104) Compiling ./src/uModels.pas",
+                    "(3104) Compiling ./src/uSettings.pas",
+                    "(3104) Compiling ./src/uCatalogClient.pas",
+                    "(3104) Compiling ./src/uHttp.pas",
+                    "(3104) Compiling ./src/uJsonClients.pas",
+                    "(3104) Compiling ./src/uWorker.pas",
+                    "(9015) Linking DevTools",
+                    [
+                        { text: "(1008) 1111 lines compiled, 2.1 sec", color: "green" },
+                    ],
+                ]
+            },
+            {
+                input: "./DevTools",
+                description: "Open the Tools window (Skill Summarize and Experience Compare tabs).",
+                output: [],
+                instructions: [
+                    "showOutputDialog = true",
+                ],
+                default: true
+            }
+        ]
+    },
+    {
         application: "ExperienceComparer",
         name: "Experience Comparer (TypeScript/Next.js/RAG)",
         commands: [

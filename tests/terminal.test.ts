@@ -206,6 +206,26 @@ describe('TerminalPanel', () => {
     wrapper.unmount()
   })
 
+  it('renders the DevTools component after ./DevTools', async () => {
+    const wrapper = mount(TerminalPanel, { props: { application: 'DevTools' } })
+    const show = vi.fn()
+    const dialog = wrapper.get('dialog')
+    dialog.element.showModal = show
+    await wrapper.get('input').setValue('./DevTools')
+    await wrapper.get('form').trigger('submit')
+    await vi.runAllTimersAsync()
+    await nextTick()
+
+    expect(show).toHaveBeenCalledOnce()
+    expect(dialog.classes()).toContain('dev-tools-output')
+    expect(wrapper.get('h2').text()).toBe('DevTools (Lazarus/Free Pascal)')
+    expect(dialog.findAll('[role=tab]').map((tab) => tab.text())).toEqual([
+      'Skill Summarize',
+      'Experience Compare',
+    ])
+    wrapper.unmount()
+  })
+
   it('downloads the card in the format chosen from the arrow menu', async () => {
     const wrapper = mount(TerminalPanel, { props: { application: 'BusinessCard' } })
     const dialog = wrapper.get('dialog')

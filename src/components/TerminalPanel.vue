@@ -6,6 +6,7 @@ import {
   type TerminalOutputLine,
 } from '../data/terminalCommands.js'
 import BusinessCard from '../../vendor/RS.ResumeApps/BusinessCard/components/BusinessCard.vue'
+import DevTools from '../../vendor/RS.ResumeApps/DevToolsComponents/components/DevTools.vue'
 import { parseComponentOutput } from '../services/componentOutput'
 import { saveBlob, saveLink } from '../services/download'
 import { resolveOutput } from '../services/placeholders'
@@ -40,6 +41,7 @@ const downloadFormats = computed(() => applicationEntry.value?.downloadFormats ?
 const selectedLocale = ref('en')
 const outputComponents: Record<string, Component> = {
   BusinessCard,
+  DevTools,
   FullBio,
   ShortBio,
   'portfolio-landing': PortfolioLanding,
@@ -260,6 +262,7 @@ function submit() {
     :class="{
       'business-card-output': application === 'BusinessCard',
       'short-bio-output': application === 'ShortBio',
+      'dev-tools-output': application === 'DevTools',
       'full-bio-output': application === 'FullBio',
       'portfolio-landing-output': application === 'PortfolioLanding',
     }"
@@ -400,6 +403,7 @@ dialog {
   width: min(800px, calc(100% - 32px));
 }
 .short-bio-output,
+.dev-tools-output,
 .full-bio-output,
 .portfolio-landing-output {
   width: min(900px, calc(100% - 32px));

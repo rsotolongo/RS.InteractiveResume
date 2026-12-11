@@ -68,11 +68,17 @@ function apiProxies(mode: string) {
     'CONTENT_API_BASE_URL',
     'PROFILE_API_BASE_URL',
     'REPOSITORIES_API_BASE_URL',
+    'SKILLS_CATALOG_BASE_URL',
+    'EXPERIENCE_COMPARER_API_BASE_URL',
+    'SKILLS_SUMMARIZER_API_BASE_URL',
   ])
   const targets = {
     '/v1/content': env.CONTENT_API_BASE_URL || 'https://localhost:61100',
     '/v1/profile': env.PROFILE_API_BASE_URL || 'https://localhost:61200',
     '/v1/repositories': env.REPOSITORIES_API_BASE_URL || 'https://localhost:61300',
+    '/ws': env.SKILLS_CATALOG_BASE_URL || 'https://localhost:61500',
+    '/v1/compare': env.EXPERIENCE_COMPARER_API_BASE_URL || 'https://localhost:61600',
+    '/v1/summarize': env.SKILLS_SUMMARIZER_API_BASE_URL || 'https://localhost:61700',
   }
 
   return Object.fromEntries(
