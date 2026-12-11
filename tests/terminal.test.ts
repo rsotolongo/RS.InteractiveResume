@@ -490,6 +490,7 @@ describe('TerminalPanel', () => {
         'npm run test',
         'npm run test:e2e',
         'npm run typecheck',
+        'npm run check',
         'npm audit',
         'npm install',
         'npm test',

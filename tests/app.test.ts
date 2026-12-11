@@ -75,15 +75,18 @@ describe('App', () => {
         'Apps Content (PHP/Laravel)',
         'Business Card (TypeScript/Vue)',
         'Candidate Inference (Prolog)',
+        'Experience Comparer (TypeScript/Next.js/RAG)',
         'Full Bio (TypeScript/React)',
         'GitHub Repositories (TypeScript/Node.js/Fastify)',
         'LinkedIn Profile (C#/.NET)',
         'Low Level (x86-64 Assembly)',
-        'Markup Utils (C/Pascal/Bash/XSLT/XSD)',
+        'Markup Utils (bash/BASIC/C/Go/Pascal/Rust/XSLT/XSD)',
         'Portfolio Landing (JavaScript/HTML/CSS/Jquery)',
         'Short Bio (TypeScript/Angular)',
+        'Skills Catalog (Java/Spring Boot/SOAP)',
+        'Skills Summarizer (Python/FastAPI/AI/LLM)',
       ])
-      expect(dialog.findAll('label .folder-icon')).toHaveLength(10)
+      expect(dialog.findAll('label .folder-icon')).toHaveLength(13)
       expect(dialog.get('button[type=submit]').attributes('disabled')).toBeDefined()
       expect(wrapper.get('.explorer').text()).toContain('No folder opened')
 
@@ -212,6 +215,45 @@ describe('App', () => {
     } finally {
       wrapper.unmount()
       localStorage.removeItem('lastApplication')
+    }
+  })
+
+  it('openFolder_applicationWithoutCommands_isNotOffered', async () => {
+    Object.assign(HTMLDialogElement.prototype, {
+      showModal(this: HTMLDialogElement) {
+        this.open = true
+      },
+      close(this: HTMLDialogElement) {
+        this.open = false
+        this.dispatchEvent(new Event('close'))
+      },
+    })
+    const application = (name: string) => ({
+      name,
+      folder_content: { name, type: 'folder', folder_content: [] },
+    })
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      Response.json([application('No commands'), application('AppsContent')]),
+    )
+    localStorage.removeItem('lastApplication')
+    const wrapper = mount(App, { attachTo: document.body })
+    try {
+      await flushPromises()
+      await wrapper.findAll('button.top')[0].trigger('click')
+      await wrapper.get('.dropdown button').trigger('click')
+      const dialog = wrapper.get('dialog[open]')
+      expect(dialog.findAll('label').map((label) => label.text())).toEqual([
+        'Apps Content (PHP/Laravel)',
+      ])
+
+      await dialog.get('label').trigger('dblclick')
+
+      expect(wrapper.get('.root-name').text()).toBe('AppsContent')
+    } finally {
+      wrapper.unmount()
+      localStorage.removeItem('lastApplication')
+      Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
+      Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
     }
   })
 

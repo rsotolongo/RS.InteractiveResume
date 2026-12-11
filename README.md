@@ -17,7 +17,7 @@ Clone with `git clone --recurse-submodules`, or run `git submodule update --init
 
 ## Workspace
 
-**File → Open Folder** loads an application and **File → Close Folder** unloads it. The **Run** button under Explorer enters, in the terminal, the first command of the open application whose `instructions` include `showOutputDialog = true`, or else the command marked `default: true`; it is disabled when the open application has neither, or none is open.
+**File → Open Folder** loads an application (it lists only those with at least one command in `src/data/terminalCommands.js`) and **File → Close Folder** unloads it. The **Run** button under Explorer enters, in the terminal, the first command of the open application whose `instructions` include `showOutputDialog = true`, or else the command marked `default: true`; it is disabled when the open application has neither, or none is open.
 
 ## Business Card, Short Bio, Full Bio and Portfolio Landing
 

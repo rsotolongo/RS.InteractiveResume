@@ -61,9 +61,10 @@ describe('loadApplications', () => {
       const catalog = await loadApplications()
       expect(catalog.map((application) => application.name)).toContain('BusinessCard')
       const card = catalog.find((application) => application.name === 'BusinessCard')
-      const components = card?.folder.children?.find((child) => child.name === 'components')
+      const source = card?.folder.children?.find((child) => child.name === 'src')
+      const components = source?.children?.find((child) => child.name === 'components')
       const file = components?.children?.find((child) => child.name === 'BusinessCard.vue')
-      expect(file?.path).toBe('components/BusinessCard.vue')
+      expect(file?.path).toBe('src/components/BusinessCard.vue')
       expect(await file?.readContent?.()).toContain('defineProps')
     },
   )

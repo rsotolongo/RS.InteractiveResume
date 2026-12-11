@@ -17,12 +17,12 @@ import PreferencesDialog from './components/PreferencesDialog.vue'
 const MOBILE_QUERY = '(max-width: 767px)'
 const LAST_APPLICATION_KEY = 'lastApplication'
 const catalog = shallowRef<ApplicationEntry[] | null>(null)
-const applicationOptions = computed(
+const openableApplications = computed(
   () =>
-    catalog.value?.map(({ name }) => ({
-      name,
-      label: terminalCommands.find(({ application }) => application === name)?.name ?? name,
-    })) ?? [],
+    catalog.value?.flatMap((entry) => {
+      const terminal = terminalCommands.find(({ application }) => application === entry.name)
+      return terminal?.commands.length ? [{ ...entry, label: terminal.name ?? entry.name }] : []
+    }) ?? [],
 )
 
 function restoreFolder(applications: ApplicationEntry[]) {
@@ -110,7 +110,7 @@ onMounted(async () => {
 onBeforeUnmount(() => media.removeEventListener('change', syncMobile))
 
 const openFolder = (index: number) => {
-  const application = catalog.value?.[index]
+  const application = openableApplications.value[index]
   if (application) {
     folder.value = { ...application.folder }
     openFiles.value = []
@@ -251,7 +251,7 @@ const closeFile = (file: TreeNode) => {
 
     <OpenFolderDialog
       v-if="showFolderPicker"
-      :folders="applicationOptions"
+      :folders="openableApplications"
       :loading="catalog === null"
       @select="openFolder"
       @close="showFolderPicker = false"
