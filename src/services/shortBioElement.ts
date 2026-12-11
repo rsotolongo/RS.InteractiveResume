@@ -1,7 +1,5 @@
 // The ShortBio build hashes its entry file name, so the glob finds the one entry in the submodule.
-const entries = Object.values(
-  import.meta.glob('../../vendor/RS.ResumeApps/ShortBio/browser/main-*.js'),
-)
+const entries = Object.values(import.meta.glob('../../vendor/RS.ResumeApps/ShortBio/main-*.js'))
 
 export async function loadShortBio(): Promise<void> {
   if (entries.length !== 1) {

@@ -1,7 +1,5 @@
 // The FullBio build hashes its entry file name, so the glob finds the one entry in the submodule.
-const entries = Object.values(
-  import.meta.glob('../../vendor/RS.ResumeApps/FullBio/browser/main-*.js'),
-)
+const entries = Object.values(import.meta.glob('../../vendor/RS.ResumeApps/FullBio/main-*.js'))
 
 export async function loadFullBio(): Promise<void> {
   if (entries.length !== 1) {
