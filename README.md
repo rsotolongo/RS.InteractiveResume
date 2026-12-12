@@ -45,6 +45,18 @@ The image (`Dockerfile`) builds `dist/` and serves it with Caddy (`Caddyfile`) o
 
 `terraform/bootstrap/` runs once by hand with your own credentials. It enables the APIs and creates the state bucket, the Artifact Registry repository, the runtime service account, the GitHub Workload Identity pool restricted to this repository id and branch, the deploy service account and an optional budget alert. Copy `terraform.tfvars.example` to `terraform.tfvars`, run `terraform init && terraform apply`, then run the `github_variables_commands` output to set the `INTERACTIVE_RESUME_*` repository variables (identifiers only, no secrets). `terraform/` holds the Cloud Run service that `deploy.sh` applies from CI.
 
+## Custom domain
+
+Production is served at https://ricardosotolongo.com (default hostname: https://interactive-resume-aymg466r6q-uc.a.run.app). The domain is a Cloud Run domain mapping to the `interactive-resume` service in `rs-interactive-resume` / `us-central1`. It is created by hand, not by Terraform, because the mapping needs a Google account verified as the domain owner, and deploys leave it untouched. DNS is hosted at Squarespace, with the four `A` and four `AAAA` records that the mapping lists on `@` and, optionally, `www` as a `CNAME` to `ghs.googlehosted.com`. To recreate it:
+
+```bash
+gcloud domains verify ricardosotolongo.com
+gcloud beta run domain-mappings create --service interactive-resume --domain ricardosotolongo.com --region us-central1 --project rs-interactive-resume
+gcloud beta run domain-mappings describe --domain ricardosotolongo.com --region us-central1 --project rs-interactive-resume
+```
+
+Add the records from `resourceRecords` at the DNS host and wait until `CertificateProvisioned` is `True`. Leave other records alone; `blog` and `pensamientos` point to GitHub Pages and the `g576fvjhihte` CNAME is Google's ownership verification.
+
 ## Downloads
 
 Each entry in `src/data/terminalCommands.js` may list `downloadFormats`. The result dialog's Download button saves the shown content in the first format; its arrow lists the others. Business Card exports `png` and `jpg` with `html-to-image`. Short Bio and Full Bio load the profile and build `pdf` (`jspdf`), `docx` (`docx`), `json`, `xml` and `md` (Markdown) in the browser, in the language chosen in the dialog. Short Bio exports what its one-page element shows: the 2 latest experiences with 3 highlights each, the latest project and education, and the core skills (`shortBioProfile.ts` mirrors those limits). Full Bio exports every section the screen shows, in the same order, labels and sorting (`fullBioDocument.ts` mirrors the FullBio sections), with the same heading style in PDF and DOCX; its JSON and XML hold the whole profile. Every XML download links the MarkupUtils stylesheet (`/xslt/{short,full}-bio-{en,es}`) and schema (`/xsd/{short,full}-bio`) under `MARKUP_UTILS_BASE_URL`, which is built into the app (`.env.development` for `npm run dev`, `.env.production` for builds). `src/services/sharedExport.ts` holds what both bio exports share.
