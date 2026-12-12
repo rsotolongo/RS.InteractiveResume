@@ -15,7 +15,19 @@ describe('fileType', () => {
     ['index.phtml', 'elephant'],
     ['phpunit.xml', 'feed'],
     ['web.config.xml', 'feed'],
-    ['php.ini', '≡'],
+    ['main.tf', 'terraform'],
+    ['.terraform.lock.hcl', 'terraform'],
+    ['AdminEndpoint.java', 'java'],
+    ['Bio.test.tsx', 'react'],
+    ['data.sql', 'database'],
+    ['coding-aloud.png', 'image'],
+    ['Caddyfile.local', 'caddy'],
+    ['.env.testing', 'settings'],
+    ['php.ini', 'settings'],
+    ['deploy.sh', 'SH'],
+    ['jquery.LICENSE.txt', 'text'],
+    ['uCatalogClient.pas', 'pascal'],
+    ['Makefile', 'M'],
     ['.phpunit.result.cache', '≡'],
   ])('maps %s to the %s icon', (name, icon) => {
     expect(fileType(name).icon).toBe(icon)
@@ -25,5 +37,7 @@ describe('fileType', () => {
     expect(fileType('Dockerfile').symbol).toBeTruthy()
     expect(fileType('a.php').symbol).toBeTruthy()
     expect(fileType('a.xml').symbol).toBeTruthy()
+    expect(fileType('a.java').symbol).toBeTruthy()
+    expect(fileType('a.png').symbol).toBeTruthy()
   })
 })
