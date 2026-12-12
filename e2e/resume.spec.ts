@@ -5,9 +5,9 @@ test('opens an application and views a file', async ({ page }) => {
     route.fulfill({
       json: [
         {
-          name: 'Sample application',
+          name: 'AppsContent',
           folder_content: {
-            name: 'Sample application',
+            name: 'AppsContent',
             type: 'folder',
             folder_content: [{ name: 'note.txt', type: 'file', file_content: ['Sample source'] }],
           },
@@ -20,7 +20,7 @@ test('opens an application and views a file', async ({ page }) => {
   await page.getByRole('button', { name: 'File', exact: true }).click()
   await page.getByRole('button', { name: 'Open Folder' }).click()
   const picker = page.getByRole('dialog', { name: 'Open Folder' })
-  await picker.getByText('Sample application', { exact: true }).click()
+  await picker.getByText('Apps Content (PHP/Laravel)', { exact: true }).click()
   await picker.getByRole('button', { name: 'Select Folder' }).click()
   await page.getByRole('button', { name: 'note.txt' }).click()
   await expect(page.locator('main code')).toHaveText('Sample source')
