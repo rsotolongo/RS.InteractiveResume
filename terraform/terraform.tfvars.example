@@ -1,0 +1,6 @@
+# CI sets project_id, region and the image itself (TF_VAR_*). Copy this file to terraform.tfvars only to run
+# Terraform by hand.
+
+project_id = "resume"
+# region        = "us-central1"
+# max_instances = 3

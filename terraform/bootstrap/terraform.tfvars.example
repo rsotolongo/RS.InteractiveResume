@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and adjust.
+
+project_id           = "resume"                   # the id of the Google Cloud project, which is not always its name
+github_repository    = "rsotolongo/RS.InteractiveResume"
+github_repository_id = "123456789"                # gh api repos/<owner>/<repo> --jq .id
+# github_branch      = "main"
+# region             = "us-central1"
+# billing_account_id = "XXXXXX-XXXXXX-XXXXXX"
+# budget_limit_usd   = 5

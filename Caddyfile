@@ -1,0 +1,41 @@
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	respond /health/live 200
+
+	handle /v1/content* {
+		reverse_proxy {$CONTENT_API_BASE_URL}
+	}
+	handle /v1/profile* {
+		reverse_proxy {$PROFILE_API_BASE_URL}
+	}
+	handle /v1/repositories* {
+		reverse_proxy {$REPOSITORIES_API_BASE_URL}
+	}
+	handle /ws* {
+		reverse_proxy {$SKILLS_CATALOG_BASE_URL}
+	}
+	handle /v1/compare* {
+		reverse_proxy {$EXPERIENCE_COMPARER_API_BASE_URL}
+	}
+	handle /v1/summarize* {
+		reverse_proxy {$SKILLS_SUMMARIZER_API_BASE_URL}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

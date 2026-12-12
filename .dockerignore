@@ -1,0 +1,15 @@
+.git
+.claude
+.remember
+.vs
+node_modules
+dist
+e2e
+test-results
+terraform
+.github
+.env*
+!.env.production
+README.md
+Dockerfile
+.dockerignore

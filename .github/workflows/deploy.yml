@@ -1,0 +1,143 @@
+name: Deploy
+
+'on':
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two deployments at once, and never cancel one half-way through an apply.
+concurrency:
+  group: deploy-interactive-resume
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+
+      - run: terraform fmt -check -recursive terraform
+
+      - name: Validate both stacks
+        run: |
+          for dir in terraform terraform/bootstrap; do
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" validate
+          done
+
+  # Runs third-party packages, so this job has no Google Cloud credentials at all.
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Build the container image
+        run: |
+          mkdir -p terraform/build
+          docker build --tag interactive-resume:build .
+          docker save interactive-resume:build | gzip > terraform/build/image.tar.gz
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: interactive-resume-image
+          path: terraform/build
+          if-no-files-found: error
+          retention-days: 1
+
+  # Only this job can impersonate the deploy service account, and it only runs a pre-built image and Terraform.
+  deploy:
+    needs: [terraform, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets the job request an OIDC token for Workload Identity Federation
+    env:
+      GOOGLE_CLOUD_PROJECT: ${{ vars.INTERACTIVE_RESUME_GCP_PROJECT_ID }}
+      GOOGLE_CLOUD_REGION: ${{ vars.INTERACTIVE_RESUME_GCP_REGION }}
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: interactive-resume-image
+          path: terraform/build
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_wrapper: false
+
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.INTERACTIVE_RESUME_GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.INTERACTIVE_RESUME_GCP_DEPLOY_SERVICE_ACCOUNT }}
+          token_format: access_token
+
+      - name: Log in to Artifact Registry
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          [[ "$GOOGLE_CLOUD_REGION" =~ ^[a-z0-9-]+$ ]] || { echo "Invalid INTERACTIVE_RESUME_GCP_REGION"; exit 1; }
+          docker login -u oauth2accesstoken --password-stdin "https://$GOOGLE_CLOUD_REGION-docker.pkg.dev" <<< "$ACCESS_TOKEN"
+
+      # Runners are ephemeral, so the state must live in GCS. The override file keeps manual runs on local state
+      # without any change to the Terraform code.
+      - name: Configure remote state
+        working-directory: terraform
+        env:
+          STATE_BUCKET: ${{ vars.INTERACTIVE_RESUME_TF_STATE_BUCKET }}
+        run: |
+          [[ "$STATE_BUCKET" =~ ^[a-z0-9._-]{3,222}$ ]] || { echo "Invalid INTERACTIVE_RESUME_TF_STATE_BUCKET"; exit 1; }
+          cat > backend_override.tf <<EOF
+          terraform {
+            backend "gcs" {
+              bucket = "$STATE_BUCKET"
+              prefix = "interactive-resume"
+            }
+          }
+          EOF
+
+      - name: Deploy
+        working-directory: terraform
+        run: ./deploy.sh --auto-approve
+
+      - name: Smoke test
+        working-directory: terraform
+        run: |
+          url="$(terraform output -raw service_url)"
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors "$url/health/live"
+          curl --fail --silent --show-error "$url/" | grep -q '<div id="app">'
+          echo "InteractiveResume: $url" >> "$GITHUB_STEP_SUMMARY"
