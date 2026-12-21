@@ -315,7 +315,7 @@ for (const theme of ['dark', 'light']) {
     const command = page.getByRole('textbox', { name: 'Terminal command for AppsContent' })
     await command.fill('php artisan test')
     await command.press('Enter')
-    await expect(page.getByRole('log')).toContainText('26 passed', { timeout: 20_000 })
+    await expect(page.getByRole('log')).toContainText('38 passed', { timeout: 20_000 })
     await expect(page.locator('.app')).toHaveAttribute('data-theme', theme)
     await expectAccessible(page, `${theme} php artisan test output`)
   })

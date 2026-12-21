@@ -72,12 +72,12 @@ describe('App', () => {
       await showPicker()
       const dialog = wrapper.get('dialog[open]')
       expect(dialog.findAll('label').map((label) => label.text())).toEqual([
-        'All Contracts (Python/OpenAPI/JSON Schema)',
+        'All Contracts (OpenAPI/JSON Schema)',
         'Apps Content (PHP/Laravel)',
         'Business Card (TypeScript/Vue)',
         'Candidate Inference (Prolog)',
         'DevTools (Lazarus/Free Pascal)',
-        'Evidence Collector (Python/OpenTelemetry/Prometheus/Grafana)',
+        'Evidence Collector (OpenTelemetry/Prometheus/Grafana)',
         'Experience Comparer (TypeScript/Next.js/RAG)',
         'Full Bio (TypeScript/React)',
         'GitHub Repositories (TypeScript/Node.js/Fastify)',
