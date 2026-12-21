@@ -634,7 +634,7 @@ const terminalCommands = [
     {
         application: "BusinessCard",
         name: "Business Card (TypeScript/Vue)",
-        downloadFormats: ["png", "jpg", "vcf"],
+        downloadFormats: ["jpg", "png", "vcf"],
         outputDialog: '<BusinessCard slug="rsotolongo" portfolioUrl="https://github.com/rsotolongo" />',
         commands: [
             {
@@ -2712,7 +2712,7 @@ const terminalCommands = [
         application: "FullBio",
         name: "Full Bio (TypeScript/React)",
         locales: ["en", "es"],
-        downloadFormats: ["pdf", "docx", "json", "xml", "md"],
+        downloadFormats: ["pdf", "docx", "json", "md", "xml"],
         outputDialog: '<FullBio slug="rsotolongo" :locale="selectedLocale" />',
         commands: [
             {
@@ -7340,7 +7340,7 @@ const terminalCommands = [
         application: "ShortBio",
         name: "Short Bio (TypeScript/Angular)",
         locales: ["en", "es"],
-        downloadFormats: ["pdf", "docx", "json", "xml", "md"],
+        downloadFormats: ["pdf", "docx", "json", "md", "xml"],
         outputDialog: '<ShortBio slug="rsotolongo" :locale="selectedLocale" />',
         commands: [
             {
