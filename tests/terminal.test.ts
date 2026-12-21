@@ -399,7 +399,7 @@ describe('TerminalPanel', () => {
   })
 
   it.each([
-    ['php artisan serve', 'Server running on', 'http://127.0.0.1:61150'],
+    ['php artisan serve', 'Server running on', 'http://localhost:61150'],
     [
       'caddy run --config Caddyfile.local --adapter caddyfile',
       'serving initial configuration',
@@ -424,7 +424,7 @@ describe('TerminalPanel', () => {
     await vi.runAllTimersAsync()
     const log = wrapper.get('[role=log]')
     expect(log.text()).toContain('Tests\\Feature\\ContentTest')
-    expect(log.text()).toContain('26 passed (244 assertions)')
+    expect(log.text()).toContain('38 passed (304 assertions)')
     expect(log.find('[data-color=green]').exists()).toBe(true)
     wrapper.unmount()
   })
@@ -508,6 +508,8 @@ describe('TerminalPanel', () => {
         'npm run preview',
         'npm run rebuild',
         'npm run test',
+        'npm run test:coverage',
+        'npm run size',
         'npm run test:e2e',
         'npm run typecheck',
         'npm run check',
@@ -516,7 +518,14 @@ describe('TerminalPanel', () => {
         'npm test',
       ],
     ],
-    ['LinkedInProfile', ['dotnet build', 'dotnet clean', 'dotnet test']],
+    [
+      'LinkedInProfile',
+      [
+        'dotnet build LinkedInProfile.slnx',
+        'dotnet clean LinkedInProfile.slnx',
+        'dotnet test LinkedInProfile.slnx',
+      ],
+    ],
   ])(
     'lists the available commands for %s and clears the transcript',
     async (application, commands) => {

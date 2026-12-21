@@ -72,10 +72,12 @@ describe('App', () => {
       await showPicker()
       const dialog = wrapper.get('dialog[open]')
       expect(dialog.findAll('label').map((label) => label.text())).toEqual([
+        'All Contracts (Python/OpenAPI/JSON Schema)',
         'Apps Content (PHP/Laravel)',
         'Business Card (TypeScript/Vue)',
         'Candidate Inference (Prolog)',
         'DevTools (Lazarus/Free Pascal)',
+        'Evidence Collector (Python/OpenTelemetry/Prometheus/Grafana)',
         'Experience Comparer (TypeScript/Next.js/RAG)',
         'Full Bio (TypeScript/React)',
         'GitHub Repositories (TypeScript/Node.js/Fastify)',
@@ -87,11 +89,11 @@ describe('App', () => {
         'Skills Catalog (Java/Spring Boot/SOAP)',
         'Skills Summarizer (Python/FastAPI/AI/LLM)',
       ])
-      expect(dialog.findAll('label .folder-icon')).toHaveLength(14)
+      expect(dialog.findAll('label .folder-icon')).toHaveLength(16)
       expect(dialog.get('button[type=submit]').attributes('disabled')).toBeDefined()
       expect(wrapper.get('.explorer').text()).toContain('No folder opened')
 
-      await dialog.get('input[value="0"]').setValue(true)
+      await dialog.get('input[value="1"]').setValue(true)
       await dialog.get('form').trigger('submit')
       const explorer = wrapper.get('.explorer')
       expect(explorer.text()).toContain('AppsContent')
@@ -159,7 +161,7 @@ describe('App', () => {
       expect(wrapper.find('dialog[aria-labelledby=open-folder-title]').exists()).toBe(false)
 
       await showPicker()
-      await wrapper.get('dialog input[value="1"]').setValue(true)
+      await wrapper.get('dialog input[value="2"]').setValue(true)
       await wrapper.get('dialog[aria-labelledby=open-folder-title] form').trigger('submit')
       expect(explorer.text()).not.toContain('BusinessCard.vue')
       await expand().trigger('click')
