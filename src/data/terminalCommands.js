@@ -6436,7 +6436,7 @@ const terminalCommands = [
     {
         application: "PortfolioLanding",
         name: "Portfolio Landing (JavaScript/HTML/CSS/Jquery)",
-        outputDialog: '<portfolio-landing slug="rsotolongo" />',
+        outputDialog: '<PortfolioLanding slug="rsotolongo" />',
         commands: [
             {
                 input: "npm run format",

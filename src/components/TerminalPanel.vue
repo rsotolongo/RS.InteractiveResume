@@ -45,7 +45,7 @@ const outputComponents: Record<string, Component> = {
   DevTools,
   FullBio,
   ShortBio,
-  'portfolio-landing': PortfolioLanding,
+  PortfolioLanding,
 }
 const outputComponent = computed(() => {
   const parsed = parseComponentOutput(applicationEntry.value?.outputDialog ?? '', {
