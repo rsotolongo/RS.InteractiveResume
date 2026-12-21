@@ -14,6 +14,7 @@ import { exportFullBio } from '../services/fullBioExport'
 import { loadFullBioProfile } from '../services/fullBioProfile'
 import { exportBio } from '../services/shortBioExport'
 import { loadBioProfile } from '../services/shortBioProfile'
+import { exportVCard } from '../services/vCardExport'
 import DownloadButton from './DownloadButton.vue'
 import SelectMenu from './SelectMenu.vue'
 import FullBio from './FullBio.vue'
@@ -121,6 +122,10 @@ async function exportCard(format: string, fileName: string) {
   saveLink(format === 'jpg' ? await toJpeg(card, options) : await toPng(card, options), fileName)
 }
 
+async function exportContact(fileName: string) {
+  saveBlob(exportVCard(await loadBioProfile('rsotolongo', 'en')), fileName)
+}
+
 async function exportBioFile(format: string, fileName: string) {
   const blob =
     props.application === 'FullBio'
@@ -140,6 +145,8 @@ async function downloadOutput(format: string) {
     try {
       if (bioName) {
         await exportBioFile(format, `${base}-${selectedLocale.value}.${format}`)
+      } else if (format === 'vcf') {
+        await exportContact(`${base}.${format}`)
       } else {
         await exportCard(format, `${base}.${format}`)
       }

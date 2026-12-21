@@ -634,7 +634,7 @@ const terminalCommands = [
     {
         application: "BusinessCard",
         name: "Business Card (TypeScript/Vue)",
-        downloadFormats: ["png", "jpg"],
+        downloadFormats: ["png", "jpg", "vcf"],
         outputDialog: '<BusinessCard slug="rsotolongo" portfolioUrl="https://github.com/rsotolongo" />',
         commands: [
             {
