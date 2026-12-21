@@ -21,6 +21,7 @@ describe('fileType', () => {
     ['Bio.test.tsx', 'react'],
     ['data.sql', 'database'],
     ['coding-aloud.png', 'image'],
+    ['favicon.ico', 'image'],
     ['Caddyfile.local', 'caddy'],
     ['.env.testing', 'settings'],
     ['php.ini', 'settings'],

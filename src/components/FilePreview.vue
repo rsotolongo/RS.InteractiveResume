@@ -14,7 +14,7 @@ import typescript from 'highlight.js/lib/languages/typescript'
 import xml from 'highlight.js/lib/languages/xml'
 import 'highlight.js/styles/vs2015.css'
 import type { TreeNode } from '../types'
-import { fileType } from '../fileTypes'
+import { fileType, imageMimeType } from '../fileTypes'
 import { reindent } from '../services/indent'
 
 for (const [name, grammar] of Object.entries({
@@ -66,6 +66,11 @@ const text = computed(() =>
   content.value === null ? null : reindent(props.file.name, content.value),
 )
 
+const imageSource = computed(() => {
+  const mime = imageMimeType(props.file.name)
+  return mime && content.value !== null ? `data:${mime};base64,${content.value.trim()}` : null
+})
+
 const lineCount = computed(() => text.value?.split('\n').length ?? 0)
 
 const highlighted = computed(() => {
@@ -80,6 +85,9 @@ const highlighted = computed(() => {
 <template>
   <p v-if="loadFailed" role="alert">Could not load this file.</p>
   <p v-else-if="content === null" role="status">Loading file…</p>
+  <div v-else-if="imageSource !== null" class="file-scroll image-view" tabindex="0">
+    <img :src="imageSource" :alt="file.name" />
+  </div>
   <div v-else class="file-scroll" tabindex="0" :aria-label="file.name">
     <div class="source">
       <div class="line-numbers" aria-hidden="true">
@@ -103,6 +111,17 @@ p {
 }
 .file-scroll:focus-visible {
   outline-offset: -2px;
+}
+.image-view {
+  display: flex;
+  padding: 12px;
+}
+.image-view img {
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+  object-fit: contain;
+  align-self: flex-start;
 }
 .source {
   display: flex;

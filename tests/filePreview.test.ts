@@ -34,4 +34,16 @@ describe('FilePreview', () => {
     expect(wrapper.find('.hljs-string').exists()).toBe(true)
     expect(wrapper.find('.hljs-comment').exists()).toBe(true)
   })
+
+  it.each([
+    ['logo.png', 'image/png'],
+    ['profile.JPG', 'image/jpeg'],
+    ['favicon.ico', 'image/x-icon'],
+  ])('filePreview_%s_rendersImageInsteadOfBase64Text', async (name, mime) => {
+    const wrapper = await preview(name, 'iVBORw0KGgo=')
+    const image = wrapper.get('img')
+    expect(image.attributes('src')).toBe(`data:${mime};base64,iVBORw0KGgo=`)
+    expect(image.attributes('alt')).toBe(name)
+    expect(wrapper.find('pre').exists()).toBe(false)
+  })
 })

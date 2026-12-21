@@ -61,6 +61,7 @@ const types: Record<string, readonly [icon: string, language: string, color: str
   jpg: ['image', '', '#b48ead'],
   jpeg: ['image', '', '#b48ead'],
   gif: ['image', '', '#b48ead'],
+  ico: ['image', '', '#b48ead'],
   svg: ['image', '', '#b48ead'],
   makefile: ['M', '', '#e8975e'],
   xslt: ['feed', 'xml', '#ffad8a'],
@@ -106,6 +107,19 @@ const symbols: Partial<Record<string, string>> = {
   pascal: 'M8 2 14 13H2z M8 7.2h.1 M6.2 10.2h.1 M9.8 10.2h.1',
   text: 'M3 2h7l3 3v9H3z M10 2v3h3 M5.5 8h5 M5.5 10.5h5',
   workflow: 'M2 2.5h4v4H2z M10 9.5h4v4h-4z M4 6.5v3a2 2 0 0 0 2 2h4',
+}
+
+const imageMimeTypes: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  ico: 'image/x-icon',
+}
+
+export function imageMimeType(name: string) {
+  const extension = name.toLowerCase().split('.').pop() ?? ''
+  return Object.hasOwn(imageMimeTypes, extension) ? imageMimeTypes[extension] : undefined
 }
 
 export function fileType(name: string) {
