@@ -8,7 +8,7 @@ const emit = defineEmits<{ openFolder: []; closeFolder: []; preferences: []; abo
 const helpLinks = [
   { label: 'Blog', href: 'https://blog.ricardosotolongo.com' },
   { label: 'GitHub', href: 'https://github.com/rsotolongo' },
-  { label: 'LinkedIn', href: 'http://linkedin.com/in/rsotolongo' },
+  { label: 'LinkedIn', href: 'https://linkedin.com/in/rsotolongo' },
 ]
 
 const open = ref<'file' | 'help' | null>(null)
