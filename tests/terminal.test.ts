@@ -136,7 +136,7 @@ describe('TerminalPanel', () => {
       await vi.waitFor(() => expect(download.attributes('disabled')).toBeUndefined())
       await download.trigger('click')
       await vi.waitFor(() => expect(link).toHaveBeenCalledOnce())
-      expect(vi.mocked(toPng).mock.calls[0][0]).toBe(card.element)
+      expect(vi.mocked(toJpeg).mock.calls[0][0]).toBe(card.element)
     } finally {
       link.mockRestore()
     }
@@ -173,8 +173,8 @@ describe('TerminalPanel', () => {
       'PDF',
       'DOCX',
       'JSON',
-      'XML',
       'MD',
+      'XML',
     ])
     expect(wrapper.get('[role=log]').text()).toContain('http://localhost:4200/')
     wrapper.unmount()
@@ -244,9 +244,9 @@ describe('TerminalPanel', () => {
       expect(toggle.attributes('aria-expanded')).toBe('true')
       await dialog.findAll('[role=menuitem]')[1].trigger('click')
       await vi.waitFor(() => expect(link).toHaveBeenCalledOnce())
-      expect(toJpeg).toHaveBeenCalledOnce()
+      expect(toPng).toHaveBeenCalledOnce()
       expect(link.mock.contexts[0]).toMatchObject({
-        download: 'Ricardo-Sotolongo-business-card.jpg',
+        download: 'Ricardo-Sotolongo-business-card.png',
       })
     } finally {
       link.mockRestore()
