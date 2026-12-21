@@ -19,7 +19,7 @@ Clone with `git clone --recurse-submodules`, or run `git submodule update --init
 
 **File → Open Folder** loads an application (it lists only those with at least one command in `src/data/terminalCommands.js`) and **File → Close Folder** unloads it. The **Run** button under Explorer enters, in the terminal, the first command of the open application whose `instructions` include `showOutputDialog = true`, or else the command marked `default: true`; it is disabled when the open application has neither, or none is open.
 
-Each command's `output` in `src/data/terminalCommands.js` is a real capture of that command run from its application's folder, so every path is relative to the application. After `RS.ResumeApps` changes and `src/data/contentResponse.js` is refreshed, run the project skill `refresh-terminal-commands` (`.claude/skills/refresh-terminal-commands/`) to add new applications and commands, re-capture the outputs and check the result.
+Each command's `output` in `src/data/terminalCommands.js` is a real capture of that command run from its application's folder, so every path is relative to the application. After `RS.ResumeApps` changes and `src/data/contentResponse.js` is refreshed, run the project skill `refresh-terminal-commands` (`.claude/skills/refresh-terminal-commands/`, also exposed to Codex through `.agents/skills/refresh-terminal-commands/`) to add new applications and commands, re-capture the outputs and check the result.
 
 ## Business Card, Short Bio, Full Bio and Portfolio Landing
 

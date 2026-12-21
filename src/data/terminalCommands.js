@@ -2722,11 +2722,6 @@ const terminalCommands = [
                     "> full-bio@0.0.0 dev",
                     "> vite",
                     "",
-                    [
-                        { text: "(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:", color: "yellow" },
-                    ],
-                    "  - import \"./src/dev/missing-profile-api\" without a file extension (vite.config.ts:5:35). Add the file extension",
-                    "Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.",
                     "",
                     [
                         { text: "  " },
@@ -2734,7 +2729,7 @@ const terminalCommands = [
                         { text: " v8.4.2", color: "green" },
                         { text: "  " },
                         { text: "ready in ", dim: true },
-                        { text: "1833", bold: true },
+                        { text: "608", bold: true },
                         { text: " ms" },
                     ],
                     "",
@@ -2770,11 +2765,6 @@ const terminalCommands = [
                     "> tsc -p tsconfig.app.json --noEmit && vite build",
                     "",
                     [
-                        { text: "(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:", color: "yellow" },
-                    ],
-                    "  - import \"./src/dev/missing-profile-api\" without a file extension (vite.config.ts:5:35). Add the file extension",
-                    "Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.",
-                    [
                         { text: "vite v8.4.2 ", color: "cyan" },
                         { text: "building client environment for production...", color: "green" },
                     ],
@@ -2817,7 +2807,7 @@ const terminalCommands = [
                     ],
                     "",
                     [
-                        { text: "✓ built in 570ms", color: "green" },
+                        { text: "✓ built in 129ms", color: "green" },
                     ],
                 ]
             },
@@ -2845,11 +2835,6 @@ const terminalCommands = [
                     "> tsc -p tsconfig.app.json --noEmit && vite build",
                     "",
                     [
-                        { text: "(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:", color: "yellow" },
-                    ],
-                    "  - import \"./src/dev/missing-profile-api\" without a file extension (vite.config.ts:5:35). Add the file extension",
-                    "Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.",
-                    [
                         { text: "vite v8.4.2 ", color: "cyan" },
                         { text: "building client environment for production...", color: "green" },
                     ],
@@ -2892,7 +2877,7 @@ const terminalCommands = [
                     ],
                     "",
                     [
-                        { text: "✓ built in 139ms", color: "green" },
+                        { text: "✓ built in 148ms", color: "green" },
                     ],
                 ]
             },
@@ -2903,11 +2888,6 @@ const terminalCommands = [
                     "> full-bio@0.0.0 preview",
                     "> vite preview",
                     "",
-                    [
-                        { text: "(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:", color: "yellow" },
-                    ],
-                    "  - import \"./src/dev/missing-profile-api\" without a file extension (vite.config.ts:5:35). Add the file extension",
-                    "Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.",
                     [
                         { text: "  " },
                         { text: "➜", color: "green" },
@@ -2941,15 +2921,15 @@ const terminalCommands = [
                     "",
                     [
                         { text: ".prettierrc", color: "muted" },
-                        { text: " 139ms (unchanged)" },
+                        { text: " 35ms (unchanged)" },
                     ],
                     [
                         { text: "e2e/resume.spec.ts", color: "muted" },
-                        { text: " 210ms (unchanged)" },
+                        { text: " 96ms (unchanged)" },
                     ],
                     [
                         { text: "e2e/tsconfig.json", color: "muted" },
-                        { text: " 3ms (unchanged)" },
+                        { text: " 2ms (unchanged)" },
                     ],
                     [
                         { text: "eslint.config.js", color: "muted" },
@@ -2957,7 +2937,7 @@ const terminalCommands = [
                     ],
                     [
                         { text: "index.html", color: "muted" },
-                        { text: " 94ms (unchanged)" },
+                        { text: " 25ms (unchanged)" },
                     ],
                     [
                         { text: "package.json", color: "muted" },
@@ -2965,15 +2945,15 @@ const terminalCommands = [
                     ],
                     [
                         { text: "playwright.config.ts", color: "muted" },
-                        { text: " 3ms (unchanged)" },
+                        { text: " 2ms (unchanged)" },
                     ],
                     [
                         { text: "README.md", color: "muted" },
-                        { text: " 667ms (unchanged)" },
+                        { text: " 60ms (unchanged)" },
                     ],
                     [
                         { text: "scripts/check-bundle-size.js", color: "muted" },
-                        { text: " 10ms (unchanged)" },
+                        { text: " 8ms (unchanged)" },
                     ],
                     [
                         { text: "src/components/Bio.test.tsx", color: "muted" },
@@ -2981,15 +2961,15 @@ const terminalCommands = [
                     ],
                     [
                         { text: "src/components/Bio.tsx", color: "muted" },
-                        { text: " 10ms (unchanged)" },
+                        { text: " 11ms (unchanged)" },
                     ],
                     [
                         { text: "src/components/ExperienceSection.tsx", color: "muted" },
-                        { text: " 6ms (unchanged)" },
+                        { text: " 5ms (unchanged)" },
                     ],
                     [
                         { text: "src/components/PersonalInformationSection.tsx", color: "muted" },
-                        { text: " 9ms (unchanged)" },
+                        { text: " 10ms (unchanged)" },
                     ],
                     [
                         { text: "src/components/ResumeHeader.tsx", color: "muted" },
@@ -3001,11 +2981,11 @@ const terminalCommands = [
                     ],
                     [
                         { text: "src/components/sections.tsx", color: "muted" },
-                        { text: " 39ms (unchanged)" },
+                        { text: " 30ms (unchanged)" },
                     ],
                     [
                         { text: "src/data/profileResponse.en.d.ts", color: "muted" },
-                        { text: " 2ms (unchanged)" },
+                        { text: " 1ms (unchanged)" },
                     ],
                     [
                         { text: "src/data/profileResponse.es.d.ts", color: "muted" },
@@ -3013,7 +2993,7 @@ const terminalCommands = [
                     ],
                     [
                         { text: "src/dev/missing-profile-api.test.ts", color: "muted" },
-                        { text: " 7ms (unchanged)" },
+                        { text: " 8ms (unchanged)" },
                     ],
                     [
                         { text: "src/dev/missing-profile-api.ts", color: "muted" },
@@ -3021,11 +3001,11 @@ const terminalCommands = [
                     ],
                     [
                         { text: "src/full-bio-element.test.ts", color: "muted" },
-                        { text: " 5ms (unchanged)" },
+                        { text: " 4ms (unchanged)" },
                     ],
                     [
                         { text: "src/full-bio-element.ts", color: "muted" },
-                        { text: " 7ms (unchanged)" },
+                        { text: " 6ms (unchanged)" },
                     ],
                     [
                         { text: "src/main.ts", color: "muted" },
@@ -3037,31 +3017,31 @@ const terminalCommands = [
                     ],
                     [
                         { text: "src/profile/profile-format.test.ts", color: "muted" },
-                        { text: " 5ms (unchanged)" },
+                        { text: " 4ms (unchanged)" },
                     ],
                     [
                         { text: "src/profile/profile-format.ts", color: "muted" },
-                        { text: " 9ms (unchanged)" },
+                        { text: " 8ms (unchanged)" },
                     ],
                     [
                         { text: "src/profile/profile-service.test.ts", color: "muted" },
-                        { text: " 11ms (unchanged)" },
+                        { text: " 10ms (unchanged)" },
                     ],
                     [
                         { text: "src/profile/profile-service.ts", color: "muted" },
-                        { text: " 9ms (unchanged)" },
+                        { text: " 7ms (unchanged)" },
                     ],
                     [
                         { text: "src/profile/profile.ts", color: "muted" },
-                        { text: " 42ms (unchanged)" },
+                        { text: " 33ms (unchanged)" },
                     ],
                     [
                         { text: "src/profile/use-profile.ts", color: "muted" },
-                        { text: " 5ms (unchanged)" },
+                        { text: " 4ms (unchanged)" },
                     ],
                     [
                         { text: "src/styles/bio.css", color: "muted" },
-                        { text: " 181ms (unchanged)" },
+                        { text: " 35ms (unchanged)" },
                     ],
                     [
                         { text: "src/styles/document.css", color: "muted" },
@@ -3077,7 +3057,7 @@ const terminalCommands = [
                     ],
                     [
                         { text: "tsconfig.app.json", color: "muted" },
-                        { text: " 2ms (unchanged)" },
+                        { text: " 1ms (unchanged)" },
                     ],
                     [
                         { text: "tsconfig.json", color: "muted" },
@@ -3145,11 +3125,6 @@ const terminalCommands = [
                     "> full-bio@0.0.0 test",
                     "> vitest run",
                     "",
-                    [
-                        { text: "(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:", color: "yellow" },
-                    ],
-                    "  - import \"./src/dev/missing-profile-api\" without a file extension (vite.config.ts:5:35). Add the file extension",
-                    "Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.",
                     "",
                     [
                         { text: " RUN ", color: "black", background: "cyan", bold: true },
@@ -3163,7 +3138,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/dev/missing-profile-api.test.ts " },
                         { text: "(4 tests)", dim: true },
-                        { text: " 6", color: "green" },
+                        { text: " 11", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3171,7 +3146,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/profile/profile-format.test.ts " },
                         { text: "(12 tests)", dim: true },
-                        { text: " 26", color: "green" },
+                        { text: " 37", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3179,7 +3154,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/profile/profile-service.test.ts " },
                         { text: "(20 tests)", dim: true },
-                        { text: " 21", color: "green" },
+                        { text: " 35", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3211,7 +3186,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/full-bio-element.test.ts " },
                         { text: "(2 tests)", dim: true },
-                        { text: " 202", color: "green" },
+                        { text: " 213", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3219,7 +3194,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/components/Bio.test.tsx " },
                         { text: "(10 tests)", dim: true },
-                        { text: " 460", color: "yellow" },
+                        { text: " 384", color: "yellow" },
                         { text: "ms", color: "yellow", dim: true },
                     ],
                     "",
@@ -3241,8 +3216,8 @@ const terminalCommands = [
                     ],
                     [
                         { text: "   Duration ", dim: true },
-                        { text: " 17.68s" },
-                        { text: " (environment 94%, import 4%, tests 1%, transform 1%)", dim: true },
+                        { text: " 2.14s" },
+                        { text: " (environment 83%, tests 9%, import 5%, transform 2%, worker 1%)", dim: true },
                     ],
                 ]
             },
@@ -3253,11 +3228,6 @@ const terminalCommands = [
                     "> full-bio@0.0.0 test",
                     "> vitest run",
                     "",
-                    [
-                        { text: "(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:", color: "yellow" },
-                    ],
-                    "  - import \"./src/dev/missing-profile-api\" without a file extension (vite.config.ts:5:35). Add the file extension",
-                    "Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.",
                     "",
                     [
                         { text: " RUN ", color: "black", background: "cyan", bold: true },
@@ -3269,17 +3239,17 @@ const terminalCommands = [
                     [
                         { text: " " },
                         { text: "✓", color: "green" },
-                        { text: " src/dev/missing-profile-api.test.ts " },
-                        { text: "(4 tests)", dim: true },
-                        { text: " 7", color: "green" },
+                        { text: " src/profile/profile-format.test.ts " },
+                        { text: "(12 tests)", dim: true },
+                        { text: " 44", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
                         { text: " " },
                         { text: "✓", color: "green" },
-                        { text: " src/profile/profile-format.test.ts " },
-                        { text: "(12 tests)", dim: true },
-                        { text: " 28", color: "green" },
+                        { text: " src/dev/missing-profile-api.test.ts " },
+                        { text: "(4 tests)", dim: true },
+                        { text: " 14", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3287,7 +3257,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/profile/profile-service.test.ts " },
                         { text: "(20 tests)", dim: true },
-                        { text: " 26", color: "green" },
+                        { text: " 44", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3300,7 +3270,7 @@ const terminalCommands = [
                         { text: ", status: " },
                         { text: "0", color: "yellow" },
                         { text: ", durationMs: " },
-                        { text: "0", color: "yellow" },
+                        { text: "1", color: "yellow" },
                         { text: " }" },
                     ],
                     "",
@@ -3319,7 +3289,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/full-bio-element.test.ts " },
                         { text: "(2 tests)", dim: true },
-                        { text: " 197", color: "green" },
+                        { text: " 199", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3327,7 +3297,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/components/Bio.test.tsx " },
                         { text: "(10 tests)", dim: true },
-                        { text: " 389", color: "yellow" },
+                        { text: " 393", color: "yellow" },
                         { text: "ms", color: "yellow", dim: true },
                     ],
                     "",
@@ -3349,8 +3319,8 @@ const terminalCommands = [
                     ],
                     [
                         { text: "   Duration ", dim: true },
-                        { text: " 1.74s" },
-                        { text: " (environment 80%, tests 11%, import 6%, transform 2%, worker 1%)", dim: true },
+                        { text: " 1.89s" },
+                        { text: " (environment 79%, tests 11%, import 7%, transform 2%, worker 1%)", dim: true },
                     ],
                 ]
             },
@@ -3361,11 +3331,6 @@ const terminalCommands = [
                     "> full-bio@0.0.0 test:coverage",
                     "> vitest run --coverage",
                     "",
-                    [
-                        { text: "(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:", color: "yellow" },
-                    ],
-                    "  - import \"./src/dev/missing-profile-api\" without a file extension (vite.config.ts:5:35). Add the file extension",
-                    "Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.",
                     "",
                     [
                         { text: " RUN ", color: "black", background: "cyan", bold: true },
@@ -3382,17 +3347,17 @@ const terminalCommands = [
                     [
                         { text: " " },
                         { text: "✓", color: "green" },
-                        { text: " src/profile/profile-format.test.ts " },
-                        { text: "(12 tests)", dim: true },
-                        { text: " 26", color: "green" },
+                        { text: " src/dev/missing-profile-api.test.ts " },
+                        { text: "(4 tests)", dim: true },
+                        { text: " 9", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
                         { text: " " },
                         { text: "✓", color: "green" },
-                        { text: " src/dev/missing-profile-api.test.ts " },
-                        { text: "(4 tests)", dim: true },
-                        { text: " 8", color: "green" },
+                        { text: " src/profile/profile-format.test.ts " },
+                        { text: "(12 tests)", dim: true },
+                        { text: " 31", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3400,7 +3365,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/profile/profile-service.test.ts " },
                         { text: "(20 tests)", dim: true },
-                        { text: " 28", color: "green" },
+                        { text: " 31", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3413,7 +3378,7 @@ const terminalCommands = [
                         { text: ", status: " },
                         { text: "0", color: "yellow" },
                         { text: ", durationMs: " },
-                        { text: "1", color: "yellow" },
+                        { text: "0", color: "yellow" },
                         { text: " }" },
                     ],
                     "",
@@ -3432,7 +3397,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/full-bio-element.test.ts " },
                         { text: "(2 tests)", dim: true },
-                        { text: " 205", color: "green" },
+                        { text: " 209", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3440,7 +3405,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/components/Bio.test.tsx " },
                         { text: "(10 tests)", dim: true },
-                        { text: " 423", color: "yellow" },
+                        { text: " 446", color: "yellow" },
                         { text: "ms", color: "yellow", dim: true },
                     ],
                     "",
@@ -3462,8 +3427,8 @@ const terminalCommands = [
                     ],
                     [
                         { text: "   Duration ", dim: true },
-                        { text: " 1.93s" },
-                        { text: " (environment 76%, tests 12%, import 6%, worker 5%, transform 2%)", dim: true },
+                        { text: " 2.03s" },
+                        { text: " (environment 77%, tests 11%, import 6%, worker 4%, transform 2%)", dim: true },
                     ],
                     "",
                     [
@@ -3774,30 +3739,6 @@ const terminalCommands = [
                     "> full-bio@0.0.0 test:e2e",
                     "> playwright test",
                     "",
-                    [
-                        { text: "[WebServer] ", dim: true },
-                        { text: "(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:", color: "yellow" },
-                    ],
-                    [
-                        { text: "[WebServer] ", dim: true },
-                        { text: "  - import \"./src/dev/missing-profile-api\" without a file extension (vite.config.ts:5:35). Add the file extension" },
-                    ],
-                    [
-                        { text: "[WebServer] ", dim: true },
-                        { text: "Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning." },
-                    ],
-                    [
-                        { text: "[WebServer] ", dim: true },
-                        { text: "(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:", color: "yellow" },
-                    ],
-                    [
-                        { text: "[WebServer] ", dim: true },
-                        { text: "  - import \"./src/dev/missing-profile-api\" without a file extension (vite.config.ts:5:35). Add the file extension" },
-                    ],
-                    [
-                        { text: "[WebServer] ", dim: true },
-                        { text: "Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning." },
-                    ],
                     "",
                     [
                         { text: "Running ", dim: true },
@@ -3813,7 +3754,7 @@ const terminalCommands = [
                         { text: " " },
                         { text: "1 ", dim: true },
                         { text: "e2e/resume.spec.ts:9:3 › renders every section accessibly at 1280px" },
-                        { text: " (2.3s)", dim: true },
+                        { text: " (2.4s)", dim: true },
                     ],
                     [
                         { text: "  " },
@@ -3821,7 +3762,7 @@ const terminalCommands = [
                         { text: " " },
                         { text: "2 ", dim: true },
                         { text: "e2e/resume.spec.ts:9:3 › renders every section accessibly at 320px" },
-                        { text: " (1.3s)", dim: true },
+                        { text: " (1.4s)", dim: true },
                     ],
                     [
                         { text: "  " },
@@ -3829,7 +3770,7 @@ const terminalCommands = [
                         { text: " " },
                         { text: "3 ", dim: true },
                         { text: "e2e/resume.spec.ts:55:1 › serves a favicon and a touch icon" },
-                        { text: " (180ms)", dim: true },
+                        { text: " (171ms)", dim: true },
                     ],
                     [
                         { text: "  " },
@@ -3837,7 +3778,7 @@ const terminalCommands = [
                         { text: " " },
                         { text: "4 ", dim: true },
                         { text: "e2e/resume.spec.ts:73:1 › renders a live profile without contact details" },
-                        { text: " (131ms)", dim: true },
+                        { text: " (122ms)", dim: true },
                     ],
                     [
                         { text: "  " },
@@ -3845,7 +3786,7 @@ const terminalCommands = [
                         { text: " " },
                         { text: "5 ", dim: true },
                         { text: "e2e/resume.spec.ts:110:1 › logs the API failure and shows the bundled profile" },
-                        { text: " (209ms)", dim: true },
+                        { text: " (198ms)", dim: true },
                     ],
                     [
                         { text: "  " },
@@ -3853,7 +3794,7 @@ const terminalCommands = [
                         { text: " " },
                         { text: "6 ", dim: true },
                         { text: "e2e/resume.spec.ts:122:1 › reloads the profile when the locale attribute changes" },
-                        { text: " (270ms)", dim: true },
+                        { text: " (247ms)", dim: true },
                     ],
                     [
                         { text: "  " },
@@ -3861,7 +3802,7 @@ const terminalCommands = [
                         { text: " " },
                         { text: "7 ", dim: true },
                         { text: "e2e/resume.spec.ts:133:1 › embedded resumes keep independent locales through reconnect" },
-                        { text: " (356ms)", dim: true },
+                        { text: " (315ms)", dim: true },
                     ],
                     [
                         { text: "  " },
@@ -3869,12 +3810,12 @@ const terminalCommands = [
                         { text: " " },
                         { text: "8 ", dim: true },
                         { text: "e2e/resume.spec.ts:158:1 › a locale change supersedes a pending profile request" },
-                        { text: " (264ms)", dim: true },
+                        { text: " (220ms)", dim: true },
                     ],
                     "",
                     [
                         { text: "  8 passed", color: "green" },
-                        { text: " (10.7s)", dim: true },
+                        { text: " (10.6s)", dim: true },
                     ],
                 ]
             },
@@ -3889,7 +3830,7 @@ const terminalCommands = [
                 input: "npm install",
                 description: "Install npm dependencies.",
                 output: [
-                    "up to date, audited 237 packages in 1s",
+                    "up to date, audited 237 packages in 927ms",
                     "",
                     "60 packages are looking for funding",
                     "  run `npm fund` for details",
@@ -3904,11 +3845,6 @@ const terminalCommands = [
                     "> full-bio@0.0.0 test",
                     "> vitest run",
                     "",
-                    [
-                        { text: "(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:", color: "yellow" },
-                    ],
-                    "  - import \"./src/dev/missing-profile-api\" without a file extension (vite.config.ts:5:35). Add the file extension",
-                    "Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.",
                     "",
                     [
                         { text: " RUN ", color: "black", background: "cyan", bold: true },
@@ -3922,7 +3858,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/profile/profile-format.test.ts " },
                         { text: "(12 tests)", dim: true },
-                        { text: " 25", color: "green" },
+                        { text: " 30", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3930,7 +3866,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/dev/missing-profile-api.test.ts " },
                         { text: "(4 tests)", dim: true },
-                        { text: " 7", color: "green" },
+                        { text: " 9", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3938,7 +3874,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/profile/profile-service.test.ts " },
                         { text: "(20 tests)", dim: true },
-                        { text: " 25", color: "green" },
+                        { text: " 30", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3951,7 +3887,7 @@ const terminalCommands = [
                         { text: ", status: " },
                         { text: "0", color: "yellow" },
                         { text: ", durationMs: " },
-                        { text: "1", color: "yellow" },
+                        { text: "0", color: "yellow" },
                         { text: " }" },
                     ],
                     "",
@@ -3970,7 +3906,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/full-bio-element.test.ts " },
                         { text: "(2 tests)", dim: true },
-                        { text: " 209", color: "green" },
+                        { text: " 203", color: "green" },
                         { text: "ms", color: "green", dim: true },
                     ],
                     [
@@ -3978,7 +3914,7 @@ const terminalCommands = [
                         { text: "✓", color: "green" },
                         { text: " src/components/Bio.test.tsx " },
                         { text: "(10 tests)", dim: true },
-                        { text: " 373", color: "yellow" },
+                        { text: " 329", color: "yellow" },
                         { text: "ms", color: "yellow", dim: true },
                     ],
                     "",
@@ -4000,8 +3936,8 @@ const terminalCommands = [
                     ],
                     [
                         { text: "   Duration ", dim: true },
-                        { text: " 1.76s" },
-                        { text: " (environment 80%, tests 11%, import 6%, transform 2%, worker 1%)", dim: true },
+                        { text: " 1.73s" },
+                        { text: " (environment 81%, tests 10%, import 6%, transform 2%, worker 1%)", dim: true },
                     ],
                 ]
             }
